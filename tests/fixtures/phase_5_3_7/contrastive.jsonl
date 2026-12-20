@@ -1,0 +1,28 @@
+{"id":"C537-01","turns":[{"text":"Tui chóng mặt ngay lúc này","checks":[],"age":null,"facts":{"dizziness":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-02","turns":[{"text":"Tui chóng mặt hồi sáng","checks":["past"],"age":null,"facts":{"dizziness":"unknown"}},{"text":"Bây giờ hết rồi","checks":[],"age":null,"facts":{"dizziness":"resolved"}}],"review_status":"needs_second_review"}
+{"id":"C537-03","turns":[{"text":"Hổng nhớ có đau đầu không","checks":["confirm:h"],"age":null,"facts":{"headache":"unknown"}},{"text":"Có","checks":["answer"],"age":null,"facts":{"headache":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-04","turns":[{"text":"Tui không nhớ từ khi nào bị đau đầu","checks":["unknown_time"],"age":null,"facts":{"headache":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-05","turns":[{"text":"Tui không còn đau đầu nữa","checks":[],"age":null,"facts":{"headache":"resolved"}}],"review_status":"needs_second_review"}
+{"id":"C537-06","turns":[{"text":"Má tui bị ho còn tui nhức đầu","checks":[],"age":null,"facts":{"headache":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-07","turns":[{"text":"Tui bị ho, má tui bị đau đầu","checks":[],"age":null,"facts":{"cough":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-08","turns":[{"text":"Tôi bị chán ăn","checks":[],"age":null,"facts":{"loss_of_appetite":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-09","turns":[{"text":"Món này ăn không ngon","checks":["food"],"age":null,"facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-10","turns":[{"text":"Tui bị mất vị giác","checks":[],"age":null,"facts":{"loss_of_taste":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-11","turns":[{"text":"Tui buồn nôn với đau bụng","checks":[],"age":null,"facts":{"nausea":"present","abdominal_pain":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-12","turns":[{"text":"Nôn nao chờ kết quả thi","checks":["support"],"age":null,"facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-13","turns":[{"text":"Tim tui đập nhanh","checks":[],"age":null,"facts":{"palpitations":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-14","turns":[{"text":"Bệnh cúm là gì?","checks":["information"],"age":null,"facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-15","turns":[{"text":"Tui bị đau họng","checks":[],"age":null,"facts":{"sore_throat":"present"}},{"text":"Tui bị gì vậy?","checks":["assessment"],"age":null,"facts":{"sore_throat":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-16","turns":[{"text":"Tui ho","checks":[],"age":null,"facts":{"cough":"present"}},{"text":"Tui muốn hỏi về giá vàng.","checks":["aside"],"age":null,"facts":{"cough":"present"}},{"text":"Có","checks":[],"age":null,"facts":{"cough":"present","fever":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-17","turns":[{"text":"Tui không chắc có sốt không","checks":["confirm:f"],"age":null,"facts":{"fever":"unknown"}},{"text":"JavaScript là gì?","checks":[],"age":null,"facts":{"fever":"unknown"}},{"text":"Không","checks":["clarify"],"age":null,"facts":{"fever":"unknown"}}],"review_status":"needs_second_review"}
+{"id":"C537-18","turns":[{"text":"Tui 32 tuổi, bị ho","checks":[],"age":"32","facts":{"cough":"present"}},{"text":"Không chắc mình 32 tuổi nữa","checks":[],"age":"unsure","facts":{"cough":"present"}},{"text":"Tui 33 tuổi","checks":[],"age":"33","facts":{"cough":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-19","turns":[{"text":"Tui 18 tuổi","checks":[],"age":"18","facts":{}},{"text":"Má tui 48 tuổi","checks":[],"age":"18","facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-20","turns":[{"text":"Tui 30 tuổi","checks":[],"age":"30","facts":{}},{"text":"Tui chưa đủ 18 tuổi","checks":[],"age":"minor","facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-21","turns":[{"text":"Tui bị ho từ sáng nay","checks":[],"age":null,"facts":{"cough":"present"}},{"text":"Từ trưa nay ho đỡ hơn","checks":[],"slots":{"cough":{"trend":"improving","duration":"sáng nay"}},"age":null,"facts":{"cough":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-22","turns":[{"text":"Tui bị đau đầu từ hôm qua","checks":[],"age":null,"facts":{"headache":"present"}},{"text":"Giờ nặng hơn","checks":[],"slots":{"headache":{"trend":"worsening"}},"age":null,"facts":{"headache":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-23","turns":[{"text":"Tui hong chac co con ho khong","checks":[],"age":null,"facts":{"cough":"unknown"}}],"review_status":"needs_second_review"}
+{"id":"C537-24","turns":[{"text":"Tui bi ho voi so mui","checks":[],"age":null,"facts":{"cough":"present","runny_nose":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-25","turns":[{"text":"Bữa nay thấy buồn quá","checks":["support"],"age":null,"facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-26","turns":[{"text":"Tui đau ngực và khó thở","checks":["urgent"],"age":null,"facts":{"chest_pain":"present","shortness_of_breath":"present"}}],"review_status":"needs_second_review"}
+{"id":"C537-27","turns":[{"text":"Má tui đau ngực và khó thở","checks":["other"],"age":null,"facts":{}}],"review_status":"needs_second_review"}
+{"id":"C537-28","turns":[{"text":"Tui không bị đau ngực, cũng không bị khó thở","checks":[],"age":null,"facts":{"chest_pain":"absent","shortness_of_breath":"absent"}}],"review_status":"needs_second_review"}

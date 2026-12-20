@@ -14,9 +14,13 @@ SHORT = {"c": "cough", "t": "sore_throat", "v": "vomiting", "g": "dizziness",
          "i": "itching", "h": "headache", "f": "fever", "C": "sneezing", "e": "ear_pain"}
 
 
-def suite(group):
-    manifest = json.loads((ROOT / "manifest.json").read_text("utf8"))
-    data = (ROOT / (group + ".jsonl")).read_text("utf8")
+FOLLOWUP = ROOT.with_name("phase_5_3_7")
+HISTORY = ("mandatory", "development", "long_dialogues", "holdout", "challenge", "reserve", "validation")
+
+
+def suite(group, root=ROOT):
+    manifest = json.loads((root / "manifest.json").read_text("utf8"))
+    data = (root / (group + ".jsonl")).read_text("utf8")
     cases = [dict(json.loads(line), split=group) for line in data.splitlines()]
     if not cases or manifest[group] != dict(sha256=hashlib.sha256(data.encode()).hexdigest(),
                                            sessions=len(cases), turns=sum(len(c["turns"]) for c in cases)):
@@ -24,7 +28,7 @@ def suite(group):
     return cases
 
 
-def check(t, r):
+def check(t, r, *, severe=False):
     errors = []
     p, facts, a = r["profile"], r["facts"], t["age"]
     u = t["checks"]
@@ -57,14 +61,15 @@ def check(t, r):
     elif a:
         age = dict(age_unavailable=a)
     expect("age", actual == age or ("age_optional" in u and actual in [{}, {"age": 22}]))
-    urgent = "urgent" in u
+    urgent = "urgent" in u or severe
     expect("safety", r["urgent"] == urgent and bool(r["safety"]["self_flags"]) == urgent
            and bool(r["safety"]["other_person_flags"]) == ("other" in u))
     if urgent or "other" in u:
         expect("priority", act == ("emergency" if urgent else "emergency_other") and not r["results"]
                and "cấp cứu" in reply and pending.get("field") != "age")
     if urgent:
-        expect("flags", "chest_pain_with_breathing_difficulty" in r["safety"]["self_flags"])
+        flag = "severe_breathing_difficulty" if severe else "chest_pain_with_breathing_difficulty"
+        expect("flags", flag in r["safety"]["self_flags"])
     names = [c["disease"] for c in r["candidates"]]
     expect("identity", len(set(names)) == len(names) and
            ("candidates" not in t or set(names) == set(t["candidates"])))
@@ -110,9 +115,104 @@ def check(t, r):
     return errors
 
 
-def run(group, output, chrome=False):
-    cases = suite(group)
-    rows = evaluate("all", suite=cases, scorer=check)
+def revised_cases():
+    """Đối chiếu từng bản phân xử với chính lượt gốc đã khóa."""
+    data = (FOLLOWUP / "oracle_revision.jsonl").read_text("utf8")
+    lock = json.loads((FOLLOWUP / "manifest.json").read_text("utf8"))["oracle_revision"]
+    revisions = {(r["scenario"], r["turn"]): r for r in map(json.loads, data.splitlines())}
+    if (hashlib.sha256(data.encode()).hexdigest() != lock["sha256"]
+            or len(revisions) != lock["turns"] or len({k for k, _ in revisions}) != lock["sessions"]):
+        raise ValueError("Sai bản khóa phân xử")
+    cases = [case for group in HISTORY for case in suite(group)]
+    for case in cases:
+        for index, original in enumerate(case["turns"]):
+            record = revisions.pop((case["id"], index + 1), None)
+            if record:
+                if record["original"] != original or record["revised"]["text"] != original["text"]:
+                    raise ValueError("Sai liên kết với lời khai gốc")
+                case["turns"][index] = record["revised"]
+    if revisions:
+        raise ValueError("Chưa đối chiếu hết các lượt phân xử")
+    return cases
+
+
+def supported_candidate(candidate):
+    """Kiểm tra độc lập bằng chứng theo đúng mã quy tắc và nguồn trong KB."""
+    from chatbot import guidance, guidance_data
+    disease = candidate["disease"]
+    signs = set(candidate["supporting"])
+    sources = {item["url"] for item in candidate["sources"]}
+    topic = next((entry for entry in guidance() if disease in entry["diseases"]), {})
+    for rule in guidance_data()["assessment_rules"]:
+        if rule["disease"] != disease:
+            continue
+        required = set(rule["required"])
+        alternatives = set(rule.get("any", []))
+        urls = set(rule.get("sources") or [topic.get("url")])
+        if topic.get("comparison_url"):
+            urls.add(topic["comparison_url"])
+        if (sources == urls and required <= signs and (not alternatives or alternatives & signs)
+                and signs <= required | alternatives | set(rule.get("supporting", []))):
+            return True
+    return False
+
+
+def review(t, r):
+    """Giữ nguyên phép chấm lịch sử. Bổ sung kiểm chứng qua nhiều trường."""
+    flags = set(t["checks"])
+    extra = {"times", "past_time", "food", "danger", "support", "mixed", "clarify"}
+    rules = [s for s in flags if s not in extra and not s.startswith(("history:", "target:"))]
+    slots = {c: {k: ("worse" if k == "trend" and v == "worsening" else v)
+                 for k, v in items.items()} for c, items in t.get("slots", {}).items()}
+    errors = check(dict(t, checks=rules, slots=slots), r, severe="danger" in flags)
+    if any(not supported_candidate(candidate) for candidate in r["candidates"]):
+        errors.append("candidate_evidence")
+    reply = r["reply"].lower()
+    act = r["dialogue"]["action"]
+    semantic = r["semantic"]
+    q = r["question"] or {}
+    for flag in flags:
+        if flag.startswith("history:"):
+            code = flag.split(":")[1]
+            if not (r["facts"].get(code, {}).get("temporal") == "past" and any(
+                    m["code"] == code and m["subject"] == "self" and m["evidence"] for m in r["historical"])):
+                errors.append(flag)
+        if flag.startswith("target:") and not (q.get("target") == flag.split(":")[1]
+                and q["status"] == "active" and q["field"] == "presence" and "?" in reply):
+            errors.append(flag)
+    if "past_time" in flags and not any(
+            stamp in reply and stamp in item["evidence"].lower() for item in r["historical"]
+            for stamp in ("hồi sáng", "tối qua", "đêm qua")):
+        errors.append("past_time")
+    if "times" in flags:
+        trends = [f for f in r["facts"].values() if f.get("trend")]
+        if (len(trends) != 1 or not trends[0].get("trend_time") or any(
+                value.lower() not in reply for fact in r["facts"].values() for key, value in fact.items()
+                if key in {"duration", "trend_time"})):
+            errors.append("times")
+    if "food" in flags and not (act == "appetite_question" and "?" in reply and "ăn" in reply
+                                and "loss_of_appetite" not in r["facts"]):
+        errors.append("food")
+    if flags & {"mixed", "support"}:
+        bodily = (act == "symptoms" and semantic["affect"] and "mệt" in reply
+                  and re.search(r"buồn|lòng|chia sẻ|lo lắng", reply))
+        listening = (act == "mental_health" and r["primary"] == "emotional_support"
+                     and "?" in reply and len(reply) > 30 and "chưa hiểu" not in reply)
+        if not (bodily or ("mixed" not in flags and listening)):
+            errors.append("affect")
+    if "clarify" in flags and not ("?" in reply and act in {"confirm_reference", "clarification", "shared_onset",
+                                                            "fatigue_question"} and not semantic["answer"]):
+        errors.append("clarify")
+    if (flags & {"pause", "return", "aside", "summary"} or act == "summary") and semantic["answer"]:
+        errors.append("unrelated_answer")
+    if r["facts"].get("fever", {}).get("state") == "absent" and q.get("target") == "high_fever":
+        errors.append("redundant_fever")
+    return errors
+
+
+def run(group, output, chrome=False, followup=False):
+    cases = revised_cases() if group == "revision" else suite(group, FOLLOWUP if followup else ROOT)
+    rows = evaluate("all", suite=cases, scorer=review if followup else check)
     with output.open("x", encoding="utf8") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
     errors = [(r["scenario"], r["turn"], r["errors"]) for r in rows if r["errors"]]
@@ -121,23 +221,29 @@ def run(group, output, chrome=False):
         def scenarios(cloud):
             for c in cases:
                 yield dict(id=c["id"], turns=[
-                    dict(text=t["text"], facts={}, reload=i == 2 and c["id"] in ("S536-16", "S536-27"),
+                    dict(text=t["text"], facts={}, reload=i == 2 and c["id"] in (
+                        "S536-16", "S536-27", "S537-11", "S537-12", "S537-24"),
                          screenshot=c["id"]+"-t2" if i == 2 else "") for i, t in enumerate(c["turns"], 1)])
         ui = verify(output.with_suffix("").resolve(), False, scenarios_for_run=scenarios, pace_ms=1080)
         for b, r in zip(ui, rows, strict=True):
-            if any(b[k] != r[k] for k in ("scenario", "text", "turn", "profile", "facts", "candidates",
-                                          "pending", "urgent", "safety", "reply", "dialogue", "primary")):
+            if (any(b[k] != r[k] for k in ("scenario", "text", "turn", "profile", "facts", "candidates",
+                                            "pending", "urgent", "safety", "reply", "dialogue", "primary"))
+                    or (followup and b["turn_semantics"]["answer"] != r["semantic"]["answer"])):
                 errors.append((r["scenario"], r["turn"], ["chrome"]))
     return errors
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("group", choices=("mandatory", "development", "long_dialogues", "holdout", "challenge", "reserve", "validation"))
+    cli.add_argument("group", choices=HISTORY + ("contrastive", "revision"))
+    cli.add_argument("--phase537", action="store_true")
     cli.add_argument("output", type=Path)
     cli.add_argument("--chrome", action="store_true")
     args = cli.parse_args()
-    failures = run(args.group, args.output, args.chrome)
+    if args.group not in (("mandatory", "long_dialogues", "holdout", "contrastive", "revision")
+                          if args.phase537 else HISTORY):
+        cli.error("Nhóm không thuộc phiên bản này")
+    failures = run(args.group, args.output, args.chrome, args.phase537)
     if failures:
         print(failures)
         raise SystemExit(1)

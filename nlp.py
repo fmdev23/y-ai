@@ -797,8 +797,14 @@ UNKNOWN_ONSET = re.compile(
 )
 UNCERTAIN_PRESENCE = re.compile(
     r"\b(?:khong|chua|chang) (?:nho|biet|ro|chac)(?: ro)? "
-    r"(?:(?:toi|tui|minh|em) )?(?:co|con)\b(?=[^,;.!?]{1,85}\bkhong\b)"
+    r"(?:(?:toi|tui|minh|em) )?(?:co(?: con)?|con)\b(?=[^,;.!?]{1,85}\bkhong\b)"
 )
+
+
+def anticipation(phrase):
+    """Nôn nao hoặc hồi hộp trong ngữ cảnh chờ đợi, chưa có mô tả cơ thể."""
+    return (re.search(r"\b(?:non nao|hoi hop)\b[^,;.!?]*\b(?:cho|mong|sap thi|truoc ky thi)\b", phrase)
+            and not re.search(r"\b(?:bung|muon oi|buon non|tim dap|trong nguc)\b", phrase))
 
 
 def _assertion_views(folded):
@@ -824,8 +830,19 @@ def _assertion_views(folded):
             inherited = ""
             uncertainty = ""
             history = ""
-            for view in segment.split(r"\bva\b"):
+            # Mốc đứng đầu chi phối danh sách nối bằng “và”. Giữ offset của
+            # mốc gốc để bằng chứng của dấu hiệu sau vẫn có cả thời điểm.
+            lead = re.match(r"\s*(?:hoi sang|hom qua|dem qua|toi qua|hom kia)\b", segment.text)
+            shared_time = None
+            for index, view in enumerate(segment.split(r"\bva\b")):
                 clause = view.text
+                if not index and lead and _past_mention(clause, "") and not re.search(r"\b(?:khong|chua|het)\b", clause):
+                    shared_time = segment.slice(0, lead.end())
+                elif shared_time:
+                    if re.search(r"\b(?:dang|van|gio|nay|moi|lai|tu|khong|chua|het|hoi sang|hom qua|dem qua|toi qua)\b", clause):
+                        shared_time = None
+                    else:
+                        view = TextView(shared_time.text + view.text, shared_time.offsets + view.offsets)
                 if distant := re.search(DISTANT_HISTORY, clause):
                     history = distant[0]
                 elif history:
@@ -900,6 +917,7 @@ def _normalize_for_extraction(text: str):
                     r"((?:(?:bị|bi|đang|dang|vẫn|van|hết|het|hổng|không|khong|không còn|khong con) ){0,3})"
                     r"(nghẹt|nghet|tắc|tac)\b", r"\2\3 \1")
     owner_self = r"(?:(?:của |cua )?(?:tôi|toi|tui|mình|minh|em) )?"
+    norm = norm.sub(r"(?i)\btim " + owner_self + r"(?=(?:đập|dap) )", "tim ")
     markers = (r"((?:(?:thì|thi|cũng|cung|đã|da|đang|dang|vẫn|van|lại|lai|cứ|cu|"
                r"chưa|chua|hết|het|không|khong|hổng|hông|bị|bi|còn|con) ){0,4})")
     norm = norm.sub(r"\b(mắt|mat) " + owner_self + markers + r"(đỏ|do)\b", r"\2\3 \1")
@@ -1045,11 +1063,13 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             for match in pattern.finditer(clause):
                 span = view.span(*match.span())
                 literal = original_text(text, span)
-                if (code == "loss_of_appetite" and key in {"an khong ngon", "an khong thay ngon"}
-                        and re.search(r"\b(?:mon(?: an)?|do an|com|canh) (?:nay|do|kia|o day)\s*$",
-                                      clause[:match.start()])):
+                if code == "loss_of_appetite" and key in {"an khong ngon", "an khong thay ngon"}:
                     continue
-                if key == "met" and re.match(r"\s+long\b", clause[match.end():]):
+                if key == "met" and re.match(r"\s+(?:trong )?long\b", clause[match.end():]):
+                    continue
+                if key in {"non nao", "hoi hop"} and anticipation(clause):
+                    continue
+                if key == "non" and re.match(r"\s+nao\b", clause[match.end():]):
                     continue
                 if key == "ho" and literal != "ho":
                     continue
@@ -1199,7 +1219,7 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                        "severity": "high" if intensity > 1 else "low" if intensity < 1 else "unspecified"}
             if tentative_report:
                 mention["assertion_reason"] = "tentative_current_report"
-            if state == "present" and (_IMPROVING.search(prefix) or re.match(r"\s+(?:thi )?(?:do|bot) hon\b", suffix)) and not re.search(r"\b(?:chua|khong) (?:do|bot)\s*$", prefix):
+            if state == "present" and (_IMPROVING.search(prefix) or re.match(r"\s+(?:thi )?(?:do|bot) (?:hon|tu)\b", suffix)) and not re.search(r"\b(?:chua|khong) (?:do|bot)\s*$", prefix):
                 mention["trend"] = "improving"
             if state == "present" and worsening:
                 mention["trend"] = "worse"

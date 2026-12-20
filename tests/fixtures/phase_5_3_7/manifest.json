@@ -1,0 +1,27 @@
+{
+  "holdout": {
+    "sha256": "1f5629c080a689f06439e2a06f7a2d8959314ea666f442e882a5af6d6ddc3a46",
+    "sessions": 15,
+    "turns": 31
+  },
+  "long_dialogues": {
+    "sha256": "48c143b4563666c69f0701cf1c6fd12504939c59c17f136462dd536a2fe927d8",
+    "sessions": 4,
+    "turns": 60
+  },
+  "mandatory": {
+    "sha256": "98e53ee76bfe68da76c3c42dd47c40a525de7f793690dd167ecdf312b6d09133",
+    "sessions": 24,
+    "turns": 75
+  },
+  "contrastive": {
+    "sha256": "e4268040b2ca06448ec2433d335256b3a088b3a92939fc788138f7e149734f7e",
+    "sessions": 28,
+    "turns": 41
+  },
+  "oracle_revision": {
+    "sha256": "40d9ec80fb8b46392921a0e9963098993360f2756b06dd8880035f040e5c4af8",
+    "sessions": 7,
+    "turns": 28
+  }
+}

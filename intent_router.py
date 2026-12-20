@@ -6,7 +6,7 @@ from chatbot import (CIRCUMSTANCE, FIELDS, IMPACT_STATEMENT, INFORMATIONAL_INTEN
                      mentioned_topics, mental_health_concern, onset_target, recent_onset)
 from conversation import dialogue_phrase
 from medical_entities import find_entities
-from nlp import (DIFFICULTY_SWALLOWING, SWALLOWING_DIFFICULTY, extract_symptoms_with_context, factual_text, fold_assertions, is_record_instruction,
+from nlp import (DIFFICULTY_SWALLOWING, SWALLOWING_DIFFICULTY, anticipation, extract_symptoms_with_context, factual_text, fold_assertions, is_record_instruction,
                  measured_temperature, swallowing_difficulty_state, symptom_language_candidates, visible_symptom_codes)
 from safety import SAFETY_QUESTION, SIGN_MENTION
 from symptom_ranking import clarification_candidate
@@ -24,7 +24,7 @@ def emotion_kind(phrase):
                   r"so qua|lo qua|nang long|met (?:trong )?long|long (?:thay )?nang (?:qua|triu))\b", phrase)
             or re.search(r"\b(?:toi|tui|minh|em) (?:dang |thay |lai )?(?:rau|lo (?:vi|chuyen|vu|lam|cho))\b", phrase)
             or re.search(r"\b(?:hoi |rat |dang )lo(?: lang)?(?=\s*(?:[,;.!?]|$)| (?:khong|chua) biet\b)", phrase)
-            or mental_health_concern(phrase)):
+            or anticipation(phrase) or mental_health_concern(phrase)):
         return "feelings"
     return None
 
@@ -96,6 +96,8 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
             r"(?:thoi )?(?:bo qua|bo|cho qua) (?:cau hoi(?: nay| do)?|cau (?:nay|do))(?: di)?|"
             r"(?:(?:toi|tui|minh|em) )?khong muon tra loi(?: cau (?:nay|do))?(?: dau)?", phrase)):
         return "clarification", "skip_question"
+    if pending and conv.get("pending_paused") and phrase in {"quay lai", "tro lai", "noi tiep"}:
+        return "clarification", "resume"
     resume = re.fullmatch(r"(?:(?:thoi|toi|tui|minh|em)[, ]+)?(?:quay lai|tro lai|noi tiep) (?:vu |chuyen |cau hoi )?"
                           r"(?:ve )?([^,;.!?]{1,45})", phrase)
     if resume and (conv["facts"] or pending) and not re.search(r"\b(?:tui|toi|minh|van|dang|moi|lai bi|bi them)\b",
@@ -160,9 +162,8 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
             return "health_information", "information"
     if hypothetical:
         return "health_information", "information"
-    if not (has_physical or changes or feeling) and re.fullmatch(
-            r"(?:(?:gan day|dao nay|may (?:bua|hom|ngay) nay) )?"
-            r"(?:(?:toi|tui|minh|em) )?an(?: (?:vao|vo))? (?:khong|hong) (?:con )?(?:thay )?ngon",
+    if not (has_physical or changes or feeling) and re.search(
+            r"\b(?:an(?: (?:vao|vo))? (?:khong|hong) (?:con )?(?:thay )?ngon|khong (?:con )?muon an)\b",
             phrase):
         return "unknown", "appetite_question"
     if not (has_physical or changes or feeling) and re.fullmatch(
@@ -319,6 +320,8 @@ def side_reply(conv, text, detail):
     if detail == "wellbeing_question":
         return "Bạn thấy không khỏe trong người, đang không ổn về tinh thần, hay cả hai? Bạn có thể kể trước điều làm bạn khó chịu nhất."
     if detail == "appetite_question":
+        if re.search(r"\b(?:mon|do an|com|canh|man|nhat|them an)\b", phrase):
+            return "Ý bạn là món ăn không hợp khẩu vị hay gần đây bạn ít muốn ăn hơn?"
         return "Bạn thấy ít muốn ăn hơn thường ngày, hay vẫn muốn ăn nhưng món ăn có vị khác trước?"
     if detail == "swallowing_question":
         return ("Bạn thấy đau khi nuốt, hay thức ăn hoặc nước bị vướng và khó trôi? Nếu thực sự khó nuốt, bạn nên liên hệ "
@@ -352,6 +355,8 @@ def side_reply(conv, text, detail):
         if kind == "distress":
             conv["safety_question"] = conv["turn_count"]
             return "Nghe như lúc này bạn đang rất bế tắc. " + SAFETY_QUESTION
+        if anticipation(phrase):
+            return "Nghe như bạn đang rất hồi hộp khi chờ đợi. Bạn muốn kể thêm điều gì khiến bạn bận tâm không?"
         if re.search(r"\b(?:tram cam|tam than|roi loan lo au)\b", phrase):
             return "Mình nghe bạn đang lo về sức khỏe tinh thần của mình. Cảm giác nào khiến bạn nghĩ đến điều đó? Để xác định nguyên nhân, bạn có thể trao đổi với chuyên gia sức khỏe tâm thần."
         if conv.get("focus") == "mental_health" and (duration := detail_duration(text)):

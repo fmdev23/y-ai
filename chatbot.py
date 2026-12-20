@@ -438,6 +438,12 @@ def chat_intent(text):
     raw_text = text
     text = " ".join(re.sub(r"[,.:;]+", " ", dialogue_phrase(text)).split())
     person = r"(?:toi|tui|minh|em)"
+    if re.fullmatch(r"(?:co )?(?:nhung )?(?:dau hieu|trieu chung) nao (?:hien |dang |van )*con(?: lai)?", text):
+        return "summary"
+    if re.fullmatch(r"(?:nhung )?(?:thong tin|du kien) nao (?:ban )?(?:con )?can (?:xac minh|bo sung|hoi them)", text):
+        return "interview_help"
+    if re.fullmatch(rf"(?:{person} )?muon biet (?:{person} )?(?:dang )?(?:bi|mac) (?:benh )?gi", text):
+        return "assessment"
     if re.fullmatch(rf"{person} da (?:ke|noi|chia se) (?:voi ban )?(?:nhung )?gi(?: roi)?", text):
         return "summary"
     if re.search(r"\b(?:dau hieu|trieu chung) nao (?:lam|khien) ban (?:nhan dinh|danh gia)\b", text):
@@ -901,7 +907,21 @@ def update_profile(conv, text, understood=None):
         if len(shared) == 1:
             clause = before_unverified_cause(scoped[code])
             duration = detail_duration(clause)
-            if mention.get("trend"):
+            # Chỉ nối mệnh đề lược chủ ngữ liền kề, không lan sang dấu hiệu khác.
+            end = mention["clause_span"][1]
+            tail = original[end - 1:] if original[end - 1:end] in {",", ";"} else original[end:]
+            fragment = re.match(r"^\s*[,;]\s*([^,;.!?]+)", tail)
+            if fragment and len(scoped) == 1:
+                part = fragment[1].strip()
+                stamp = detail_duration(part)
+                if not stamp and fold_text(part).startswith("hom nay "):
+                    stamp = part[:7]
+                if stamp and part.casefold().startswith(stamp.casefold()):
+                    trend = fold_text(part[len(stamp):]).strip()
+                    if trend in {"nang hon", "te hon", "do hon", "bot hon"}:
+                        mention["trend"] = "worse" if trend in {"nang hon", "te hon"} else "improving"
+                        slots.setdefault(code, {})["trend_time"] = (stamp, part)
+            if mention.get("trend") and "trend_time" not in slots.get(code, {}):
                 if duration and re.search(r"\btu\b", fold_text(clause)):
                     slots.setdefault(code, {})["trend_time"] = (duration, clause.strip())
                 duration = None
@@ -962,6 +982,8 @@ def update_profile(conv, text, understood=None):
     else:
         duration = None
     correction = understood.get("onset_correction")
+    if understood.get("age_update") and not (mentions or onset or correction):
+        duration = None
     if duration and ((correction and correction[0] != "abdominal_pain") or (
             not correction and pending.get("field") not in {"abdominal_duration", "headache_episode"})):
         profile["duration"] = duration
@@ -1106,7 +1128,7 @@ def question_for_partial_match(conv, asked):
         return None
     _, _, code = min(choices)
     label = symptoms_to_vietnamese([code])[0].lower()
-    return {"kind": "differential", "symptom": code, "text": f"Bạn có {label} không?",
+    return {"kind": "differential", "symptom": code, "text": f"Bạn có {label.removeprefix('có ')} không?",
             "reason": "Thông tin này giúp đối chiếu các dấu hiệu đang có."}
 
 
@@ -1115,6 +1137,8 @@ def next_question(conv, inference, language_suggestions=(), *, requested_assessm
     profile=conv.get("profile",{})
     asked = conv["asked_questions"]
     known_questions = {key.removeprefix("field:symptom:") for key in asked}
+    if conv["facts"].get("fever", {}).get("state") in {"absent", "resolved"}:
+        known_questions.add("high_fever")
     pending = conv.get("pending_question") or {}
     active = visible_symptom_codes(conv["confirmed_symptoms"])
     onsets_known = bool(active) and all(conv["facts"].get(code, {}).get("duration") for code in active)
@@ -1151,7 +1175,7 @@ def next_question(conv, inference, language_suggestions=(), *, requested_assessm
     if len(asked) >= 3:
         return None
     if interview := inference.get("interview_question"):
-        if interview["symptom"] in asked:
+        if interview["symptom"] in known_questions:
             return None
         asked.append(interview["symptom"])
         conv["pending_question"] = {**interview, "kind": "clarification"}
@@ -1471,7 +1495,7 @@ def symptom_details(conv):
             ("location", "Vị trí"), ("duration", "Khởi phát" if fact.get("time_kind") == "onset" else "Thời gian"),
             ("episode_duration", "Thời lượng mỗi cơn"), ("elapsed_duration", "Thời gian kéo dài"), ("circumstance", "Bối cảnh"),
             ("frequency", "Tần suất"), ("quality", "Đặc điểm"), ("severity", "Mức độ"), ("trend", "Diễn biến"),
-            ("ended_at", "Thời điểm hết"),
+            ("trend_time", "Mốc diễn biến"), ("ended_at", "Thời điểm hết"),
         )
         details = [{"field": key, "label": label, "value": values[key]} for key, label in keys if values.get(key)]
         if details:
@@ -1482,6 +1506,12 @@ def symptom_details(conv):
 
 def symptom_times(conv):
     lines = []
+    for item in conv.get("historical_mentions", []):
+        if item["subject"] == "self" and (stamp := detail_duration(item["evidence"])):
+            label = symptoms_to_vietnamese([item["code"]])[0]
+            note = f"Đã ghi nhận trước đây — {label} ({stamp})."
+            if note not in lines:
+                lines.append(note)
     groups = {group["code"]: group for group in symptom_details(conv)}
     for code, fact in visible_fact_items(conv):
         sign = symptoms_to_vietnamese([code])[0].lower()
@@ -1627,7 +1657,8 @@ def _assessment_reply(conv, inference, intent, text, *, added_signs=()):
                               if fact["turn"] == conv["turn_count"] and fact.get("temporal") == "past"]
                 if not reply and past_signs:
                     names = ", ".join(symptoms_to_vietnamese(past_signs)).lower()
-                    reply = f"Mình đã ghi nhận {names} trước đó. Hiện chưa rõ bạn còn gặp tình trạng này không."
+                    when = detail_duration(text) if len(past_signs) == 1 else None
+                    reply = f"Mình đã ghi nhận {names} {when or 'trước đó'}. Hiện chưa rõ bạn còn gặp tình trạng này không."
                 if not reply:
                     reply = ("Mình đã cập nhật tuổi và giữ các triệu chứng bạn đã kể."
                              if {"age", "age_group"} & set(conv.get("profile_updates", {}))

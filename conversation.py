@@ -267,7 +267,7 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
             r"(?:nguoi (?:lon|truong thanh)|truong thanh|(?:da )?du (?:18|muoi tam) tuoi)\b", phrase)):
         return {"age_unavailable": "unsure"}
     if (not has_question and re.search(
-            r"\b(?:khong (?:nho|chac|ro)|hinh nhu|co le|chac la)\b[^,;.!?]{0,32}\b\d{1,3} tuoi\b", phrase)):
+            r"\b(?:(?:khong|chua|chang) (?:nho|chac|ro)|hinh nhu|co le|chac la)\b[^,;.!?]{0,32}\b\d{1,3} tuoi\b", phrase)):
         return {"age_unavailable": "unsure"}
     if re.search(r"\b\d+ tuoi (?:va|hay|hoac) \d+ tuoi\b", phrase):
         return {"age_unavailable": "unsure"}
@@ -286,7 +286,7 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
             or ((awaiting or in_medical_context) and re.search(
                 r"\bchua (?:muon|tien) (?:noi|khai|cho biet)(?: ro)? tuoi\b", phrase))):
         return {"age_unavailable": "declined"}
-    if (re.search(r"\b(?:khong nho(?: ro)?|khong biet|khong chac|chua ro) (?:chinh xac )?(?:bao nhieu )?tuoi\b", phrase)
+    if (re.search(r"\b(?:khong nho(?: ro)?|(?:khong|dau) biet|khong chac|chua ro) (?:chinh xac )?(?:bao nhieu )?tuoi\b", phrase)
             or (awaiting and (short == "unknown" or re.fullmatch(
                 r"(?:(?:toi|tui|minh|em) )?khong (?:nho|ro|chac)(?: ro)? chinh xac", phrase)))):
         return {"age_unavailable": "unsure"}
@@ -313,7 +313,7 @@ def _age_group(phrase, awaiting, *, revoke):
     if re.fullmatch(prefix + r"(?:da )?(?:(?:la )?(?:nguoi lon|nguoi truong thanh)|truong thanh|"
                     r"du (?:18|muoi tam)(?: tuoi)?)(?: roi)?", phrase):
         return {"age_group": "adult"}
-    if re.fullmatch(prefix + r"(?:chua (?:du )?(?:18|muoi tam)(?: tuoi)?|chua thanh nien|chua truong thanh)", phrase):
+    if re.fullmatch(prefix + r"(?:chua (?:du )?(?:18|muoi tam)(?: tuoi)?|chua thanh nien|chua truong thanh|khong phai (?:la )?nguoi (?:lon|truong thanh))", phrase):
         return {"age_group": "minor"}
     if re.fullmatch(prefix + r"(?:18|muoi tam) tuoi tro len", phrase):
         return {"age_group": "adult"}
@@ -384,9 +384,20 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
     recent_turn = max((fact["turn"] for fact in conv["facts"].values()), default=-1)
     other_subject_since = conv.get("last_other_report", -1) > recent_turn
     phrase = dialogue_phrase(answer)
+    target = (pending or {}).get("symptom")
+    if (target and not other_subject_since and not conv["confirmed_symptoms"]
+            and conv["facts"].get(target, {}).get("temporal") == "past"
+            and conv["facts"][target]["state"] == "unknown"
+            and (allow_implicit or conv.get("pending_paused") == "summary")
+            and (continuation := re.fullmatch(
+                r"(?:bay )?gio (?:(?:toi|tui|minh|em) )?(van con|van vay|het roi|khoi roi)", phrase))):
+        conv["pending_question"] = None
+        field = "confirmed" if continuation[1].startswith("van") else "resolved"
+        return {field: [target], "intensities": {}, "past_answer": True}
     # Chỉ nhận lựa chọn về cơ thể ngay sau câu hỏi phân biệt hai nghĩa của “mệt”.
     if (allow_implicit and (conv.get("last_dialogue_outcome") or {}).get("action") == "fatigue_question"
-            and (re.fullmatch(r"(?:met )?trong nguoi(?: thoi| a)?", phrase)
+            and (re.fullmatch(r"(?:met )?trong nguoi(?: thoi| a)?(?:,? (?:nhung|va|ma) (?:cung )?"
+                              r"(?:buon|met|lo)(?: trong long| long| qua)?)?", phrase)
                  or (re.fullmatch(r"(?:met )?co the(?: thoi| a)?", phrase)
                      and "cơ thể" in unicodedata.normalize("NFC", text.lower())))):
         return {"confirmed": ["fatigue"], "intensities": {}}
