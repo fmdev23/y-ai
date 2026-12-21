@@ -113,7 +113,8 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
                         r"(?:mua|nang|nong|lanh|co gio|ram|nhieu may)\b", phrase)
     if not weather and re.match(r"^troi (?:o|tren|tai) .{1,45} (?:co|sap|se) mua (?:khong|hong)\b", phrase):
         weather = True
-    if (aside or weather) and not (has_physical or changes):
+    geography = re.search(r"\b(?:thuoc|nam o) (?:mien|tinh|vung|nuoc) nao\b", phrase)
+    if (aside or weather or geography) and not (has_physical or changes):
         return "off_topic", "off_topic"
     if not (has_physical or changes) and any(
             item["temporal"] == "current" and item["state"] == "resolved" for item in affect):
@@ -139,6 +140,9 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
         return "casual", "about" if detail == "about" else "thanks"
     if detail in INFORMATIONAL_INTENTS and detail != "information":
         return "health_information", detail
+    if (conv.get("last_other_report") and conv["facts"]
+            and re.fullmatch(r"con (?:toi|tui|minh|em) (?:thi )?sao", phrase)):
+        return "health_information", "assessment"
     if detail == "assessment" and not (has_physical or changes):
         return "health_information", detail
     if detail == "context_assessment" and not (has_physical or changes):

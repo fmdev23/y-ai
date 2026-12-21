@@ -47,7 +47,7 @@ from diagnosis_data import DDX_SOURCE, DEMO_LABELS
 from intent_router import emotion_kind, route_turn, separate_information, side_reply
 from knowledge_base import get_knowledge_status
 from medical_entities import original_annotations, report_entities
-from nlp import (DIFFICULTY_SWALLOWING, SWALLOWING_PAIN, UNCERTAIN_PRESENCE, fold_assertions,
+from nlp import (THROAT_ITCH, DIFFICULTY_SWALLOWING, SWALLOWING_PAIN, UNCERTAIN_PRESENCE, fold_assertions,
                  extract_symptoms_with_context, factual_text, fold_text, format_temperature, split_subject_views,
                  swallowing_difficulty_state, symptoms_to_vietnamese, visible_symptom_codes)
 from response_plan import plan_response, render_response
@@ -555,6 +555,11 @@ def chat_turn(message, intent, turn_id):
         move = None
     primary, conversational_intent = route_turn(message, conv, baseline_understood, conversational_intent, move, changes,
                                                 general_question=general_question, affect=g.turn_affect)
+    itch = THROAT_ITCH.search(fold_text(message))
+    clarify_itch = (itch and "itching" not in codes and not (informational or general_question)
+                    and not re.search(r"\b(?:neu|khong|chua|het|tung)\b[^,;.!?]*$", itch.string[:itch.start()]))
+    if clarify_itch and primary == "unknown":
+        primary, conversational_intent = "medical_symptom", "symptoms"
     if baseline_understood.get("past_answer"):
         primary, conversational_intent = "clarification", "symptoms"
     group_time = None
@@ -937,6 +942,18 @@ def chat_turn(message, intent, turn_id):
                 conv["pending_question"] = {"kind": "clarification", "symptom": symptom,
                                             "text": f"Hiện bạn còn {label} không?"}
                 activate_question(conv)
+        elif (conversational_intent == "symptoms" and not inference.get("priority")
+              and clarify_itch):
+            executed_action = "clarification"
+            reply = "Bạn thấy ngứa bên trong họng hay ở vùng da ngoài cổ?"
+            if denied_codes := understood.get("denied"):
+                labels = ", ".join(symptoms_to_vietnamese(denied_codes)).lower()
+                reply = f"Mình ghi nhận bạn không có {labels}. " + reply
+            if not present and (conv.get("pending_question") or {}).get("kind") == "differential":
+                conv["pending_question"] = None
+                conv.pop("pending_paused", None)
+            elif conv.get("pending_question"):
+                conv["pending_paused"] = "clarification"
         elif (conversational_intent == "symptoms" and len(codes) > 1 and not inference.get("priority")
               and all(conv["facts"].get(c, {}).get("temporal") == "past" for c in codes)):
             executed_action = "clarification"
@@ -955,6 +972,7 @@ def chat_turn(message, intent, turn_id):
             activate_question(conv)
         elif (conversational_intent == "symptoms" and codes and not inference.get("priority")
               and understood.get("unknown") and (UNCERTAIN_PRESENCE.search(fold_assertions(message))
+                  or re.search(r"\b(?:hinh nhu|co le)\b", fold_text(message))
                   or re.search(r"\b(?:co|bi)\b.+\bhay (?:khong|hong)\b", fold_text(message)))
               and all(conv["facts"].get(c, {}).get("state") == "unknown" for c in codes)):
             executed_action = "clarification"

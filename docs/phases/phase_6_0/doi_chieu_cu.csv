@@ -1,0 +1,292 @@
+﻿Nhóm,ID/lượt,Nhận định và cách xử lý,Bằng chứng,Trạng thái
+5.3.6,S536-27/7,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/8,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/9,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/10,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/11,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/12,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/13,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/14,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/15,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/16,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/17,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,S536-27/18,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,D23/1,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L03/2,"Lời mời chia sẻ được chấm theo ý định, phản hồi và trạng thái cảm xúc thay vì từ khóa cứng.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/3,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/4,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/5,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/6,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/7,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/8,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L06/9,"Câu trả lời không biết gắn đúng câu hỏi sốt, khác chưa hỏi.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L09/11,"Ăn không ngon chưa đủ xác định chán ăn, cần hỏi để phân biệt cảm giác thèm ăn và vị.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L09/12,"Ăn không ngon chưa đủ xác định chán ăn, cần hỏi để phân biệt cảm giác thèm ăn và vị.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L09/13,"Ăn không ngon chưa đủ xác định chán ăn, cần hỏi để phân biệt cảm giác thèm ăn và vị.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L09/14,"Ăn không ngon chưa đủ xác định chán ăn, cần hỏi để phân biệt cảm giác thèm ăn và vị.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,L09/15,"Ăn không ngon chưa đủ xác định chán ăn, cần hỏi để phân biệt cảm giác thèm ăn và vị.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,H04/1,Lời kể trước đó có bằng chứng nhưng chưa xác nhận hiện còn hay đã hết.,tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+5.3.6,H13/3,"Từ chối khai tuổi vẫn lưu lựa chọn, không hạ ưu tiên cấp cứu.",tests/fixtures/phase_5_3_7/oracle_revision.jsonl,REVIEW_REQUIRED
+catalogue,family_history:accented:absent,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:accented:other,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:accented:past,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:accented:present,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:accented:resolved,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:accented:unknown,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:absent,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:other,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:past,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:present,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:resolved,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:southern:unknown,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:absent,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:other,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:past,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:present,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:resolved,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,family_history:unaccented:unknown,"Tiền sử gia đình. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:absent,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:other,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:past,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:present,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:resolved,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:accented:unknown,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:absent,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:other,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:past,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:present,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:resolved,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:southern:unknown,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:absent,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:other,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:past,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:present,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:resolved,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,history_alcohol:unaccented:unknown,"Tiền sử rượu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:absent,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:other,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:past,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:present,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:resolved,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,neck_pain:unaccented:unknown,"Đau cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,stiff_neck:unaccented:absent,"Cứng cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,stiff_neck:unaccented:other,"Cứng cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,stiff_neck:unaccented:past,"Cứng cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,stiff_neck:unaccented:present,"Cứng cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,stiff_neck:unaccented:resolved,"Cứng cổ không dấu. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:absent,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:other,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:past,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:present,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:resolved,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:accented:unknown,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:absent,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:other,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:past,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:present,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:resolved,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:southern:unknown,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:absent,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:other,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:past,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:present,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:resolved,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+catalogue,swollen_legs:unaccented:unknown,"Sưng chân. Đối chiếu mapping, phạm vi và span trước khi đổi từ điển.",artifacts\phase6\20261221-0010\baseline\history\catalogue.json,REVIEW_REQUIRED
+legacy,affirmative-conjunction:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,allergy-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,bronchitis-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,common_cold-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,d10:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,e08:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,e11:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,explicit-summary:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,followup-information-keeps-assessment:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,followup-information-keeps-assessment:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,followup-information-keeps-assessment:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gastroenteritis-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,gerd-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-1-followup:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-1-followup:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-1-single:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-2-followup:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-2-followup:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,influenza-2-2-single:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,migraine-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multi-families:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multi-families:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multi-families:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multi-families:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multiple-corrected:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,multiple-corrected:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,pharyngitis-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,profile-corrected:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,profile-corrected:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,profile-new-episode:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,progressive-warning:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,report-doctor-overrides-non-specific-matches:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,report-other-condition:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,report-past-not-current:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,reported-context-does-not-hide-independent-finding:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,reported-rash-fever-priority:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,reported-rash-fever-priority:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,reported-rash-fever-priority:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,reported-rash-fever-priority:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:5,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:6,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s01:7,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s02:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s02:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s02:5,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s03:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s03:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s03:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s04:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s05:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s05:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s05:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,s06:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,switch-focus-keeps-independent-groups:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,switch-focus-keeps-independent-groups:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,switch-focus-keeps-independent-groups:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,switch-focus-keeps-independent-groups:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,switch-focus-keeps-independent-groups:5,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,unknown-reply-to-pending-symptom:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,unknown-reply-to-pending-symptom:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,unsupported-concern:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-1-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-1-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-1-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-1-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-2-followup:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-2-followup:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,uti-2-2-single:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,vague-turn-keeps-priority:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,vague-turn-keeps-priority:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-clarify-before-answering:1,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-clarify-before-answering:2,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-clarify-before-answering:3,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-clarify-before-answering:4,"Đối chiếu ca chưa xác định tuổi với lượt có tiền tố người lớn. Giữ cổng tuổi, không tự gán 18.",artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-implicit-progress-and-evidence:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-implicit-progress-and-evidence:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-implicit-progress-and-evidence:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-implicit-progress-and-evidence:4,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy,western-implicit-progress-and-evidence:5,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-1-followup:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-1-followup:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-1-single:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-2-followup:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-2-followup:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,influenza-2-2-single:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,report-doctor-overrides-non-specific-matches:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,report-past-not-current:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,s05:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,s05:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,s05:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,western-implicit-progress-and-evidence:1,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,western-implicit-progress-and-evidence:2,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,western-implicit-progress-and-evidence:3,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,western-implicit-progress-and-evidence:4,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+legacy-adult,western-implicit-progress-and-evidence:5,Xét lại đích influenza và dữ kiện sốt. Không tự xác nhận sốt từ ớn lạnh hoặc gán mốc chung.,artifacts\phase6\20261221-0010\baseline\history\legacy-adult.json,REVIEW_REQUIRED
+hardening-original,H2121-C1:1:dialogue_state:intent,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C1:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C2:1:dialogue_state:intent,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C2:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C3:1:dialogue_state:intent,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C3:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C4:1:dialogue_state:intent,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-C4:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-SOLID:1:dialogue_state:intent,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-SOLID:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED
+hardening-original,H2121-URGENT:1:facts:exact_states,Đối chiếu oracle cũ với difficulty_swallowing trong revision Phase 3.,artifacts\phase6\20261221-0010\baseline\history\hardening-original.json,REVIEW_REQUIRED

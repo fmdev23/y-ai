@@ -240,6 +240,21 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
         report = parts[-1].strip(" ,")
     phrase = dialogue_phrase(report)
     has_question = report.rstrip().endswith("?")
+    # Mốc sinh nhật trong tương lai và tuổi tính theo tháng không phải tuổi năm.
+    # Chỉ nhận lời khai trực tiếp, đã được bộ tách chủ thể lọc.
+    if not has_question:
+        future_adult = re.fullmatch(
+            rf"(?:(?:{_AGE_PERSON}) )?con \d{{1,3}} (?:ngay|tuan|thang|nam) nua "
+            rf"(?:(?:{_AGE_PERSON}) )?moi (?:du|tron) (?:18|muoi tam) tuoi", phrase)
+        months = re.fullmatch(rf"{_AGE_PERSON} (?:moi |duoc )?(\d{{1,3}}) thang tuoi", phrase)
+        if future_adult or (months and 0 < int(months[1]) < 216):
+            return {"age_group": "minor"}
+        if months:
+            return {"age_unavailable": "unsure"}
+        if re.fullmatch(
+                rf"(?:(?:{_AGE_PERSON}) )?(?:khong|chua|chang) (?:biet|nho|ro|chac)"
+                rf"(?: chinh xac)?(?: (?:{_AGE_PERSON}))?(?: bao nhieu)? tuoi", phrase):
+            return {"age_unavailable": "unsure"}
     # So sánh các mệnh đề cùng chủ thể trước khi chấp nhận một con số.
     parts = re.split(r"[,;.!]|\b(?:nhung|hien tai|bay gio|va)\b", phrase)
     if not has_question:
@@ -440,7 +455,7 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
                 and not other_subject_since)):
         view = search_view(TextView.from_text(factual_text(text)))
         recovery = re.search(r"(?:^|[.,;!]\s*|\b(?:nhung|gio) )(?:(?:toi|tui|minh|em|da) )*"
-                             r"(ngu ngon (?:tro )?lai)(?: roi)?[.! ]*$", view.text)
+                             r"(ngu ngon (?:tro )?lai|(?:(?:hom )?nay|(?:bay )?gio) ngu binh thuong)(?: roi)?[.! ]*$", view.text)
         if recovery and not text.rstrip().endswith("?"):
             for field in SHORT_ANSWERS:
                 result[field] = [c for c in result.get(field, ()) if c != "restlessness"]

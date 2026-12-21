@@ -43,3 +43,40 @@ Khi kích hoạt môi trường, `python app.py` là lệnh tương đương. C�
 Đặt test mới trong `tests/`, fixture đi kèm trong `tests/fixtures/`. Dữ liệu đánh giá có schema, manifest và nhiều runner dùng chung tiếp tục thuộc `data/`. Đặt kết quả có giá trị tái lập trong `artifacts/<phase>/<lần-chạy>/`, điều tra tạm trong `.codex/work/<phase>/`, tài liệu chính thức trong `docs/phases/<phase>/`. Dùng `docs/architecture/` cho hướng dẫn dùng chung. Không tạo báo cáo trùng ở thư mục gốc.
 
 Giữ `test_app.py` ở gốc vì evaluator còn import `unpack`, `web` và kiểm tra danh sách module nền. Chưa chuyển runtime vào `src/` vì import trực tiếp, đường dẫn theo `__file__`, tệp tĩnh Flask, khả năng nạp joblib và lệnh khởi động cần được kiểm chứng cùng nhau. Tách `scripts/` sau khi lập bản đồ lệnh CI, subprocess và các manifest. Giữ tài liệu cũ tại chỗ để bảo toàn liên kết. Không tạo module chuyển tiếp trùng mã. Mọi lần chuyển tiếp theo cần so sánh discovery, hash tài sản, khởi động, khôi phục phiên và hồi quy giao diện.
+
+## Phase 6.1 · Ranh giới phát hành
+
+```mermaid
+flowchart TD
+    UI["Chrome · static/app.js"] --> API["Flask · app.chat_turn"]
+    API --> P["Chủ thể, assertion và thời gian · nlp, conversation"]
+    P --> S["Safety ban đầu · safety"]
+    S --> T["turn_semantics và intent_router"]
+    S -. "Chỉ khi được phép" .-> C["semantic_cloud · đề xuất"]
+    C -.-> R["semantic_reconciliation · kiểm chứng"]
+    T --> R
+    R --> F["conversation · merge_facts và profile"]
+    F --> A["Safety theo phiên, tuổi, phạm vi"]
+    A -->|ưu tiên| E["Cảnh báo"]
+    A -->|đủ điều kiện| K["chatbot · Knowledge Base"]
+    A -->|thiếu dữ kiện| Q["Hỏi rõ hoặc chưa nhận định"]
+    K --> O["response_plan và compose_reply"]
+    Q --> O
+    E --> O
+    O --> DB["storage · SQLite theo phiên"]
+    DB --> H["SSE hoặc JSON → DOM"]
+    M["Thực nghiệm ML · 3 dataset, 21 cấu hình"] -. "Đối chiếu nghiên cứu, policy rỗng" .-> K
+```
+
+Sơ đồ mô tả các trách nhiệm. Nhánh xã giao có thể trả sớm sau kiểm tra nguy cơ. Đề xuất từ provider không được ghi trực tiếp vào facts. Trong demo cloud bị tắt. Khi ứng dụng gốc chạy auto, checkpoint DDXPlus vẫn ở chế độ nghiên cứu. Mô hình assertion cục bộ và bộ phân loại bệnh là hai thành phần khác nhau. Không đóng gói cả hai. Dữ kiện phiên đi qua API, SQLite và thẻ giao diện. Xem lại bằng `/api/case` cùng phiên.
+
+Giữ các điểm vào tương thích ở gốc. Flask dựa trên vị trí app.py để tìm HTML và static. chatbot.py đọc patient_guidance.json theo __file__. knowledge_base.py tra rule_sources.json và kiểm tra danh mục URL artifacts/extensions/medquad_references.json. diagnosis.py dùng manifest tương đối với gốc. Thay đổi đường dẫn mà chỉ kiểm tra import có thể làm mất nguồn hiển thị ở d07, e09.
+
+| Khu vực | Quy ước |
+|---|---|
+| docs/phases/phase_6_0 | [Mốc trước sửa](../phases/phase_6_0/BASELINE.md), [nghiệm thu](../phases/phase_6_0/NGHIEM_THU.md) và hai sổ đối chiếu |
+| docs/phases/phase_6_1 | [Kiểm kê và tái lập](../phases/phase_6_1/KIEM_KE.md), [demo](../phases/phase_6_1/DEMO.md), [thực nghiệm](../phases/phase_6_1/THUC_NGHIEM.md) |
+| tests/fixtures/phase_6_0 | Ca giả lập có ID và hash. tests/test_release_readiness.py kiểm tra nhiều lớp. tests/check_release.py tái sử dụng runner Chrome |
+| scripts/package_demo.py | Danh sách cho phép và kiểm tra nguyên vẹn. dist/YAI-demo/6.1.2 là đầu ra có thể tái tạo |
+| artifacts/phase6/20261221-0010 | Bằng chứng cục bộ theo lần chạy. Không triển khai DB hay log |
+| .codex/work/phase_6 | Điều phối tạm và RESUME.md. Ứng dụng không import thư mục này |

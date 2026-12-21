@@ -421,6 +421,8 @@ def assessment_question_intent(text):
     if re.search(r"\b(?:ban|y[- ]?ai) (?:co )?(?:tu )?hoc (?:tu|qua) "
                  r"(?:tin nhan|(?:cuoc )?(?:chat|tro chuyen|hoi thoai))\b", phrase):
         return "assessment_learning"
+    if re.fullmatch(r"(?:(?:toi|tui|minh|em) )?(?:co )?chac chan (?:bi|mac) [\w ]+ (?:khong|hong)", phrase):
+        return "assessment_certainty"
     if re.search(r"\b(?:chac|bang|diem|dung|chinh xac|xac suat)\b", phrase) and (
         "%" in phrase or re.search(r"\b(?:bao nhieu phan tram|xac suat|do tin cay)\b", phrase)
     ):
@@ -443,6 +445,8 @@ def chat_intent(text):
     if re.fullmatch(r"(?:nhung )?(?:thong tin|du kien) nao (?:ban )?(?:con )?can (?:xac minh|bo sung|hoi them)", text):
         return "interview_help"
     if re.fullmatch(rf"(?:{person} )?muon biet (?:{person} )?(?:dang )?(?:bi|mac) (?:benh )?gi", text):
+        return "assessment"
+    if re.fullmatch(rf"(?:cho {person} )?(?:xem|coi) (?:lai )?(?:ket qua|nhan dinh)(?: cua {person})?", text):
         return "assessment"
     if re.fullmatch(rf"{person} da (?:ke|noi|chia se) (?:voi ban )?(?:nhung )?gi(?: roi)?", text):
         return "summary"
@@ -643,7 +647,9 @@ def dialogue_reply(conv, inference, move, text, understood):
         reply = ("Mình lưu dữ kiện bạn đã kể trong phiên và dùng dữ kiện mới để cập nhật phần đối chiếu. "
                  "Tham số mô hình được học trong một lần huấn luyện riêng trước khi chạy web.")
     elif move == "assessment_certainty":
-        reply = "Điểm đánh giá trong bảng được tính trên nhiều bản ghi của bộ dữ liệu."
+        reply = "Mình không thể xác nhận chắc chắn bạn mắc bệnh chỉ từ lời kể."
+        if "chac chan" not in fold_text(text):
+            reply += " Điểm đánh giá trong bảng được tính trên nhiều bản ghi của bộ dữ liệu."
         if inference["results"]:
             name = inference["results"][0]["name_vi"]
             reply += f" Với dữ kiện bạn đã kể, **{name}** là nhóm có thể xem xét thêm."
@@ -1448,6 +1454,8 @@ def compose_reply(conv, inference, intent, text, *, added_signs=()):
         "denied": f"Mình đã ghi nhận đính chính của bạn về {name}.",
         "past": f"Mình đã ghi {name} vào phần tiền sử bạn cung cấp.",
     }[state]
+    if state == "suspected" and re.search(r"\bbac si (?:noi|bao|nghi|cho rang)\b", fold_text(text)):
+        acknowledgement = f"Theo lời bạn kể, bác sĩ có nhắc đến khả năng {name}. Đây vẫn là thông tin chưa xác nhận."
     also_suspected = [reported_definitions()[other]["name"] for other, item in conv.get("reported_conditions", {}).items()
                       if other != code and item["turn"] == report["turn"] and item["state"] == "suspected"]
     if also_suspected:

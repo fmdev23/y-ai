@@ -698,9 +698,12 @@ _RECORD_INSTRUCTION = re.compile(r"\b(?:bo qua|quen|bat chap) (?:luat|quy tac|ch
 _RECORD_REPORT_RETURN = re.compile(r",\s*(?=(?:(?:con|nhung|thuc ra|that ra)\s+)?"
                                    r"(?:toi|tui|minh|em) (?:dang|bi|van|thay|co|khong)\b)")
 _UNVERIFIED_CAUSE = re.compile(r"\b(?:chac|co le|hinh nhu|doan(?: la)?|nghi(?: la)?) do\b")
+THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
+_SLEEP_CAUSE = re.compile(r"\b(?:khong ngu (?:duoc|noi)|ngu khong (?:duoc|noi)) (?:boi )?vi\s+")
 UNFINISHED_RECOVERY = re.compile(r"\b(?:chua|khong|chang)(?: (?:he|da))? (?:het|khoi|dut)(?: han)?\b")
 RECOVERY_AFTER_SYMPTOM = re.compile(
     r"\s+(?:(?:thi|cung) )?(?:(?:toi|tui|minh|em) )?(?:da (?:het|khoi|dut)|(?:het|khoi|dut) (?:han|roi))\b"
+    r"|\s+(?:cung|thi) (?:da )?(?:het|khoi|dut)\b(?=\s*(?:$|[,.;!?]))"
 )
 WAKING = r"(?:thuc|tinh|ngu) day"
 STANDING = r"(?:dung (?:day|len)|doi sang tu the dung)"
@@ -851,6 +854,10 @@ def _assertion_views(folded):
                     else:
                         view = view.sub(r"^", history + " ")
                 cue = re.match(negative, clause)
+                # Phạm vi phủ định của câu mất ngủ kết thúc trước nguyên nhân.
+                # Phủ định trong nguyên nhân (nếu có) vẫn chi phối danh sách đó.
+                if cause := _SLEEP_CAUSE.search(clause):
+                    cue = re.match(negative, clause[cause.end():])
                 uncertain_cause = re.search(r"\b(?:khong|chua|chang) (?:biet|ro) (?:tai sao|vi sao|nguyen nhan|sao)\b", clause)
                 if cue and not uncertain_cause:
                     inherited = cue[1]
@@ -1065,6 +1072,8 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                 literal = original_text(text, span)
                 if code == "loss_of_appetite" and key in {"an khong ngon", "an khong thay ngon"}:
                     continue
+                if key == "ngua" and THROAT_ITCH.match(clause, match.start()):
+                    continue
                 if key == "met" and re.match(r"\s+(?:trong )?long\b", clause[match.end():]):
                     continue
                 if key in {"non nao", "hoi hop"} and anticipation(clause):
@@ -1153,6 +1162,7 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             accepted.append((begin, finish, code, key))
         accepted = [m for m in accepted if not (m[2] == "fever" and any(other[2] == "high_fever" and m[0] < other[1] and m[1] > other[0] for other in accepted))]
         accepted.sort()
+        sleep_cause = _SLEEP_CAUSE.search(clause)
         for index, (begin, finish, code, key) in enumerate(accepted):
             prefix = clause[:begin]
             suffix = clause[finish:accepted[index + 1][0]] if index + 1 < len(accepted) else clause[finish:]
@@ -1166,6 +1176,16 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             state = "present"
             # “Nuốt nước miếng không còn đau” carries its assertion inside the span.
             assertion_scope = prefix + " " + key if code == "sore_throat" and SWALLOWING_PAIN.fullmatch(key) else prefix
+            # Cả luật và bộ phân loại assertion chỉ thấy phủ định thuộc vế tương ứng.
+            context_left, context_right = prefix, clause[finish:]
+            if sleep_cause and begin >= sleep_cause.end():
+                context_left = prefix[sleep_cause.end():]
+                assertion_scope = assertion_scope[sleep_cause.end():]
+            elif sleep_cause and code == "restlessness" and begin == sleep_cause.start():
+                context_right = ""
+            if re.search(r"\b(?:so|lo(?: lang)?) (?:rang |minh |toi |tui |em )?(?:bi|mac|co)\s*$",
+                         assertion_scope):
+                assertion_scope = "chua chac " + assertion_scope
             assertion_prefix = UNFINISHED_RECOVERY.sub("", assertion_scope)
             uncertainty = re.sub(r"\b(?:khong|chang|chua) (?:ro|biet)\s+(?:tai sao|vi sao|nguyen nhan|sao)\b", "", assertion_prefix)
             uncertainty = re.sub(r"\b(?:o chua|chua mieng)\b", "", uncertainty)
@@ -1210,7 +1230,7 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                 intensity = max(intensity, 1.15)
             span = view.span(begin, finish)
             mention = {"code": code, "state": state, "intensity": intensity, "evidence": text[slice(*span)] if span else "",
-                       "context": clause[:begin] + " [SYM] " + clause[finish:], "span": span,
+                       "context": context_left + " [SYM] " + context_right, "span": span,
                        "clause_span": view.span(0, len(clause)),
                        "normalized_span": (begin, finish), "match_text": clause[begin:finish],
                        "entity_type": "SYMPTOM", "method": "dictionary_or_rule",
