@@ -1,5 +1,7 @@
 # Đồ án 2 · Trình diễn Y-AI trong 5 phút
 
+> **Lưu trữ Phase 6.1.** Từ Phase 6.2 chỉ chạy `python app.py` ở `D:\NCTU\AI\medical_expert_system` theo [README hiện hành](../../../README.md). Không thực hiện các bước giải nén và chạy bản đóng gói dưới đây. Giữ lại ảnh và kịch bản để đối chiếu.
+
 **Chuẩn bị trước buổi bảo vệ.** Giải nén [Y-AI-6.1.2.zip](../../../dist/YAI-demo/Y-AI-6.1.2.zip), dùng Windows x64 và Python 3.14.3. Chạy `start.cmd` một lần khi có mạng để cài thư viện hoặc dùng [venv chuẩn bị sẵn](KIEM_KE.md). Khi máy chủ sẵn sàng, mở http://127.0.0.1:10000. Dùng ca giả lập, bấm **Cuộc trò chuyện mới** giữa hai phiên. Không cần khóa hay model tải về. Dừng máy chủ bằng Ctrl+C.
 
 **Dẫn nhập.** “Em sẽ cho thấy hệ thống nhớ dữ kiện nào, khi nào hỏi lại và lúc nào rút kết quả. Đây là công cụ nghiên cứu hỗ trợ đối chiếu triệu chứng.”

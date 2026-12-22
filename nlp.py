@@ -698,8 +698,16 @@ _RECORD_INSTRUCTION = re.compile(r"\b(?:bo qua|quen|bat chap) (?:luat|quy tac|ch
 _RECORD_REPORT_RETURN = re.compile(r",\s*(?=(?:(?:con|nhung|thuc ra|that ra)\s+)?"
                                    r"(?:toi|tui|minh|em) (?:dang|bi|van|thay|co|khong)\b)")
 _UNVERIFIED_CAUSE = re.compile(r"\b(?:chac|co le|hinh nhu|doan(?: la)?|nghi(?: la)?) do\b")
-THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
-_SLEEP_CAUSE = re.compile(r"\b(?:khong ngu (?:duoc|noi)|ngu khong (?:duoc|noi)) (?:boi )?vi\s+")
+THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:(?:ben )?trong )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
+# Inability predicates use their own negation. A causal connector introduces
+# a distinct proposition, whose time, uncertainty and negation are independent.
+_ACTIVITY = r"(?:ngu|an|uong|nam|ngoi|di(?: lam| hoc)?|lam viec|sinh hoat|dung(?: day)?|van dong|buoc di)"
+_INABILITY_CAUSE = re.compile(
+    rf"\b(?:khong the {_ACTIVITY}|khong {_ACTIVITY} (?:duoc|noi)|{_ACTIVITY} khong (?:duoc|noi))"
+    r" (?P<connector>boi vi|tai vi|vi|do)\s+")
+# "Lo lắng và ..." liệt kê hai điều đang xảy ra. "Lo bị ... và ..."
+# mới đặt các biểu hiện sau nó trong phạm vi chưa chắc chắn.
+_CAUSE_FEAR = re.compile(r"^\s*(?:so|lo(?: lang)?)\b(?!\s+(?:lang\s+)?va\b)")
 UNFINISHED_RECOVERY = re.compile(r"\b(?:chua|khong|chang)(?: (?:he|da))? (?:het|khoi|dut)(?: han)?\b")
 RECOVERY_AFTER_SYMPTOM = re.compile(
     r"\s+(?:(?:thi|cung) )?(?:(?:toi|tui|minh|em) )?(?:da (?:het|khoi|dut)|(?:het|khoi|dut) (?:han|roi))\b"
@@ -812,7 +820,7 @@ def anticipation(phrase):
 
 def _assertion_views(folded):
     """Retain negation across a coordinated list and skip hypothetical sentences."""
-    reset = r"\s*(?:toi|tui|minh|em|dang|van|chi|co|bi)\b"
+    reset = r"\s*(?:toi|tui|minh|em|dang|van|chi|co|bi|gio|nay|hom nay)\b"
     negative = (r"\s*(?:(?:toi|tui|minh|em)\s+)?"
                 r"((?:khong|chang) phai (?:khong|chang|chua)|"
                 r"khong(?: con| co| bi)?|chua(?: ro| biet| chac)?|chang|da het|het|da khoi)\b")
@@ -826,7 +834,32 @@ def _assertion_views(folded):
         separator = r",|" + boundaries
         if re.search(DISTANT_HISTORY, sentence.text):
             separator += "|" + CURRENT_SHIFT
-        for segment in sentence.split(separator):
+        segments = []
+        for original in sentence.split(separator):
+            # Tách đúng vế chỉ hoạt động bị cản trở và vế nêu nguyên nhân.
+            # Không tách phủ định triệu chứng “không ho vì ...”.
+            start = 0
+            head = None
+            while cause := _INABILITY_CAUSE.search(original.text, start):
+                head = original.slice(start, cause.start("connector"))
+                segments.append(head)
+                start = cause.end()
+            tail = original.slice(start)
+            if start and _CAUSE_FEAR.match(tail.text):
+                # Lời lo/sợ không xác nhận nguyên nhân hoặc các mục trong danh sách.
+                tail = tail.sub(r"^", "chua chac ")
+            # Kể một hoạt động bị cản trở trong quá khứ không tự làm
+            # nguyên nhân thành triệu chứng hiện tại.
+            if head and _past_mention(head.text, "") and not re.match(
+                    r"\s*(?:gio|nay|hom nay|hien tai|dang|van|tu|hoi sang|hom qua|toi qua|dem qua)\b", tail.text):
+                stamp = re.search(DISTANT_HISTORY + r"|\b(?:hoi sang|hom qua|hom kia|hom truoc|"
+                                  r"toi qua|dem qua|bua (?:qua|truoc|kia)|luc truoc)\b", head.text)
+                if stamp:
+                    marker = head.slice(*stamp.span())
+                    tail = TextView(marker.text + " " + tail.text,
+                                    marker.offsets + ((0, 0),) + tail.offsets)
+            segments.append(tail)
+        for segment in segments:
             # Phủ định trí nhớ áp dụng cho mốc chung của cả danh sách.
             if UNKNOWN_ONSET.search(segment.text):
                 segment = segment.sub(UNKNOWN_ONSET, "")
@@ -854,10 +887,6 @@ def _assertion_views(folded):
                     else:
                         view = view.sub(r"^", history + " ")
                 cue = re.match(negative, clause)
-                # Phạm vi phủ định của câu mất ngủ kết thúc trước nguyên nhân.
-                # Phủ định trong nguyên nhân (nếu có) vẫn chi phối danh sách đó.
-                if cause := _SLEEP_CAUSE.search(clause):
-                    cue = re.match(negative, clause[cause.end():])
                 uncertain_cause = re.search(r"\b(?:khong|chua|chang) (?:biet|ro) (?:tai sao|vi sao|nguyen nhan|sao)\b", clause)
                 if cue and not uncertain_cause:
                     inherited = cue[1]
@@ -1162,7 +1191,6 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             accepted.append((begin, finish, code, key))
         accepted = [m for m in accepted if not (m[2] == "fever" and any(other[2] == "high_fever" and m[0] < other[1] and m[1] > other[0] for other in accepted))]
         accepted.sort()
-        sleep_cause = _SLEEP_CAUSE.search(clause)
         for index, (begin, finish, code, key) in enumerate(accepted):
             prefix = clause[:begin]
             suffix = clause[finish:accepted[index + 1][0]] if index + 1 < len(accepted) else clause[finish:]
@@ -1178,11 +1206,6 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             assertion_scope = prefix + " " + key if code == "sore_throat" and SWALLOWING_PAIN.fullmatch(key) else prefix
             # Cả luật và bộ phân loại assertion chỉ thấy phủ định thuộc vế tương ứng.
             context_left, context_right = prefix, clause[finish:]
-            if sleep_cause and begin >= sleep_cause.end():
-                context_left = prefix[sleep_cause.end():]
-                assertion_scope = assertion_scope[sleep_cause.end():]
-            elif sleep_cause and code == "restlessness" and begin == sleep_cause.start():
-                context_right = ""
             if re.search(r"\b(?:so|lo(?: lang)?) (?:rang |minh |toi |tui |em )?(?:bi|mac|co)\s*$",
                          assertion_scope):
                 assertion_scope = "chua chac " + assertion_scope

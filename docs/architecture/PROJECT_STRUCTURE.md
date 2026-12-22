@@ -4,6 +4,8 @@ Tài liệu này mô tả cấu trúc đang chạy tại thư mục gốc. [READ
 
 ## Chạy trên Windows
 
+Từ Phase 6.2 chỉ chạy `python app.py` tại workspace chính thức `D:\NCTU\AI\medical_expert_system`, nhánh main của [fmdev23/y-ai](https://github.com/fmdev23/y-ai). Dùng venv hiện hữu. Các tệp trong dist và kết quả đóng gói 6.1 là tư liệu lịch sử.
+
 Dùng PowerShell ở thư mục chứa `app.py`. Nếu đã có môi trường thì dùng lại. Khi cần tạo mới, chạy `py -m venv .venv` và `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. Kiểm tra và khởi động bằng các lệnh sau.
 
 ```powershell
@@ -44,18 +46,18 @@ Khi kích hoạt môi trường, `python app.py` là lệnh tương đương. C�
 
 Giữ `test_app.py` ở gốc vì evaluator còn import `unpack`, `web` và kiểm tra danh sách module nền. Chưa chuyển runtime vào `src/` vì import trực tiếp, đường dẫn theo `__file__`, tệp tĩnh Flask, khả năng nạp joblib và lệnh khởi động cần được kiểm chứng cùng nhau. Tách `scripts/` sau khi lập bản đồ lệnh CI, subprocess và các manifest. Giữ tài liệu cũ tại chỗ để bảo toàn liên kết. Không tạo module chuyển tiếp trùng mã. Mọi lần chuyển tiếp theo cần so sánh discovery, hash tài sản, khởi động, khôi phục phiên và hồi quy giao diện.
 
-## Phase 6.1 · Ranh giới phát hành
+## Phase 6.2 · Luồng hội thoại tại workspace gốc
 
 ```mermaid
 flowchart TD
     UI["Chrome · static/app.js"] --> API["Flask · app.chat_turn"]
     API --> P["Chủ thể, assertion và thời gian · nlp, conversation"]
     P --> S["Safety ban đầu · safety"]
-    S --> T["turn_semantics và intent_router"]
+    S --> T["intent_router · định tuyến và câu hỏi chờ"]
     S -. "Chỉ khi được phép" .-> C["semantic_cloud · đề xuất"]
     C -.-> R["semantic_reconciliation · kiểm chứng"]
-    T --> R
-    R --> F["conversation · merge_facts và profile"]
+    R --> T
+    T --> F["Kiểm tra assertion nếu cần · cập nhật profile và merge_facts"]
     F --> A["Safety theo phiên, tuổi, phạm vi"]
     A -->|ưu tiên| E["Cảnh báo"]
     A -->|đủ điều kiện| K["chatbot · Knowledge Base"]
@@ -63,12 +65,13 @@ flowchart TD
     K --> O["response_plan và compose_reply"]
     Q --> O
     E --> O
-    O --> DB["storage · SQLite theo phiên"]
+    O --> TS["finish_processing · turn_semantics và đồng bộ câu hỏi"]
+    TS --> DB["storage · SQLite theo phiên"]
     DB --> H["SSE hoặc JSON → DOM"]
-    M["Thực nghiệm ML · 3 dataset, 21 cấu hình"] -. "Đối chiếu nghiên cứu, policy rỗng" .-> K
+    M["Thực nghiệm ML · 3 dataset, 21 cấu hình"] -.-> N["DDXPlus research_only · policy rỗng"]
 ```
 
-Sơ đồ mô tả các trách nhiệm. Nhánh xã giao có thể trả sớm sau kiểm tra nguy cơ. Đề xuất từ provider không được ghi trực tiếp vào facts. Trong demo cloud bị tắt. Khi ứng dụng gốc chạy auto, checkpoint DDXPlus vẫn ở chế độ nghiên cứu. Mô hình assertion cục bộ và bộ phân loại bệnh là hai thành phần khác nhau. Không đóng gói cả hai. Dữ kiện phiên đi qua API, SQLite và thẻ giao diện. Xem lại bằng `/api/case` cùng phiên.
+Sơ đồ mô tả đường chính. Nhánh xã giao và lời kể riêng về người khác có thể trả sớm sau kiểm tra nguy cơ. Khi được phép, backend đối chiếu đề xuất triệu chứng trước định tuyến, rồi đối chiếu câu trả lời ngắn và thuộc tính trước khi ghi dữ kiện. Mô hình assertion hỗ trợ xử lý nhắc đến triệu chứng. DDXPlus có policy rỗng nên không quyết định thẻ bệnh. Xem lại dữ kiện qua `/api/case` cùng phiên. Câu hỏi `itch_location` nhận câu đáp vị trí khi đang hoạt động. Mô tả ngứa trong họng được lưu trong profile để tóm tắt, không đưa vào vector chẩn đoán.
 
 Giữ các điểm vào tương thích ở gốc. Flask dựa trên vị trí app.py để tìm HTML và static. chatbot.py đọc patient_guidance.json theo __file__. knowledge_base.py tra rule_sources.json và kiểm tra danh mục URL artifacts/extensions/medquad_references.json. diagnosis.py dùng manifest tương đối với gốc. Thay đổi đường dẫn mà chỉ kiểm tra import có thể làm mất nguồn hiển thị ở d07, e09.
 

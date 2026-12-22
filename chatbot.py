@@ -9,6 +9,7 @@ from time import monotonic
 from conversation import (ACTIVE_REPORTS, FACT_STATE_LABELS, age_scope, condition_terms,
                           dialogue_phrase, record_progress, reported_condition_views, short_answer_state, visible_fact_items)
 from knowledge_base import medquad_reference
+from medical_entities import EXPLICIT_TERMS
 from nlp import (
     DIFFICULTY_SWALLOWING, SWALLOWING_DIFFICULTY, SWALLOWING_PAIN, UNFINISHED_RECOVERY, before_unverified_cause, extract_symptoms_with_context, factual_text, fold_assertions, fold_text, format_temperature, measured_temperature,
     UNKNOWN_ONSET, symptom_language_candidates, symptoms_to_vietnamese, visible_symptom_codes,
@@ -407,6 +408,21 @@ def mentioned_topics(text):
             any(re.search(r"(?<!\w)"+re.escape(alias)+r"(?!\w)",folded) for alias in topic["aliases"])]
 
 
+def concern_topic(phrase):
+    """Chỉ nhận tên bệnh trong từ vựng, không biến câu lo lắng thành chẩn đoán."""
+    match = re.fullmatch(
+        r"(?:(?:toi|tui|minh|em) )?(?:lo(?: lang)?|so) (?:khong biet )?"
+        r"(?:(?:toi|tui|minh|em) )?(?:co )?(?:bi|mac) (.+?) (?:khong|hong)", phrase)
+    if match:
+        for terms in EXPLICIT_TERMS["DISEASE"].values():
+            if any(fold_text(term) == match[1] for term in terms):
+                return terms[0]
+        for item in reported_definitions().values():
+            if match[1] in item["aliases"]:
+                return item["name"]
+    return None
+
+
 def assessment_question_intent(text):
     # Leave mixed turns with a new first-person report to the normal intake path.
     folded = fold_text(text).strip(" .!?,…")
@@ -421,7 +437,9 @@ def assessment_question_intent(text):
     if re.search(r"\b(?:ban|y[- ]?ai) (?:co )?(?:tu )?hoc (?:tu|qua) "
                  r"(?:tin nhan|(?:cuoc )?(?:chat|tro chuyen|hoi thoai))\b", phrase):
         return "assessment_learning"
-    if re.fullmatch(r"(?:(?:toi|tui|minh|em) )?(?:co )?chac chan (?:bi|mac) [\w ]+ (?:khong|hong)", phrase):
+    if concern_topic(phrase) or re.fullmatch(
+            r"(?:(?:toi|tui|minh|em) )?(?:co )?chac(?: chan)? (?:(?:toi|tui|minh|em) )?"
+            r"(?:bi|mac) [\w ]+ (?:khong|hong)", phrase):
         return "assessment_certainty"
     if re.search(r"\b(?:chac|bang|diem|dung|chinh xac|xac suat)\b", phrase) and (
         "%" in phrase or re.search(r"\b(?:bao nhieu phan tram|xac suat|do tin cay)\b", phrase)
@@ -648,7 +666,10 @@ def dialogue_reply(conv, inference, move, text, understood):
                  "Tham số mô hình được học trong một lần huấn luyện riêng trước khi chạy web.")
     elif move == "assessment_certainty":
         reply = "Mình không thể xác nhận chắc chắn bạn mắc bệnh chỉ từ lời kể."
-        if "chac chan" not in fold_text(text):
+        concern = concern_topic(re.sub(r"^(?:(?:ua|vay|da)[, ]+)+", "", dialogue_phrase(text)))
+        if concern:
+            reply = f"Mình hiểu bạn đang lo về {concern.lower()}. " + reply
+        elif re.search(r"%|phan tram|xac suat|diem|do tin cay", fold_text(text)):
             reply += " Điểm đánh giá trong bảng được tính trên nhiều bản ghi của bộ dữ liệu."
         if inference["results"]:
             name = inference["results"][0]["name_vi"]
@@ -1414,6 +1435,8 @@ def compose_reply(conv, inference, intent, text, *, added_signs=()):
         return reply
     if intent == "summary":
         lines = []
+        if conv["profile"].get("throat_itch"):
+            lines.append("**Bạn mô tả** — ngứa trong họng.")
         for state, label in FACT_STATE_LABELS.items():
             signs = [code for code, fact in conv["facts"].items() if fact["state"] == state]
             if signs:

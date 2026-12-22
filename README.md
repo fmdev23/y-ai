@@ -1,5 +1,9 @@
 # Y-AI
 
+**Quy ước vận hành từ Phase 6.2.** Chỉ dùng workspace gốc `D:\NCTU\AI\medical_expert_system` trên nhánh `main`. Repository hiện hành là [fmdev23/y-ai](https://github.com/fmdev23/y-ai). Khởi chạy `python app.py` trong môi trường ảo tại đây. Các bản đóng gói ở Phase 6.1 chỉ được lưu làm minh chứng lịch sử.
+
+[Nghiệm thu 6.2](docs/phases/phase_6_2/01_NGHIEM_THU.md) · [Ma trận minh chứng Đồ án 2](docs/phases/phase_6_2/02_MINH_CHUNG_BAO_CAO.md)
+
 Chatbot tìm hiểu triệu chứng trước khi đi khám, dùng Flask, SQLite, NLP, mô hình đã huấn luyện và cơ sở tri thức.
 
 [Cấu trúc dự án, cách chạy và kiểm thử](docs/architecture/PROJECT_STRUCTURE.md)
@@ -34,9 +38,13 @@ Xem danh sách tải dữ liệu và checkpoint, vị trí lưu, lệnh tự ch�
 
 ## Chạy trên Windows
 
-Mở **start.cmd** hoặc chạy trong terminal tại project:
+Mở PowerShell tại thư mục dự án và chạy lệnh sau. Để dùng hoàn toàn cục bộ, đặt hai biến môi trường trong phiên terminal này.
 
 ```powershell
+Set-Location -LiteralPath 'D:\NCTU\AI\medical_expert_system'
+.\.venv\Scripts\Activate.ps1
+$env:CHAT_PROVIDER = 'disabled'
+$env:ALLOW_CLOUD_CHAT = 'false'
 python app.py
 ```
 

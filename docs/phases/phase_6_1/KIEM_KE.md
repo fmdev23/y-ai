@@ -1,5 +1,7 @@
 # Phase 6.1 · Bản phát hành và kiểm kê nội bộ
 
+> **Lưu trữ Phase 6.1.** Các lệnh đóng gói và chạy ngoài workspace bên dưới chỉ mô tả thí nghiệm trước đây. Phase 6.2 chỉ dùng `python app.py` tại `D:\NCTU\AI\medical_expert_system` theo [README hiện hành](../../../README.md).
+
 **Đạt cổng kỹ thuật cho demo 6.1.2.** Dùng [gói ZIP](../../../dist/YAI-demo/Y-AI-6.1.2.zip) và [kịch bản 7 phiên](DEMO.md). Bản trình diễn chạy cục bộ, tắt cloud và mô hình bệnh, không yêu cầu dữ liệu nghiên cứu. Kết quả ML dùng để thuyết trình nằm trong [bảng thực nghiệm riêng](THUC_NGHIEM.md). Không dùng bản demo để chẩn đoán lâm sàng.
 
 ## Phạm vi và bảo toàn

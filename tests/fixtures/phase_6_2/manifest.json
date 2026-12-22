@@ -1,0 +1,11 @@
+{
+  "sha256": "23565b194da38188cb4b73629e7d4888b7a1e22ddf957fa622b1575561eaec62",
+  "sessions": 58,
+  "turns": 128,
+  "locked": "2026-12-21T21:15:23.156500+07:00",
+  "author": "Codex",
+  "source_sha256": "ee4ad6e934ddfefbe1dbe5a7249e910b63a6714d48ffb2322cce50b2faab2638",
+  "original_windows_sha256": "58e1f5b2a7dc1c5e461155b7bf71b44403dd140094d16b5e9c45eaead3913696",
+  "prior": "57cf0335a2ebc2d6282b7a543f70246eaadf6bd875f6049b22cc50abfc67c627",
+  "revision": "2. L62-02/5 tuổi 16 không được nhận ứng viên người lớn, sửa trước khi vá runtime."
+}

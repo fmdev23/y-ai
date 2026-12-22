@@ -34,7 +34,7 @@ from werkzeug.exceptions import HTTPException
 from conversation import (
     FACT_STATE_LABELS, age_scope, age_statement, bowel_observation, dialogue_move, merge_facts, new_conversation, progress_symptom,
     reported_condition_updates, reported_condition_views, short_answer_state, understand_turn, unresolved_conflicts,
-    test_result_fragment, visible_fact_items, question_context, sync_question_context,
+    test_result_fragment, visible_fact_items, question_context, sync_question_context, itch_location,
 )
 from chatbot import (FIELDS, INFORMATIONAL_INTENTS, assess_case, chat_intent, compose_reply, contextual_assessment,
                      detail_duration, dialogue_reply, duration_answer, duration_kind, episode_answer, focus_reply, guidance, next_question,
@@ -493,6 +493,16 @@ def chat_turn(message, intent, turn_id):
     # agreement or denial cannot be bound to a question about an older topic.
     baseline_understood = understand_turn(message, baseline_case, excluded_terms=excluded_terms,
                                           allow_implicit=not (paused or safety_pending or other_reports))
+    asking_itch = prior_question.get("field") == "itch_location" and not (paused or safety_pending or other_reports)
+    location_reply = None
+    if not (other_reports or safety_pending or informational or message.rstrip().endswith("?")):
+        location_reply = itch_location(message, awaiting=asking_itch)
+    if location_reply:
+        if asking_itch:
+            baseline_case["pending_question"] = None
+            g.question_answered, g.answer_source = True, "local"
+        if location_reply == "skin" and "itching" not in baseline_understood.get("confirmed", ()):
+            baseline_understood.setdefault("confirmed", []).append("itching")
     if g.turn_affect:
         separate_affect_mentions(baseline_understood, g.turn_affect)
     g.turn_understood = baseline_understood
@@ -558,7 +568,12 @@ def chat_turn(message, intent, turn_id):
     itch = THROAT_ITCH.search(fold_text(message))
     clarify_itch = (itch and "itching" not in codes and not (informational or general_question)
                     and not re.search(r"\b(?:neu|khong|chua|het|tung)\b[^,;.!?]*$", itch.string[:itch.start()]))
-    if clarify_itch and primary == "unknown":
+    if location_reply:
+        primary = "clarification" if asking_itch else "medical_symptom"
+        conversational_intent = "symptoms"
+    elif asking_itch and short and not (codes or changes or age_update):
+        primary, conversational_intent = "clarification", "location_retry"
+    elif clarify_itch and primary == "unknown":
         primary, conversational_intent = "medical_symptom", "symptoms"
     if baseline_understood.get("past_answer"):
         primary, conversational_intent = "clarification", "symptoms"
@@ -769,6 +784,11 @@ def chat_turn(message, intent, turn_id):
         if conversational_intent == "onset_correction":
             _, understood["onset_answer"] = understood["onset_correction"]
         update_profile(conv, message, understood)
+        if location_reply == "throat":
+            # Ghi nguyên mô tả ngoài từ vựng, không tạo mã ngứa da/đau họng.
+            conv["profile"]["throat_itch"] = {"turn": conv["turn_count"], "evidence": message}
+        elif location_reply == "cleared" or (location_reply == "skin" and asking_itch):
+            conv["profile"].pop("throat_itch", None)
         merge_facts(conv, understood)
         if group_time and conversational_intent == "shared_onset":
             targets, stamp = group_time
@@ -942,6 +962,14 @@ def chat_turn(message, intent, turn_id):
                 conv["pending_question"] = {"kind": "clarification", "symptom": symptom,
                                             "text": f"Hiện bạn còn {label} không?"}
                 activate_question(conv)
+        elif conversational_intent == "location_retry" and not inference.get("priority"):
+            executed_action = "clarification"
+            reply = "Mình chưa rõ vị trí. Bạn ngứa trong họng hay ngoài da cổ?"
+        elif location_reply and not inference.get("priority"):
+            executed_action = "clarification"
+            reply = {"throat": "Mình ghi nhận bạn thấy ngứa trong họng.",
+                     "cleared": "Bạn đã hết ngứa trong họng. Mình đã cập nhật lại.",
+                     "skin": "Mình ghi nhận bạn bị ngứa da ở cổ."}[location_reply]
         elif (conversational_intent == "symptoms" and not inference.get("priority")
               and clarify_itch):
             executed_action = "clarification"
@@ -949,11 +977,22 @@ def chat_turn(message, intent, turn_id):
             if denied_codes := understood.get("denied"):
                 labels = ", ".join(symptoms_to_vietnamese(denied_codes)).lower()
                 reply = f"Mình ghi nhận bạn không có {labels}. " + reply
-            if not present and (conv.get("pending_question") or {}).get("kind") == "differential":
+            if not codes:
+                conv["pending_question"] = {"kind": "clarification", "field": "itch_location", "text": reply}
+                activate_question(conv)
+            elif not present and (conv.get("pending_question") or {}).get("kind") == "differential":
                 conv["pending_question"] = None
                 conv.pop("pending_paused", None)
             elif conv.get("pending_question"):
                 conv["pending_paused"] = "clarification"
+        elif (conversational_intent == "symptoms" and not inference.get("priority")
+              and "shortness_of_breath" in understood.get("unknown", ())
+              and conv["facts"].get("shortness_of_breath", {}).get("temporal") == "current"
+              and re.search(r"\b(?:lo|so)\b", fold_text(message))):
+            executed_action = "clarification"
+            reply = "Mình hiểu bạn đang lo. Ngay lúc này bạn có thực sự thấy khó thở không?"
+            conv["pending_question"] = {"kind": "clarification", "symptom": "shortness_of_breath", "text": reply}
+            activate_question(conv)
         elif (conversational_intent == "symptoms" and len(codes) > 1 and not inference.get("priority")
               and all(conv["facts"].get(c, {}).get("temporal") == "past" for c in codes)):
             executed_action = "clarification"
@@ -1259,6 +1298,8 @@ def case_summary():
         if conv.get("profile",{}).get(key):
             lines.append(label+": "+str(conv["profile"][key]))
     lines += ["", "Dữ kiện hiện tại:"]
+    if conv["profile"].get("throat_itch"):
+        lines.append("Bạn mô tả ngứa trong họng.")
     lines += [SYMPTOM_DISPLAY.get(code,code) + ": " + FACT_STATE_LABELS[fact["state"]] for code,fact in visible_fact_items(conv)]
     reports = reported_condition_views(conv, reported_definitions())
     if reports:
