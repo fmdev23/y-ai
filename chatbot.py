@@ -411,8 +411,9 @@ def mentioned_topics(text):
 def concern_topic(phrase):
     """Chỉ nhận tên bệnh trong từ vựng, không biến câu lo lắng thành chẩn đoán."""
     match = re.fullmatch(
-        r"(?:(?:toi|tui|minh|em) )?(?:lo(?: lang)?|so) (?:khong biet )?"
-        r"(?:(?:toi|tui|minh|em) )?(?:co )?(?:bi|mac) (.+?) (?:khong|hong)", phrase)
+        r"(?:(?:toi|tui|minh|em) )?(?:(?:lo(?: lang)?|so) (?:khong biet )?|"
+        r"(?:co )?(?:chac(?: chan)?|phai) |(?=co (?:bi|mac) .+ (?:thiet|that) ))"
+        r"(?:(?:toi|tui|minh|em) )?(?:co )?(?:(?:bi|mac) )?(.+?)(?: thiet| that)? (?:khong|hong)", phrase)
     if match:
         for terms in EXPLICIT_TERMS["DISEASE"].values():
             if any(fold_text(term) == match[1] for term in terms):
@@ -427,17 +428,21 @@ def assessment_question_intent(text):
     # Leave mixed turns with a new first-person report to the normal intake path.
     folded = fold_text(text).strip(" .!?,…")
     folded = re.sub(r"\?\s+(?:toi|tui|minh|em) (?:chi )?hoi (?:cho ro|de biet)(?: thoi)?$", "", folded)
+    phrase = re.sub(r"^(?:(?:ua|vay|da)[, ]+)+", "", dialogue_phrase(text))
+    # Câu hỏi trọn vẹn về một bệnh đã biết có thể mở đầu bằng “tôi có”.
+    # Giữ bộ lọc mệnh đề khai bệnh cho câu ghép bên dưới.
+    if concern_topic(phrase):
+        return "assessment_certainty"
     if re.search(r"[!?;]|(?<!\d)\.|\.(?!\d)|(?:^|,|\b(?:nhung|con)\b)\s*"
                  r"(?:toi|tui|minh|em) (?:dang|van|bi|mac|do|co(?! (?:chac|phai|the|nen)\b))\b", folded):
         return None
-    phrase = re.sub(r"^(?:(?:ua|vay|da)[, ]+)+", "", dialogue_phrase(text))
     if re.match(r"(?:(?:ban|y[- ]?ai) )?(?:dang )?(?:dung|su dung) (?:mo hinh|thuat toan) (?:nao|gi)\b"
                 r"|(?:bo )?du lieu uci (?:duoc )?(?:dung|ap dung)\b", phrase):
         return "assessment_model"
     if re.search(r"\b(?:ban|y[- ]?ai) (?:co )?(?:tu )?hoc (?:tu|qua) "
                  r"(?:tin nhan|(?:cuoc )?(?:chat|tro chuyen|hoi thoai))\b", phrase):
         return "assessment_learning"
-    if concern_topic(phrase) or re.fullmatch(
+    if re.fullmatch(
             r"(?:(?:toi|tui|minh|em) )?(?:co )?chac(?: chan)? (?:(?:toi|tui|minh|em) )?"
             r"(?:bi|mac) [\w ]+ (?:khong|hong)", phrase):
         return "assessment_certainty"
@@ -666,9 +671,11 @@ def dialogue_reply(conv, inference, move, text, understood):
                  "Tham số mô hình được học trong một lần huấn luyện riêng trước khi chạy web.")
     elif move == "assessment_certainty":
         reply = "Mình không thể xác nhận chắc chắn bạn mắc bệnh chỉ từ lời kể."
-        concern = concern_topic(re.sub(r"^(?:(?:ua|vay|da)[, ]+)+", "", dialogue_phrase(text)))
+        phrase = re.sub(r"^(?:(?:ua|vay|da)[, ]+)+", "", dialogue_phrase(text))
+        concern = concern_topic(phrase)
         if concern:
-            reply = f"Mình hiểu bạn đang lo về {concern.lower()}. " + reply
+            lead = "Mình hiểu bạn đang lo. " if re.search(r"\b(?:lo|so)\b", phrase) else ""
+            reply = f"{lead}Mình chưa thể xác nhận {concern.lower()} chỉ từ lời kể."
         elif re.search(r"%|phan tram|xac suat|diem|do tin cay", fold_text(text)):
             reply += " Điểm đánh giá trong bảng được tính trên nhiều bản ghi của bộ dữ liệu."
         if inference["results"]:

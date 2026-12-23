@@ -129,6 +129,7 @@ def evaluate(split, timeout=False, *, suite=None, scorer=grade):
                             **{k: s[k] for k in ("profile", "dialogue", "facts", "safety", "urgent")})
                 if suite is not None:
                     data.update(primary=result["primary_intent"], candidates=s["results"],
+                                reported=s["reported_conditions"],
                                 semantic=result["processing"].get("turn_semantics", {}),
                                 historical=s["historical_mentions"])
                     with client.session_transaction() as session:

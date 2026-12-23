@@ -128,7 +128,7 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
     if not has_physical and not changes:
         if re.fullmatch(r"(?:cho (?:toi|tui|minh|em) )?hoi (?:them|chut|mot cau) (?:duoc|dang)(?: (?:khong|hong))?", phrase):
             return "casual", "ask_permission"
-        if re.fullmatch(r"(?:da[, ]+)?(?:(?:xin |tam biet |xin tam biet )?chao(?: (?:tam biet|ban|nha|nhe|buoi sang))?"
+        if re.fullmatch(r"(?:da[, ]+)?(?:(?:xin |tam biet |xin tam biet )?chao(?: (?:tam biet|ban|ni|nha|nhe|buoi sang))?"
                         r"(?: nghen)?(?:[, ]+(?:(?:ban )?dang lam gi(?: vay)?|"
                         r"(?:(?:toi|tui|minh|em) )?(?:muon )?hoi (?:chut|ti|mot (?:chut|cau))"
                         r"(?: (?:duoc|dang)(?: (?:khong|hong))?)?))?|"
@@ -316,6 +316,8 @@ def side_reply(conv, text, detail):
         return "Được chứ, bạn cứ hỏi tiếp nhé."
     if detail == "slot_reference":
         return "Bạn đang bổ sung thời điểm cho triệu chứng nào?"
+    if detail == "location_owner":
+        return "Bạn đang nói về chỗ ngứa ở họng hoặc ngoài da của bạn hay của người khác?"
     if detail == "pending_mismatch":
         return "Mình chưa gắn câu này với thông tin đang hỏi. Bạn có thể nói rõ muốn bổ sung chi tiết gì cho triệu chứng nào?"
     if detail == "semantic_unmapped":
@@ -404,4 +406,8 @@ def side_reply(conv, text, detail):
         if conv.get("last_dialogue_move") == "vague":
             return "Bạn có thể nói về cảm giác trong lòng, hoặc chỉ vị trí khó chịu nếu là chuyện cơ thể."
         return "Khó tả cũng được. Bạn cứ bắt đầu từ chuyện vừa xảy ra, mình đang nghe."
+    if re.search(r"\b(?:khong|chang) phai (?:do|vi)\b", phrase):
+        return "Mình hiểu bạn đang bác bỏ một nguyên nhân. Hiện bạn thấy trong người thế nào?"
+    if re.fullmatch(r"(?:(?:tui|toi|minh|em) )?(?:khong|hong) biet (?:ke |noi |ta )?sao(?: nua| cho dung)?", phrase):
+        return "Không cần tìm đúng từ đâu. Bạn muốn kể chuyện gì vừa xảy ra hay nói về cảm giác lúc này?"
     return "Mình chưa hiểu rõ ý bạn. Bạn muốn kể tiếp chuyện vừa rồi hay hỏi mình điều gì khác?"

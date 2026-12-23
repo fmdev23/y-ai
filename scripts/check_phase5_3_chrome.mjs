@@ -76,6 +76,7 @@ try {
           turn: saved.turn, facts: saved.facts, pending: saved.followup, safety: saved.safety, semantic, trace, screen, ms,
           profile: saved.profile, dialogue: saved.dialogue, displayMs, urgent: saved.urgent,
           loading, ...network, primary: entry.meta.primary_intent, candidates: saved.results,
+          reported: saved.reported_conditions,
           wording: entry.meta.processing.wording_plan, affect_context: saved.affect_context,
           reconciliation: entry.meta.processing.semantic_reconciliation,
           turn_semantics: entry.meta.processing.turn_semantics,

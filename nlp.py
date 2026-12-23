@@ -701,13 +701,15 @@ _UNVERIFIED_CAUSE = re.compile(r"\b(?:chac|co le|hinh nhu|doan(?: la)?|nghi(?: l
 THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:(?:ben )?trong )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
 # Inability predicates use their own negation. A causal connector introduces
 # a distinct proposition, whose time, uncertainty and negation are independent.
-_ACTIVITY = r"(?:ngu|an|uong|nam|ngoi|di(?: lam| hoc)?|lam viec|sinh hoat|dung(?: day)?|van dong|buoc di)"
+# Với bổ ngữ khả năng "được/nổi", dựa vào cấu trúc động từ thay vì
+# liệt kê mọi hoạt động. Không vượt qua từ nối, phủ định hay mệnh đề khác.
+_ACTIVITY = r"(?!(?:phai|con|co)\b)(?:(?!(?:va|voi|vi|do|khong|chua|nhung|ma)\b)[a-z]+ ){1,5}"
 _INABILITY_CAUSE = re.compile(
-    rf"\b(?:khong the {_ACTIVITY}|khong {_ACTIVITY} (?:duoc|noi)|{_ACTIVITY} khong (?:duoc|noi))"
-    r" (?P<connector>boi vi|tai vi|vi|do)\s+")
+    rf"\b(?:khong the {_ACTIVITY}(?=(?:boi vi|tai vi|vi|do) )|(?:khong {_ACTIVITY}|{_ACTIVITY}khong )(?:duoc|noi) )"
+    r"(?P<connector>boi vi|tai vi|vi|do)\s+")
 # "Lo lắng và ..." liệt kê hai điều đang xảy ra. "Lo bị ... và ..."
 # mới đặt các biểu hiện sau nó trong phạm vi chưa chắc chắn.
-_CAUSE_FEAR = re.compile(r"^\s*(?:so|lo(?: lang)?)\b(?!\s+(?:lang\s+)?va\b)")
+_CAUSE_FEAR = re.compile(r"^\s*(?:so(?! mui\b)|lo(?: lang)?)\s+(?!(?:lang|va|voi)\b)\w")
 UNFINISHED_RECOVERY = re.compile(r"\b(?:chua|khong|chang)(?: (?:he|da))? (?:het|khoi|dut)(?: han)?\b")
 RECOVERY_AFTER_SYMPTOM = re.compile(
     r"\s+(?:(?:thi|cung) )?(?:(?:toi|tui|minh|em) )?(?:da (?:het|khoi|dut)|(?:het|khoi|dut) (?:han|roi))\b"
@@ -818,6 +820,13 @@ def anticipation(phrase):
             and not re.search(r"\b(?:bung|muon oi|buon non|tim dap|trong nguc)\b", phrase))
 
 
+_LIST_PAST = re.compile(r"\s*(?:hoi sang|hom qua|dem qua|toi qua|hom kia|bua (?:qua|truoc|kia)|hom truoc|luc truoc|hoi do|truoc day|nam ngoai)\b")
+_FEAR_LIST = re.compile(r"\s*(?:(?:toi|tui|minh|em) )?(?:lo(?: lang)?|so) (?:bi|mac|co)\b")
+_NEW_REPORT = re.compile(
+    r"\s*(?:toi|tui|minh|em|dang|van|gio|nay|moi|lai|tu|khong|chua|het|chi|nhung|"
+    r"hien tai|bay gio|(?:hom|bua) nay|sang|trua|chieu|dem|hien|me|ma|ba|con|anh|ban)\b")
+
+
 def _assertion_views(folded):
     """Retain negation across a coordinated list and skip hypothetical sentences."""
     reset = r"\s*(?:toi|tui|minh|em|dang|van|chi|co|bi|gio|nay|hom nay)\b"
@@ -835,13 +844,29 @@ def _assertion_views(folded):
         if re.search(DISTANT_HISTORY, sentence.text):
             separator += "|" + CURRENT_SHIFT
         segments = []
+        # Chỉ truyền mốc / nghi vấn qua dấu phẩy trong một danh sách.
+        # Mọi biên chuyển sự kiện hoặc lời khai mới đều kết thúc phạm vi đó.
+        carry = None
+        separators = iter(re.finditer(separator, sentence.text))
         for original in sentence.split(separator):
+            boundary = next(separators, None)
+            if carry and not (_NEW_REPORT.match(original.text) or _LIST_PAST.match(original.text)):
+                original = TextView(carry.text + " " + original.text,
+                                    carry.offsets + ((0, 0),) + original.offsets)
+            carry = None
             # Tách đúng vế chỉ hoạt động bị cản trở và vế nêu nguyên nhân.
             # Không tách phủ định triệu chứng “không ho vì ...”.
             start = 0
             head = None
             while cause := _INABILITY_CAUSE.search(original.text, start):
                 head = original.slice(start, cause.start("connector"))
+                segments.append(head)
+                start = cause.end()
+            # “Không ho vì bị ...” phủ định vế trước. “Không phải vì bị ...”
+            # lại bác quan hệ nhân quả và không xác nhận triệu chứng.
+            if not start and (cause := re.search(
+                    r"\bkhong (?!phai\b)(?:[a-z]+ ){1,4}(?P<connector>vi|do) (?=bi\b)", original.text)):
+                head = original.slice(0, cause.start("connector"))
                 segments.append(head)
                 start = cause.end()
             tail = original.slice(start)
@@ -859,6 +884,12 @@ def _assertion_views(folded):
                     tail = TextView(marker.text + " " + tail.text,
                                     marker.offsets + ((0, 0),) + tail.offsets)
             segments.append(tail)
+            if boundary and boundary[0] == "," and not re.search(
+                    r"\bva\s+(?:gio|dang|van|toi|tui|minh|em|hom nay|khong)\b", tail.text):
+                if (lead := _LIST_PAST.match(tail.text)) and _past_mention(tail.text, ""):
+                    carry = tail.slice(0, lead.end())
+                elif re.match(r"\s*chua chac\b", tail.text) or _FEAR_LIST.match(tail.text):
+                    carry = TextView("chua chac", ((0, 0),) * len("chua chac"))
         for segment in segments:
             # Phủ định trí nhớ áp dụng cho mốc chung của cả danh sách.
             if UNKNOWN_ONSET.search(segment.text):
@@ -868,7 +899,7 @@ def _assertion_views(folded):
             history = ""
             # Mốc đứng đầu chi phối danh sách nối bằng “và”. Giữ offset của
             # mốc gốc để bằng chứng của dấu hiệu sau vẫn có cả thời điểm.
-            lead = re.match(r"\s*(?:hoi sang|hom qua|dem qua|toi qua|hom kia)\b", segment.text)
+            lead = _LIST_PAST.match(segment.text)
             shared_time = None
             for index, view in enumerate(segment.split(r"\bva\b")):
                 clause = view.text
@@ -894,8 +925,12 @@ def _assertion_views(folded):
                     view = view.sub(r"^", inherited + " ")
                 else:
                     inherited = ""
-                if tentative_cue := re.match(tentative, clause):
+                if _FEAR_LIST.match(clause):
+                    uncertainty = "chua chac"
+                elif tentative_cue := re.match(tentative, clause):
                     uncertainty = tentative_cue[1]
+                elif uncertainty == "chua chac" and (_NEW_REPORT.match(clause) or _LIST_PAST.match(clause)):
+                    uncertainty = ""
                 elif uncertainty and not (cue or inherited or re.match(reset, clause)):
                     view = view.sub(r"^", uncertainty + " ")
                 else:

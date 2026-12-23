@@ -104,6 +104,8 @@ jobs:
           python -B -m scripts.check_phase2_1_1_restart --phase3-data data/phase3_followup_turns.jsonl --check-paused-case fu-stashed --output artifacts/ci-chrome/sqlite-restart.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m tests.evaluate_stress mandatory artifacts/ci-chrome/mandatory.json --phase537 --chrome
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tests.test_causal_scope artifacts/ci-chrome/scope --include-62
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

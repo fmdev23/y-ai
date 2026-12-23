@@ -1,0 +1,8 @@
+{
+  "sha256": "f3abeb30c17bc079c38a8cb84bdbf5f487bdaa62b32dac84ff8346dd93339c61",
+  "sessions": 50,
+  "turns": 108,
+  "source": "YAI_Phase_6_3_Master_Prompt.md mục 2 và 3. S63 nguyên văn. P63 và L63 do Codex thiết kế trước khi chạy. Development, chưa có người thứ hai rà soát.",
+  "encoding": "UTF-8 LF",
+  "prompt_sha256": "3987c959748ab6628b98b3daa6dc296dbaf4f2d3f6f426b84b66af64da5438d2"
+}

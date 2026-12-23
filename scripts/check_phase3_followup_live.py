@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 from secrets import token_hex
-import socket
+import re
 import subprocess
 import sys
 from time import monotonic, sleep
@@ -17,11 +17,8 @@ DATA = "data/phase3_followup_turns.jsonl"
 
 @contextmanager
 def live_app(folder, env, *, port=0, cookie_secret=None, log_name="flask.log"):
-    if not port:
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
-    base = f"http://127.0.0.1:{port}"
+    # PORT=0 để hệ điều hành cấp cổng ngay lúc Flask bind. Dò rồi nhả
+    # socket trước khi chạy app có thể dẫn hai runner vào cùng một DB.
     app_env = {**env, "HOST": "127.0.0.1", "PORT": str(port),
                "YAI_STORE_PATH": str(folder / "sessions.sqlite3"),
                "SECRET_KEY": token_hex(32) if cookie_secret is None else cookie_secret}
@@ -32,6 +29,15 @@ def live_app(folder, env, *, port=0, cookie_secret=None, log_name="flask.log"):
         try:
             deadline = monotonic() + 30
             while process.poll() is None and monotonic() < deadline:
+                address = re.search(rb"Running on http://127\.0\.0\.1:(\d+)\r?\n",
+                                    (folder / log_name).read_bytes())
+                if not address:
+                    sleep(.15)
+                    continue
+                actual = int(address[1])
+                if port and actual != port:
+                    raise RuntimeError("Sai cổng Flask khi khôi phục phiên")
+                base = f"http://127.0.0.1:{actual}"
                 try:
                     with urlopen(base + "/api/status", timeout=2) as reply:
                         status = json.load(reply)

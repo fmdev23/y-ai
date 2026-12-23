@@ -119,18 +119,34 @@ _QUESTION_FIELDS = {"duration": "onset", "abdominal_duration": "onset", "onset":
                     "severity": "severity", "frequency": "frequency"}
 
 
-def itch_location(text, *, awaiting):
+def itch_location(text, *, awaiting, known_throat=False, known_skin=False):
     """Chỉ nhận câu trả lời vị trí rời khi đang hỏi về chỗ ngứa."""
     phrase = dialogue_phrase(text)
+    if re.search(r"\b(?:neu|gia su|gia dinh|truoc day|hoi do|lo bi|so bi)\b", phrase):
+        return None
     if re.fullmatch(r"(?:(?:toi|tui|minh|em) )?(?:da )?(?:het|khong con) ngua "
-                    r"(?:o )?(?:ben )?trong (?:co )?hong(?: nua| roi)?", phrase):
+                    r"(?:o )?(?:ben )?(?:trong )?(?:co )?hong(?: nua| roi)?", phrase):
         return "cleared"
-    match = re.fullmatch(
-        r"(?:(?:toi|tui|minh|em) (?:chi )?(?:bi )?)?(?P<symptom>ngua )?(?:o )?(?:ben )?"
-        r"(?:(?P<inside>trong (?:co )?hong)|(?:ngoai (?:da(?: co)?|co)|da (?:ngoai )?co))"
-        r"(?: thoi)?", phrase)
-    if match and (awaiting or match["symptom"]):
-        return "throat" if match["inside"] else "skin"
+    # Chỉ ràng buộc cụm vị trí. NLP vẫn xử lý các mệnh đề còn lại.
+    sides = {}
+    for part in re.split(r"[,;]|\b(?:va|lan|voi|nhung)\b", phrase):
+        match = re.fullmatch(
+            r"(?:(?:toi|tui|minh|em) )?(?:cung |chi |ca )?(?P<neg>khong (?:phai )?)?"
+            r"(?:bi )?(?P<symptom>ngua )?(?:o )?(?:ben )?"
+            r"(?:(?P<inside>trong (?:co )?hong)|ngoai (?:da(?: co)?|co)|da (?:ngoai )?co)"
+            r"(?: thoi| nua)?", part.strip())
+        if match and (awaiting or match["symptom"] or sides or (known_throat or known_skin) and match["neg"]):
+            sides["throat" if match["inside"] else "skin"] = not match["neg"]
+    if sides.get("skin"):
+        if sides.get("throat"):
+            return "both"
+        return "replace" if sides.get("throat") is False else "skin"
+    if sides.get("throat"):
+        if known_skin and sides.get("skin") is False:
+            return "replace_skin"
+        return "throat"
+    if sides.get("throat") is False and known_throat:
+        return "withdrawn"
     return None
 
 
@@ -221,7 +237,7 @@ def stated_age(text, *, bare=False, known=None):
         person = re.match(_AGE_PERSON + " ", part)
         if person:
             part = part[person.end():]
-        correction = re.fullmatch(r"(\d{1,3})(?: tuoi)? chu khong phai (\d{1,3})(?: tuoi)?", part)
+        correction = re.fullmatch(r"(?:moi |vua tron )?(\d{1,3})(?: tuoi)? chu khong phai (\d{1,3})(?: tuoi)?", part)
         if correction and (person or bare or known == int(correction[2])):
             part = correction[1] + " tuoi"
         age_frame = re.match(r"nam nay |(?:moi |vua )?tron ", part)
@@ -262,10 +278,14 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
             rf"(?:(?:{_AGE_PERSON}) )?con \d{{1,3}} (?:ngay|tuan|thang|nam) nua "
             rf"(?:(?:{_AGE_PERSON}) )?moi (?:du|tron) (?:18|muoi tam) tuoi", phrase)
         months = re.fullmatch(rf"{_AGE_PERSON} (?:moi |duoc )?(\d{{1,3}}) thang tuoi", phrase)
+        future = r"(?:(?:ngay )?mai|ngay mot|(?:bua|tuan|thang|nam) (?:sau|toi))"
         next_birthday = re.fullmatch(
-            rf"(?:(?:{_AGE_PERSON}) )?(?:(?:tuan|thang|nam) sau|(?:tuan|thang|nam) toi) "
-            rf"(?:(?:{_AGE_PERSON}) )?moi (?:(?:du|tron) )?(?:18|muoi tam) tuoi", phrase)
-        if future_adult or next_birthday or (months and 0 < int(months[1]) < 216):
+            rf"(?:{_AGE_PERSON} )?{future} (?:{_AGE_PERSON} )?moi (?:(?:du|tron) )?(?:18|muoi tam) tuoi", phrase)
+        milestone = r"sinh nhat (?:lan thu )?(?:18|muoi tam)(?: tuoi)?"
+        birthday = re.fullmatch(
+            rf"(?:{_AGE_PERSON} (?:moi )?{milestone} (?:vao )?{future}|"
+            rf"{future} (?:la )?{milestone} cua {_AGE_PERSON})", phrase)
+        if birthday or future_adult or next_birthday or (months and 0 < int(months[1]) < 216):
             return {"age_group": "minor"}
         if months:
             return {"age_unavailable": "unsure"}
