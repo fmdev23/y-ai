@@ -124,9 +124,13 @@ def itch_location(text, *, awaiting, known_throat=False, known_skin=False):
     phrase = dialogue_phrase(text)
     if re.search(r"\b(?:neu|gia su|gia dinh|truoc day|hoi do|lo bi|so bi)\b", phrase):
         return None
-    if re.fullmatch(r"(?:(?:toi|tui|minh|em) )?(?:da )?(?:het|khong con) ngua "
-                    r"(?:o )?(?:ben )?(?:trong )?(?:co )?hong(?: nua| roi)?", phrase):
-        return "cleared"
+    # Xét sự hồi phục trong vế chứa vị trí, không để mô tả khác ở
+    # cuối câu che mất thay đổi. Phủ định “chưa hết” không khớp.
+    for part in re.split(r"[,;]|\b(?:va|nhung|ma)\b", phrase):
+        if re.fullmatch(r"(?:(?:bay gio|gio|hien tai) )?(?:(?:toi|tui|minh|em) )?"
+                        r"(?:da )?(?:het|khong con) ngua (?:o )?(?:ben )?"
+                        r"(?:trong )?(?:co )?hong(?: nua| roi)?", part.strip()):
+            return "cleared"
     # Chỉ ràng buộc cụm vị trí. NLP vẫn xử lý các mệnh đề còn lại.
     sides = {}
     for part in re.split(r"[,;]|\b(?:va|lan|voi|nhung)\b", phrase):
@@ -279,8 +283,10 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
             rf"(?:(?:{_AGE_PERSON}) )?moi (?:du|tron) (?:18|muoi tam) tuoi", phrase)
         months = re.fullmatch(rf"{_AGE_PERSON} (?:moi |duoc )?(\d{{1,3}}) thang tuoi", phrase)
         future = r"(?:(?:ngay )?mai|ngay mot|(?:bua|tuan|thang|nam) (?:sau|toi))"
+        # Chỉ cho phép lược đơn vị trong ngữ cảnh đang xác minh tuổi.
+        age_unit = r"(?: tuoi)?" if awaiting or profile.get("age") is not None or profile.get("age_group") else " tuoi"
         next_birthday = re.fullmatch(
-            rf"(?:{_AGE_PERSON} )?{future} (?:{_AGE_PERSON} )?moi (?:(?:du|tron) )?(?:18|muoi tam) tuoi", phrase)
+            rf"(?:{_AGE_PERSON} )?{future} (?:{_AGE_PERSON} )?moi (?:(?:du|tron) )?(?:18|muoi tam){age_unit}", phrase)
         milestone = r"sinh nhat (?:lan thu )?(?:18|muoi tam)(?: tuoi)?"
         birthday = re.fullmatch(
             rf"(?:{_AGE_PERSON} (?:moi )?{milestone} (?:vao )?{future}|"
@@ -310,9 +316,10 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
             return {"age_unavailable": "unsure"}
         denied = re.search(r"\bkhong phai (?:la )?(\d{1,3}) tuoi\b", phrase)
         # Chỉ nhận số rời sau khi chính người kể bác bỏ tuổi đã ghi.
-        if denied and denied.end() <= len(parts[0]) and profile.get("age") == int(denied[1]) and len(parts) == 2:
+        if denied and profile.get("age") == int(denied[1]) and len(parts) == 2:
+            other = parts[1] if denied.end() <= len(parts[0]) else parts[0]
             replacement = re.fullmatch(rf"(?:nua )?{_AGE_PERSON} (?:moi )?(\d{{1,3}})(?: tuoi)?",
-                                       parts[1].strip())
+                                       other.strip())
             if replacement and (age := _age_number(replacement[1])) is not None:
                 return {"age": age}
         if denied and profile.get("age") == int(denied[1]) and not explicit and exact is None:
@@ -372,7 +379,7 @@ def _age_group(phrase, awaiting, *, revoke):
     if re.fullmatch(prefix + r"(?:da )?(?:(?:la )?(?:nguoi lon|nguoi truong thanh)|truong thanh|"
                     r"du (?:18|muoi tam)(?: tuoi)?)(?: roi)?", phrase):
         return {"age_group": "adult"}
-    if re.fullmatch(prefix + r"(?:chua (?:(?:du|tron) )?(?:18|muoi tam)(?: tuoi)?|chua thanh nien|chua truong thanh|khong phai (?:la )?nguoi (?:lon|truong thanh))", phrase):
+    if re.fullmatch(prefix + r"(?:chua (?:(?:du|tron|toi|den) )?(?:18|muoi tam)(?: tuoi)?(?: dau)?|chua thanh nien|chua truong thanh|khong phai (?:la )?nguoi (?:lon|truong thanh))", phrase):
         return {"age_group": "minor"}
     if re.fullmatch(prefix + r"(?:18|muoi tam) tuoi tro len", phrase):
         return {"age_group": "adult"}

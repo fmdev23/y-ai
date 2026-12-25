@@ -51,7 +51,7 @@ from nlp import (THROAT_ITCH, DIFFICULTY_SWALLOWING, SWALLOWING_PAIN, UNCERTAIN_
                  extract_symptoms_with_context, factual_text, fold_text, format_temperature, split_subject_views,
                  swallowing_difficulty_state, symptoms_to_vietnamese, visible_symptom_codes)
 from response_plan import plan_response, render_response
-from safety import (assess_safety, emergency_reply, medical_review, medical_review_reply, review_action,
+from safety import (CHEST_SOURCE, assess_safety, emergency_reply, medical_review, medical_review_reply, review_action,
                     safety_case, safety_check_is_current, safety_report)
 from semantic_reconciliation import local_sleep_report, reconcile_symptom_proposals
 from storage import Store
@@ -901,8 +901,9 @@ def chat_turn(message, intent, turn_id):
     present = conv["confirmed_symptoms"]
     denied = symptoms_to_vietnamese(conv["denied_symptoms"])
     resolved = symptoms_to_vietnamese(conv["resolved_symptoms"])
-    newly_resolved = symptoms_to_vietnamese([code for code in conv["resolved_symptoms"]
-                                             if conv["facts"][code]["turn"] == conv["turn_count"]])
+    resolved_now = {code for code in conv["resolved_symptoms"]
+                    if conv["facts"][code]["turn"] == conv["turn_count"]}
+    newly_resolved = symptoms_to_vietnamese([c for c in conv["resolved_symptoms"] if c in resolved_now])
     display = symptoms_to_vietnamese(present)
     diagnosis = {"provider": "safety_rules" if guard["urgent"] else "not_requested"}
     inference = {"results": [], "uncertain": True, "gap": 0}
@@ -1219,6 +1220,9 @@ def chat_turn(message, intent, turn_id):
             conv["focus"] = "symptoms"
         elif clarify:
             conv.pop("focus", None)
+    if {"chest_pain", "shortness_of_breath"} <= resolved_now and not (guard["urgent"] or other_flags):
+        reply += ("\n\nBạn nên trao đổi với nhân viên y tế về đợt đau ngực kèm khó thở vừa kể. "
+                  f"Nếu đau ngực kèm khó thở trở lại, hãy gọi cấp cứu ngay. [Nguồn NHS]({CHEST_SOURCE})")
     if newly_resolved and present and not (guard["urgent"] or other_flags):
         note = "Đã ghi nhận triệu chứng đã hết: " + ", ".join(newly_resolved) + "."
         fallback = "Thông tin bạn đã cung cấp vẫn được giữ nguyên."

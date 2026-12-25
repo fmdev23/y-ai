@@ -699,14 +699,36 @@ _RECORD_REPORT_RETURN = re.compile(r",\s*(?=(?:(?:con|nhung|thuc ra|that ra)\s+)
                                    r"(?:toi|tui|minh|em) (?:dang|bi|van|thay|co|khong)\b)")
 _UNVERIFIED_CAUSE = re.compile(r"\b(?:chac|co le|hinh nhu|doan(?: la)?|nghi(?: la)?) do\b")
 THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:(?:ben )?trong )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
-# Inability predicates use their own negation. A causal connector introduces
-# a distinct proposition, whose time, uncertainty and negation are independent.
-# Với bổ ngữ khả năng "được/nổi", dựa vào cấu trúc động từ thay vì
-# liệt kê mọi hoạt động. Không vượt qua từ nối, phủ định hay mệnh đề khác.
-_ACTIVITY = r"(?!(?:phai|con|co)\b)(?:(?!(?:va|voi|vi|do|khong|chua|nhung|ma)\b)[a-z]+ ){1,5}"
-_INABILITY_CAUSE = re.compile(
-    rf"\b(?:khong the {_ACTIVITY}(?=(?:boi vi|tai vi|vi|do) )|(?:khong {_ACTIVITY}|{_ACTIVITY}khong )(?:duoc|noi) )"
-    r"(?P<connector>boi vi|tai vi|vi|do)\s+")
+# Tách hai vị ngữ ở liên từ chỉ lý do, không dựa vào tên hoạt động.
+# “tại” sau “hiện” và “độ” sau số không phải là biên nguyên nhân.
+_REASON = r"(?:boi vi|tai vi|vi|(?<!hien )tai|do)"
+_DENIED_REASON = re.compile(rf"\b(?:khong|chang|chua) phai (?:la )?{_REASON}\s+")
+_REASON_LINK = re.compile(rf"\b(?P<connector>{_REASON})\s+")
+_NEGATED_HEAD = re.compile(
+    r"\b(?:khong|chang|chua) (?!phai\b|(?:biet|ro|chac|nho)\b)"
+    r"(?:(?!(?:nhung|ma|khong|chua)\b)[a-z]+ ){1,8}$")
+
+
+def _reason_links(view, source):
+    """Dùng span gốc để phân biệt từ nối và âm tiết bên trong triệu chứng."""
+    start = 0
+    for match in _REASON_LINK.finditer(view.text):
+        if not _NEGATED_HEAD.search(view.text[start:match.start()]):
+            continue
+        link = match["connector"]
+        surface = original_text(source, view.span(*match.span("connector"))) if source else link
+        if surface not in (link, "vì", "tại", "bởi vì", "tại vì"):
+            continue
+        if surface == link:
+            # Không cắt qua một cụm trong danh mục khi chữ không dấu có nhiều nghĩa.
+            if any(m.start() <= match.start() < m.end()
+                   for _, key, pattern in _context_patterns() if link in key.split()
+                   for m in pattern.finditer(view.text)):
+                continue
+        yield match
+        start = match.end()
+
+
 # "Lo lắng và ..." liệt kê hai điều đang xảy ra. "Lo bị ... và ..."
 # mới đặt các biểu hiện sau nó trong phạm vi chưa chắc chắn.
 _CAUSE_FEAR = re.compile(r"^\s*(?:so(?! mui\b)|lo(?: lang)?)\s+(?!(?:lang|va|voi)\b)\w")
@@ -820,14 +842,15 @@ def anticipation(phrase):
             and not re.search(r"\b(?:bung|muon oi|buon non|tim dap|trong nguc)\b", phrase))
 
 
-_LIST_PAST = re.compile(r"\s*(?:hoi sang|hom qua|dem qua|toi qua|hom kia|bua (?:qua|truoc|kia)|hom truoc|luc truoc|hoi do|truoc day|nam ngoai)\b")
+_PRIOR_TIME = r"(?:hoi sang|hom qua|dem qua|toi qua|hom kia|bua (?:qua|truoc|kia)|(?:hom|luc|tuan|thang|nam) truoc|hoi do|truoc day|nam ngoai)"
+_LIST_PAST = re.compile(rf"\s*{_PRIOR_TIME}\b")
 _FEAR_LIST = re.compile(r"\s*(?:(?:toi|tui|minh|em) )?(?:lo(?: lang)?|so) (?:bi|mac|co)\b")
 _NEW_REPORT = re.compile(
     r"\s*(?:toi|tui|minh|em|dang|van|gio|nay|moi|lai|tu|khong|chua|het|chi|nhung|"
     r"hien tai|bay gio|(?:hom|bua) nay|sang|trua|chieu|dem|hien|me|ma|ba|con|anh|ban)\b")
 
 
-def _assertion_views(folded):
+def _assertion_views(folded, source=None):
     """Retain negation across a coordinated list and skip hypothetical sentences."""
     reset = r"\s*(?:toi|tui|minh|em|dang|van|chi|co|bi|gio|nay|hom nay)\b"
     negative = (r"\s*(?:(?:toi|tui|minh|em)\s+)?"
@@ -854,19 +877,20 @@ def _assertion_views(folded):
                 original = TextView(carry.text + " " + original.text,
                                     carry.offsets + ((0, 0),) + original.offsets)
             carry = None
-            # Tách đúng vế chỉ hoạt động bị cản trở và vế nêu nguyên nhân.
-            # Không tách phủ định triệu chứng “không ho vì ...”.
+            # Bác lý do không phải phủ định các biểu hiện được liệt kê.
+            # Nếu có lời khai mới sau đó, vẫn phân tích vế mới.
+            denied = _DENIED_REASON.search(original.text)
+            if denied:
+                segments.append(original.slice(0, denied.start()))
+                new = re.search(r"\b(?:va|voi)\s+(?=(?:gio|dang|van|toi|tui|minh|em)\b)",
+                                original.text[denied.end():])
+                if not new:
+                    continue
+                original = original.slice(denied.end() + new.end())
             start = 0
             head = None
-            while cause := _INABILITY_CAUSE.search(original.text, start):
+            for cause in _reason_links(original, source):
                 head = original.slice(start, cause.start("connector"))
-                segments.append(head)
-                start = cause.end()
-            # “Không ho vì bị ...” phủ định vế trước. “Không phải vì bị ...”
-            # lại bác quan hệ nhân quả và không xác nhận triệu chứng.
-            if not start and (cause := re.search(
-                    r"\bkhong (?!phai\b)(?:[a-z]+ ){1,4}(?P<connector>vi|do) (?=bi\b)", original.text)):
-                head = original.slice(0, cause.start("connector"))
                 segments.append(head)
                 start = cause.end()
             tail = original.slice(start)
@@ -877,8 +901,7 @@ def _assertion_views(folded):
             # nguyên nhân thành triệu chứng hiện tại.
             if head and _past_mention(head.text, "") and not re.match(
                     r"\s*(?:gio|nay|hom nay|hien tai|dang|van|tu|hoi sang|hom qua|toi qua|dem qua)\b", tail.text):
-                stamp = re.search(DISTANT_HISTORY + r"|\b(?:hoi sang|hom qua|hom kia|hom truoc|"
-                                  r"toi qua|dem qua|bua (?:qua|truoc|kia)|luc truoc)\b", head.text)
+                stamp = re.search(DISTANT_HISTORY + rf"|\b{_PRIOR_TIME}\b", head.text)
                 if stamp:
                     marker = head.slice(*stamp.span())
                     tail = TextView(marker.text + " " + tail.text,
@@ -901,12 +924,17 @@ def _assertion_views(folded):
             # mốc gốc để bằng chứng của dấu hiệu sau vẫn có cả thời điểm.
             lead = _LIST_PAST.match(segment.text)
             shared_time = None
-            for index, view in enumerate(segment.split(r"\bva\b")):
+            # Chỉ mở rộng phép liệt kê trong phạm vi có chỉ dấu chung.
+            # Không cắt mọi cụm “với”, “hay” trong tên triệu chứng hoặc câu hỏi.
+            items = r"\bva\b"
+            if lead or _FEAR_LIST.match(segment.text) or re.match(r"\s*chua chac\b", segment.text):
+                items = r"\b(?:va|voi|hoac|hay)\b(?!\s+khong\b)"
+            for index, view in enumerate(segment.split(items)):
                 clause = view.text
                 if not index and lead and _past_mention(clause, "") and not re.search(r"\b(?:khong|chua|het)\b", clause):
                     shared_time = segment.slice(0, lead.end())
                 elif shared_time:
-                    if re.search(r"\b(?:dang|van|gio|nay|moi|lai|tu|khong|chua|het|hoi sang|hom qua|dem qua|toi qua)\b", clause):
+                    if _NEW_REPORT.match(clause) or _LIST_PAST.match(clause):
                         shared_time = None
                     else:
                         view = TextView(shared_time.text + view.text, shared_time.offsets + view.offsets)
@@ -1037,7 +1065,7 @@ def reports_normal_swallowing(text):
 
 def _swallowing_mentions(text, folded):
     mentions = []
-    for view in _assertion_views(folded):
+    for view in _assertion_views(folded, text):
         clause = view.text
         if not clause.strip():
             continue
@@ -1104,7 +1132,7 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
         return {**empty, "needs_subject_confirmation": True,
                 "subject_symptoms": extract_symptoms_with_context(text, allow_other_subject=True, excluded_terms=excluded_terms)}
     by_code, all_mentions = {}, []
-    for view in _assertion_views(folded):
+    for view in _assertion_views(folded, text):
         clause = view.text
         if not clause.strip():
             continue
@@ -1355,7 +1383,14 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
         preceding = max((text.rfind(mark, 0, limit) for mark in ",;.!?"), default=-1)
         targets = [item for item in all_mentions if item["span"] and preceding < item["span"][0]
                    and item["span"][1] <= limit]
-        if len({item["code"] for item in targets}) == 1:
+        # Chỉ mở rộng “giờ hết rồi” cho danh sách quá khứ cùng chủ thể,
+        # nối liền nhau, không có phủ định, nghi vấn hay sự kiện xen giữa.
+        shared = (len(targets) > 1
+                  and all(m["temporal"] == "past" and m["state"] == "unknown"
+                          and not _UNCERTAIN_ASSERTION.search(m["context"]) for m in targets)
+                  and all(re.fullmatch(r"(?:va|voi)", fold_text(text[l["span"][1]:r["span"][0]]).strip())
+                          for l, r in zip(targets, targets[1:])))
+        if shared or len({item["code"] for item in targets}) == 1:
             for item in targets:
                 reliable = item["state"] == "present" or (
                     item["state"] == "unknown" and item["temporal"] == "past"
@@ -1396,11 +1431,9 @@ def original_text(text, span):
 
 
 def _past_mention(prefix, suffix):
-    history = (DISTANT_HISTORY + r"|\b(?:tung (?:bi|mac|co|thay)|"
-               r"hom qua|hom kia|hom truoc|toi qua|dem qua|bua (?:qua|truoc|kia)|hoi sang|luc truoc)\b")
-    continuing = (r"\b(?:van|moi hoi sang|tu (?:bua )?(?:hom (?:qua|kia|truoc)|toi qua|dem qua|qua|kia|truoc|hoi sang|luc truoc|nam ngoai)|"
-                  r"(?:hom (?:qua|kia|truoc)|bua (?:qua|truoc|kia)|toi qua|dem qua|hoi sang|luc truoc) "
-                  r"(?:toi|den) (?:bay )?(?:gio|nay))\b")
+    history = DISTANT_HISTORY + rf"|\b(?:tung (?:bi|mac|co|thay)|{_PRIOR_TIME})\b"
+    continuing = (rf"\b(?:van|moi hoi sang|tu (?:bua )?(?:{_PRIOR_TIME}|qua|kia|truoc)|"
+                  rf"{_PRIOR_TIME} (?:toi|den) (?:bay )?(?:gio|nay))\b")
     return bool(re.search(history, prefix + " " + suffix) and not re.search(continuing, prefix + " " + suffix))
 
 

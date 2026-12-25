@@ -1,0 +1,8 @@
+{
+  "sha256": "5fa4e166f7192c8396271eb1e32c9964462616648c9b7bc10de85a49547e399e",
+  "sessions": 50,
+  "turns": 81,
+  "source": "YAI_Phase_6_4_Master_Prompt.md mục 2 và 3. A nguyên văn. B do Codex thiết kế trước khi chạy. Development, chưa có người thứ hai rà soát.",
+  "encoding": "UTF-8 LF",
+  "prompt_sha256": "e2951107f64f7fd14a9df872e4a5dcee521577dc7a91675902e82d58918381f0"
+}

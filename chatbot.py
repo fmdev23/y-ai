@@ -412,7 +412,7 @@ def concern_topic(phrase):
     """Chỉ nhận tên bệnh trong từ vựng, không biến câu lo lắng thành chẩn đoán."""
     match = re.fullmatch(
         r"(?:(?:toi|tui|minh|em) )?(?:(?:lo(?: lang)?|so) (?:khong biet )?|"
-        r"(?:co )?(?:chac(?: chan)?|phai) |(?=co (?:bi|mac) .+ (?:thiet|that) ))"
+        r"(?:co )?(?:chac(?: chan)?|phai) |(?=co (?:bi|mac) ))"
         r"(?:(?:toi|tui|minh|em) )?(?:co )?(?:(?:bi|mac) )?(.+?)(?: thiet| that)? (?:khong|hong)", phrase)
     if match:
         for terms in EXPLICIT_TERMS["DISEASE"].values():
