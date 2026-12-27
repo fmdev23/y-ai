@@ -3,7 +3,8 @@ import re
 import unicodedata
 
 from chatbot import (CIRCUMSTANCE, FIELDS, IMPACT_STATEMENT, INFORMATIONAL_INTENTS, MENTAL_CONTEXT_SIGNS, chat_intent, detail_duration, duration_answer, episode_answer,
-                     mentioned_topics, mental_health_concern, onset_target, recent_onset)
+                     mentioned_topics, mental_health_concern, onset_target, recent_onset,
+                     symptom_question_target)
 from conversation import dialogue_phrase
 from medical_entities import find_entities
 from nlp import (DIFFICULTY_SWALLOWING, SWALLOWING_DIFFICULTY, anticipation, extract_symptoms_with_context, factual_text, fold_assertions, is_record_instruction,
@@ -45,6 +46,9 @@ def separate_information(text):
 def route_turn(text, conv, understood, detail, move, changes, *, general_question=False, affect=()):
     phrase = dialogue_phrase(text)
     pending = conv.get("pending_question") or {}
+    queried_symptom = symptom_question_target(text)
+    if queried_symptom and (conv.get("facts") or pending):
+        return "health_information", "symptom_certainty"
     codes = {code for field in FIELDS.values() for code in understood.get(field, ())}
     feeling = emotion_kind(phrase) or any(item["state"] == "present" and item["temporal"] == "current" for item in affect)
     measured = measured_temperature(factual_text(text))

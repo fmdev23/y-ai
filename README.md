@@ -48,7 +48,7 @@ $env:ALLOW_CLOUD_CHAT = 'false'
 python app.py
 ```
 
-app.py tự đọc .env và dùng Python của .venv nếu môi trường này đã có. Nếu lệnh python trỏ tới alias WindowsApps và không mở được, dùng trực tiếp:
+`app.py` đọc cấu hình môi trường nhưng không tự đổi Python interpreter. Hãy kích hoạt `.venv` trước khi chạy `python app.py`, hoặc gọi trực tiếp interpreter trong `.venv` như sau nếu lệnh `python` đang trỏ tới alias WindowsApps:
 
 ```powershell
 .\.venv\Scripts\python.exe app.py

@@ -3,7 +3,8 @@ import re
 import unicodedata
 from nlp_text import TextView, search_view
 from nlp import (DIFFICULTY_SWALLOWING, SYMPTOM_DISPLAY, assertion_clauses, extract_symptoms_with_context, factual_text,
-                 fold_assertions, reports_normal_swallowing, symptoms_to_vietnamese, visible_symptom_codes)
+                 fold_assertions, reports_normal_swallowing, split_subject_views, symptoms_to_vietnamese,
+                 visible_symptom_codes)
 
 
 REPORT_STATES = {
@@ -121,36 +122,53 @@ _QUESTION_FIELDS = {"duration": "onset", "abdominal_duration": "onset", "onset":
 
 def itch_location(text, *, awaiting, known_throat=False, known_skin=False):
     """Chỉ nhận câu trả lời vị trí rời khi đang hỏi về chỗ ngứa."""
+    self_view, other_reports = split_subject_views(text)
+    if other_reports:
+        if not self_view.text.strip():
+            return None
+        text = self_view.text
     phrase = dialogue_phrase(text)
     if re.search(r"\b(?:neu|gia su|gia dinh|truoc day|hoi do|lo bi|so bi)\b", phrase):
         return None
-    # Xét sự hồi phục trong vế chứa vị trí, không để mô tả khác ở
-    # cuối câu che mất thay đổi. Phủ định “chưa hết” không khớp.
-    for part in re.split(r"[,;]|\b(?:va|nhung|ma)\b", phrase):
+    # Xử lý theo thứ tự mệnh đề để thông tin sau có thể cập nhật hoặc sửa
+    # trạng thái trước đó. Ví dụ “hết ... nhưng vẫn còn ...” không được dừng
+    # ngay ở mệnh đề đầu; còn một dấu hiệu khác như ho thì vẫn giữ kết quả hết.
+    sides = {}
+    saw_throat_recovery = False
+    parts = re.split(r"[,;]|\b(?:va|lan|voi|nhung|ma)\b", phrase)
+    for part in parts:
+        part = part.strip()
         if re.fullmatch(r"(?:(?:bay gio|gio|hien tai) )?(?:(?:toi|tui|minh|em) )?"
                         r"(?:da )?(?:het|khong con) ngua (?:o )?(?:ben )?"
-                        r"(?:trong )?(?:co )?hong(?: nua| roi)?", part.strip()):
-            return "cleared"
-    # Chỉ ràng buộc cụm vị trí. NLP vẫn xử lý các mệnh đề còn lại.
-    sides = {}
-    for part in re.split(r"[,;]|\b(?:va|lan|voi|nhung)\b", phrase):
+                        r"(?:trong )?(?:co )?hong(?: nua| roi)?", part):
+            sides["throat"] = False
+            saw_throat_recovery = True
+            continue
         match = re.fullmatch(
-            r"(?:(?:toi|tui|minh|em) )?(?:cung |chi |ca )?(?P<neg>khong (?:phai )?)?"
+            r"(?:(?:toi|tui|minh|em) )?(?:(?:van|con)(?: con)? )?(?:cung |chi |ca )?"
+            r"(?:(?P<neg>khong(?: con| phai)?) )?"
             r"(?:bi )?(?P<symptom>ngua )?(?:o )?(?:ben )?"
             r"(?:(?P<inside>trong (?:co )?hong)|ngoai (?:da(?: co)?|co)|da (?:ngoai )?co)"
             r"(?: thoi| nua)?", part.strip())
         if match and (awaiting or match["symptom"] or sides or (known_throat or known_skin) and match["neg"]):
-            sides["throat" if match["inside"] else "skin"] = not match["neg"]
-    if sides.get("skin"):
-        if sides.get("throat"):
+            location = "throat" if match["inside"] else "skin"
+            sides[location] = not bool(match["neg"])
+            if location == "throat" and sides[location]:
+                saw_throat_recovery = False
+    if sides.get("skin") is True:
+        if sides.get("throat") is True:
             return "both"
-        return "replace" if sides.get("throat") is False else "skin"
-    if sides.get("throat"):
+        return "replace" if sides.get("throat") is False or saw_throat_recovery else "skin"
+    if sides.get("throat") is True:
         if known_skin and sides.get("skin") is False:
             return "replace_skin"
         return "throat"
     if sides.get("throat") is False and known_throat:
+        if saw_throat_recovery:
+            return "cleared"
         return "withdrawn"
+    if saw_throat_recovery:
+        return "cleared"
     return None
 
 
@@ -275,6 +293,27 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
         report = parts[-1].strip(" ,")
     phrase = dialogue_phrase(report)
     has_question = report.rstrip().endswith("?")
+    if not has_question:
+        # Một lời tự sửa có thể xuất hiện trong cùng lượt và không dùng từ
+        # “thật ra”: “Tui 30 tuổi, không phải 30, tui 17.” Chỉ nhận tuổi mới
+        # khi số bị bác bỏ đã được khai trước đó trong câu hoặc trong hồ sơ,
+        # và mệnh đề sau nêu tuổi của chính người kể một cách rành mạch.
+        denied = re.search(r"\bkhong phai (?:la )?(\d{1,3})(?: tuoi)?\b", phrase)
+        if denied:
+            denied_age = int(denied[1])
+            before = phrase[:denied.start()]
+            prior_values = {
+                value for part in re.split(r"[,;.!?]|\b(?:nhung|ma|va)\b", before)
+                if (value := stated_age(part.strip())) is not None
+            }
+            known_age = profile.get("age")
+            tail = phrase[denied.end():].strip(" ,")
+            replacement = re.fullmatch(
+                rf"(?:ma |y la |thi )?{_AGE_PERSON} (?:moi )?(?P<value>[\w]+(?: [\w]+)?)"
+                rf"(?: tuoi)?(?: roi| nha| nghen| do)?", tail)
+            if ((denied_age in prior_values or known_age == denied_age) and replacement
+                    and (age := _age_number(replacement["value"])) is not None):
+                return {"age": age}
     # Mốc sinh nhật trong tương lai và tuổi tính theo tháng không phải tuổi năm.
     # Chỉ nhận lời khai trực tiếp, đã được bộ tách chủ thể lọc.
     if not has_question:

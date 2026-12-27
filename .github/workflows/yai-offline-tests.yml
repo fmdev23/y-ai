@@ -62,6 +62,7 @@ jobs:
           for group in mandatory contrastive long_dialogues holdout revision; do
             python -B -m tests.evaluate_stress --phase537 "$group" "artifacts/ci/$group.json"
           done
+          python -B -m tests.test_clause_boundaries artifacts/ci/phase64-scope
           python -B -m scripts.evaluate_phase5_3_3 --mode mock --enforce --output artifacts/ci/phase533
           python -B -m scripts.evaluate_phase5_3_3 --mode offline --enforce --output artifacts/ci/phase533-offline
       - name: Upload test evidence
@@ -106,6 +107,9 @@ jobs:
           python -B -m tests.evaluate_stress mandatory artifacts/ci-chrome/mandatory.json --phase537 --chrome
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m tests.test_causal_scope artifacts/ci-chrome/scope --include-62
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tests.test_clause_boundaries artifacts/ci-chrome/phase64-scope --chrome
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

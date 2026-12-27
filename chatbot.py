@@ -19,6 +19,7 @@ from symptom_slots import abdominal_location, episode_length, headache_location,
 FIELDS={"present":"confirmed","absent":"denied","resolved":"resolved","unknown":"unknown"}
 MENTAL_CONTEXT_SIGNS = {"anxiety", "restlessness", "mood_swings", "fatigue"}
 ASSESSMENT_QUESTIONS = {"assessment_reason", "assessment_model", "assessment_certainty", "assessment_learning"}
+ASSESSMENT_QUESTIONS.add("symptom_certainty")
 INFORMATIONAL_INTENTS = {"information", "about", "thanks", "summary", "context_reason",
                          "interview_help", "alternatives"} | ASSESSMENT_QUESTIONS
 
@@ -424,6 +425,26 @@ def concern_topic(phrase):
     return None
 
 
+def symptom_question_target(text):
+    """Return one explicitly queried self-symptom without recording it as a fact."""
+    raw_tail = re.search(r"\b(?P<word>không|khong|hông|hong)\s*(?P<punct>[?!.…]*)$", text.strip(), re.I)
+    if not raw_tail:
+        return None
+    # Không dấu “hong” nhập nhằng với “họng”. Chỉ coi nó là tiểu từ hỏi khi
+    # có dấu hỏi rõ; các dạng “không/khong/hông” không nhập nhằng như vậy.
+    if raw_tail["word"].casefold() == "hong" and "?" not in raw_tail["punct"]:
+        return None
+    phrase = dialogue_phrase(text)
+    match = re.fullmatch(
+        r"(?:(?:ua|vay) )?(?:co phai )?(?:toi|tui|minh|em) "
+        r"(?:(?:dang )?(?:bi|co|thay)|co bi) (?P<symptom>.+) (?:khong|hong)", phrase)
+    if not match:
+        return None
+    mentions = extract_symptoms_with_context("Tui đang bị " + match["symptom"])["mentions"]
+    codes = {item["code"] for item in mentions if item.get("state") == "present"}
+    return next(iter(codes)) if len(codes) == 1 else None
+
+
 def assessment_question_intent(text):
     # Leave mixed turns with a new first-person report to the normal intake path.
     folded = fold_text(text).strip(" .!?,…")
@@ -683,6 +704,19 @@ def dialogue_reply(conv, inference, move, text, understood):
             reply += f" Với dữ kiện bạn đã kể, **{name}** là nhóm có thể xem xét thêm."
         else:
             reply += " Dữ kiện của phiên này còn thiếu để nêu nhóm phù hợp."
+    elif move == "symptom_certainty":
+        code = symptom_question_target(text)
+        label = symptoms_to_vietnamese([code])[0].lower() if code else "dấu hiệu này"
+        fact = conv.get("facts", {}).get(code) if code else None
+        state = (fact or {}).get("state")
+        if state == "present":
+            reply = f"Trong phiên, mình đã ghi nhận {label} theo lời bạn kể. Điều đó chưa đủ để xác định nguyên nhân."
+        elif state == "absent":
+            reply = f"Trước đó bạn nói hiện không có {label}. Nếu tình trạng đã đổi, bạn có thể cập nhật lại."
+        elif state == "resolved":
+            reply = f"Phiên này đang ghi nhận {label} đã hết. Nếu dấu hiệu xuất hiện lại, bạn có thể kể thêm."
+        else:
+            reply = f"Mình chưa có đủ dữ kiện để xác nhận {label}. Bạn đang gặp dấu hiệu này hay muốn hỏi cách nhận biết?"
     elif move == "acknowledgement":
         if pending:
             reply = "Ừ, mình đang nghe. Khi sẵn sàng, bạn có thể trả lời câu mình vừa hỏi hoặc kể thêm điều khác."

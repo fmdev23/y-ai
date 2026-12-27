@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "phase": "6.5",
+  "parent": "phase_6_4",
+  "parent_sha256": "5fa4e166f7192c8396271eb1e32c9964462616648c9b7bc10de85a49547e399e",
+  "sha256": "c52602da2efacd48afdb89b5d0d8b0dfa3284183ce4a5bc1da533daa271e4b23",
+  "sessions": 50,
+  "turns": 81,
+  "change": "A31 T02 now explicitly expects cough=absent and targets q1 cough; original Phase 6.4 fixture remains unchanged.",
+  "review_status": "needs_second_review",
+  "split_status": "development_revision_not_holdout"
+}

@@ -23,6 +23,43 @@ def cases():
     return rows
 
 
+def revision_cases():
+    """Phase 6.5 copy of the 6.4 suite with the targeted answer made explicit."""
+    root = Path(__file__).parent / "fixtures" / "phase_6_5"
+    lock = json.loads((root / "manifest.json").read_text("utf8"))
+    data = (root / "scope.jsonl").read_text("utf8")
+    rows = [json.loads(line) for line in data.splitlines()]
+    if (hashlib.sha256(data.encode()).hexdigest() != lock["sha256"]
+            or lock.get("parent_sha256") != json.loads(
+                (Path(__file__).parent / "fixtures" / "phase_6_4" / "manifest.json").read_text("utf8")
+            )["sha256"]
+            or len(rows) != lock["sessions"]
+            or sum(len(row["turns"]) for row in rows) != lock["turns"]
+            or lock.get("review_status") != "needs_second_review"):
+        raise ValueError("Fixture revision Phase 6.5 không khớp manifest hoặc trạng thái rà soát")
+    return rows
+
+
+def strict_expectations(turn, row):
+    """Compare expected target/state with the actual row without rewriting either."""
+    errors = []
+    for code, expected in turn.get("facts", {}).items():
+        actual = (row.get("facts", {}).get(code) or {}).get("state", "not_recorded")
+        if actual != expected:
+            errors.append(f"fact:{code}")
+    target = turn.get("expected_question_target")
+    if target:
+        question = row.get("question") or {}
+        if question.get("target") != target or question.get("status") != "active":
+            errors.append("question_target")
+    target = turn.get("expected_answer_target")
+    if target:
+        answer = (row.get("semantic") or {}).get("answer") or {}
+        if answer.get("target") != target:
+            errors.append("answer_target")
+    return errors
+
+
 def score(turn, row):
     flags = set(turn["checks"])
     own = {"rejected", "pastRisk", "suspected", "targeted"}
@@ -32,7 +69,7 @@ def score(turn, row):
             return ["suspected"] + scope_score(target, row)
         # Đã chấm toàn bộ khai báo của lượt này theo nhãn nghi ngờ.
         row = dict(row, reported=[])
-    errors = scope_score(target, row)
+    errors = strict_expectations(turn, row) + scope_score(target, row)
     if "rejected" in flags and "?" not in row["reply"]:
         errors.append("clarify_cause")
     if "pastRisk" in flags and not any(w in row["reply"].lower() for w in ("khám", "cấp cứu", "y tế")):
@@ -44,15 +81,8 @@ def run(suite, timeout=False):
     previous = {}
 
     def check(turn, row):
-        # Phủ định ngắn chỉ được áp dụng cho đích câu hỏi còn hiệu lực.
         prior = previous.get(row["scenario"])
         previous[row["scenario"]] = row
-        if prior and "targeted" in turn["checks"]:
-            question = prior["question"] or {}
-            target = question.get("target")
-            if (question.get("status") == "active" and turn["facts"].get(target) == "unknown"
-                    and row["facts"].get(target, {}).get("state") == "absent"):
-                turn = dict(turn, facts={**turn["facts"], target: "absent"})
         errors = score(turn, row)
         if (prior and row["dialogue"]["action"] == "assessment_certainty"
                 and prior["pending"] != row["pending"]):
@@ -82,9 +112,23 @@ class ClauseBoundaryTests(unittest.TestCase):
                     self.assertEqual(text[slice(*m["span"])], m["evidence"])
 
     def test_scopes(self):
-        for row in run(cases()):
+        for row in run(revision_cases()):
             with self.subTest(session=row["scenario"], turn=row["turn"]):
                 self.assertEqual(row["errors"], [])
+
+    def test_fixture_revision_has_independent_answer_expectations(self):
+        rows = revision_cases()
+        a31 = next(row for row in rows if row["id"] == "A31")
+        self.assertEqual(a31["turns"][0]["expected_question_target"], "cough")
+        self.assertEqual(a31["turns"][1]["expected_answer_target"], "cough")
+        self.assertEqual(a31["turns"][1]["facts"]["cough"], "absent")
+        self.assertEqual(cases()[30]["turns"][1]["facts"]["cough"], "unknown")
+
+    def test_evaluator_flags_wrong_fact_or_question_target(self):
+        expected = {"facts": {"cough": "absent"}, "expected_answer_target": "cough"}
+        actual = {"facts": {"cough": {"state": "unknown"}},
+                  "semantic": {"answer": {"target": "fever"}}}
+        self.assertEqual(strict_expectations(expected, actual), ["fact:cough", "answer_target"])
 
 
 if __name__ == "__main__":
@@ -96,7 +140,7 @@ if __name__ == "__main__":
     if args.chrome and args.timeout:
         parser.error("Timeout phải được tiêm ở tiến trình Flask riêng.")
     args.output.mkdir(parents=True, exist_ok=False)
-    suite = cases()
+    suite = revision_cases()
     result = run(suite, args.timeout)
     (args.output / "api.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf8")
     if args.chrome:

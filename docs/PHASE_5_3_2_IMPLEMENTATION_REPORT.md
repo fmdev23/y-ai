@@ -52,7 +52,7 @@ Khó chịu chung, thiếu hứng thú, buồn ngủ và mệt mỏi có thể c
 
 ## 3. Benchmark hội thoại trước và sau
 
-Tập kỹ thuật gồm 28 phiên và 52 lượt. Tách development và challenge theo phiên. Kiểm tra thêm chín tổ hợp pairwise bao phủ từng cặp giữa triệu chứng, assertion, dạng tiếng Việt và mệnh đề phụ. Tập do người thực hiện soạn và rà theo câu nguyên văn, gồm cả ca bắt buộc trong chỉ thị. Chưa có người rà nhãn độc lập và chưa dùng bệnh án thật. [Fixture gốc](../data/phase5_3_2_dialogues.jsonl) · [Test pairwise](../test_phase5_3_2.py)
+Tập kỹ thuật gồm 28 phiên và 52 lượt. Tách development và challenge theo phiên. Kiểm tra thêm chín tổ hợp pairwise bao phủ từng cặp giữa triệu chứng, assertion, dạng tiếng Việt và mệnh đề phụ. Tập do người thực hiện soạn và rà theo câu nguyên văn, gồm cả ca bắt buộc trong chỉ thị. Chưa có người rà nhãn độc lập và chưa dùng bệnh án thật. [Fixture gốc](../data/phase5_3_2_dialogues.jsonl) · [Test pairwise](../tests/test_phase5_3_2.py)
 
 Ba hiệu đính được lưu riêng, gồm tình huống “ma tui” không dấu còn hai cách hiểu, cụm tương đương về người được nhắc trong cảnh báo và cách nói giảm “mệt mệt” trong lời kể thể chất. Giữ lại kết quả ban đầu 20/52. Bảng dưới chấm lại cùng oracle cho baseline và bản mới. Các mục cảm xúc có cấu trúc và nhật ký chuyển trạng thái là năng lực đo mới, nên điểm thấp từ baseline ở hai mục này phản ánh đầu ra chưa có trường tương ứng. [Oracle hiệu đính](../data/phase5_3_2_oracle_v2.json) · [Baseline nguyên bản](../artifacts/phase5_3_2/baseline-offline/result.json) · [Baseline chấm lại](../artifacts/phase5_3_2/baseline-rescored/result.json) · [Bản cuối](../artifacts/phase5_3_2/acceptance-offline/result.json)
 
