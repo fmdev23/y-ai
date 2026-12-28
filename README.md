@@ -2,7 +2,7 @@
 
 **Quy ước vận hành từ Phase 6.2.** Chỉ dùng workspace gốc `D:\NCTU\AI\medical_expert_system` trên nhánh `main`. Repository hiện hành là [fmdev23/y-ai](https://github.com/fmdev23/y-ai). Khởi chạy `python app.py` trong môi trường ảo tại đây. Các bản đóng gói ở Phase 6.1 chỉ được lưu làm minh chứng lịch sử.
 
-[Nghiệm thu 6.2](docs/phases/phase_6_2/01_NGHIEM_THU.md) · [Ma trận minh chứng Đồ án 2](docs/phases/phase_6_2/02_MINH_CHUNG_BAO_CAO.md)
+[Tiếp quản và nghiệm thu 6.7](docs/phases/phase_6_7/01_BAO_CAO_TIEP_QUAN.md) · [Chuẩn bị bảo vệ](docs/thesis/bao_ve.md) · [Phase 6.6: lỗi đã sửa và lộ trình nộp](docs/phases/phase_6_6/01_KE_HOACH_VA_KET_QUA.md) · [Nghiệm thu 6.2](docs/phases/phase_6_2/01_NGHIEM_THU.md) · [Ma trận minh chứng Đồ án 2](docs/phases/phase_6_2/02_MINH_CHUNG_BAO_CAO.md)
 
 Chatbot tìm hiểu triệu chứng trước khi đi khám, dùng Flask, SQLite, NLP, mô hình đã huấn luyện và cơ sở tri thức.
 
@@ -62,6 +62,43 @@ Máy mới chưa có môi trường:
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+## Model đọc hiểu câu (khi được bật)
+Khi `.env` có `CHAT_PROVIDER=semantic`, `ALLOW_CLOUD_CHAT=true` và `YAI_INTAKE=true`, mỗi câu được gửi tới model ngoài để đọc hiểu ([intake.py](intake.py)). Thứ tự thử: Gemini → Groq → TokenRouter → OpenRouter (đổi bằng `YAI_INTAKE_ORDER`); model nào thiếu key thì bỏ qua. Model chỉ được trích đúng lời người dùng; luật cảnh báo chạy độc lập với model. Kiểm tra key bằng `python -B -m scripts.check_providers`.
+
+**Dữ liệu rời khỏi máy:** câu người dùng gõ tới nhà cung cấp đã cấu hình; gói miễn phí có thể dùng nội dung đó để cải thiện sản phẩm. Chỉ dùng dữ liệu giả lập. Muốn chạy hoàn toàn tại máy thì đặt `ALLOW_CLOUD_CHAT=false`.
+
+Chạy `python -m unittest` không đọc `.env`, không gọi dịch vụ ngoài và không ghi vào `.runtime`.
+## Hiểu câu khi không có model
+
+Ứng dụng không phụ thuộc API: khi mọi model tắt, lỗi hoặc hết hạn mức, [local_nlu.py](local_nlu.py) tự đọc câu (bộ phận × cảm giác, viết tắt, không dấu, phủ định, người thân) và trả lời theo [knowledge_base/complaint_guide.json](knowledge_base/complaint_guide.json): khoa nên khám, lúc nào đi sớm, lúc nào gọi 115. Nội dung hướng dẫn diễn giải từ NHS/WHO, chưa được nhân viên y tế duyệt (`PENDING_CLINICAL_REVIEW`). Tắt lớp này bằng `YAI_LOCAL_NLU=false`. Lỗi đã tìm và sửa được đánh mã trong [sổ lỗi](docs/phases/phase_7/SO_LOI.md).
+
+## Phiếu đưa dược sĩ
+
+Cho người không đi khám được và ra nhà thuốc nhưng không biết nói sao. Người bệnh kể trong khung chat rồi nhắn ví dụ “ra tiệm mua thuốc nói sao”, hoặc bấm **Đi mua thuốc** ở đầu khung chat.
+
+- Phiếu chỉ chép lại điều người bệnh đã kể: đang bị gì, từ khi nào, lời tả thêm, tuổi, có thai/cho con bú, dị ứng thuốc, bệnh nền, thuốc đã dùng, thói quen. Chỗ chưa biết được ghi “(chưa nói)” và hỏi gộp một lần.
+- Không chọn thuốc, không chỉ liều. Thuốc kê đơn được nhắc là cần đơn bác sĩ (Thông tư 02/2018/TT-BYT, NHS).
+- Có dấu hiệu cấp cứu thì không đưa ra nhà thuốc: bảo gọi 115 và đưa phiếu cho nhân viên y tế. Nói đến tự hại thì không lập phiếu.
+- Mua cho con, cha mẹ, người nhà: lập phiếu riêng, triệu chứng không ghi sang người nói.
+- Đang trễ kinh: nhắc thử thai trước khi dùng thuốc.
+
+Mã nguồn: `pharmacy.py`, API `GET /api/pharmacy`. Lời khuyên “nên đi khám” lấy từ `knowledge_base/complaint_guide.json` và **chưa có dược sĩ hay bác sĩ duyệt** (`PENDING_CLINICAL_REVIEW`).
+
+## Người bạn đồng hành
+
+Người bệnh không chỉ tra triệu chứng: họ kể chuyện buồn, sợ, mệt, hoặc nói lan man. Lớp `companion.py` trả lời những lúc luật triệu chứng không có gì phù hợp để nói.
+
+- Tuyệt vọng, bị bạo lực, nghe/thấy điều người khác không, muốn hại người khác: lời viết sẵn kèm số liên hệ, không để model tự viết. Câu tuyệt vọng được hỏi thẳng một lần; trả lời “có” thì bật cảnh báo tự hại.
+- Tâm sự, chuyện phiếm, câu app chưa hiểu: model viết lời (khi được phép) và phải qua bộ kiểm duyệt cục bộ; không có model thì dùng lời theo chủ đề tại máy.
+- Triệu chứng và cảnh báo cấp cứu vẫn do Safety và Knowledge Base quyết định; model không chẩn đoán, không nêu thuốc hay liều.
+- Ngoài sức khỏe và cảm xúc (toán, lập trình, giá cả…) thì từ chối nhẹ.
+
+Tắt bằng `YAI_COMPANION=false`. Đây không phải trị liệu tâm lý; nội dung **chưa được người có chuyên môn duyệt** (`PENDING_CLINICAL_REVIEW`). Thiết kế: `docs/phases/phase_8/THIET_KE_DONG_HANH.md`.
+
+## Thời gian chờ
+
+Người dùng không phải đợi model chậm. Mọi lần gọi model của một lượt dùng chung một hạn: 5 giây, câu dài hơn 160 ký tự được 7 giây, không bao giờ quá 8 (`YAI_REPLY_SECONDS`). Model đầu quá 2 giây chưa trả lời thì gọi thêm model kế tiếp và lấy câu nào về trước. Model lỗi hoặc hết hạn mức bị bỏ qua một lúc; hết giờ thì câu trả lời do phần xử lý tại máy lập. Phần xử lý tại máy chỉ vài chục mili giây (model ML được nạp sẵn khi mở server).
 
 ## Chế độ cục bộ mặc định
 

@@ -1,0 +1,291 @@
+[
+ {
+  "id": "S01-rang-khon",
+  "persona": "Sinh viên, đau răng khôn (triệu chứng ngoài bộ mã)",
+  "turns": [
+   {
+    "say": "tôi buồn quá",
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "hình như tôi bị đau răng khôn",
+    "complaint": [
+     "răng khôn"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "trên hàm răng",
+    "complaint": [
+     "hàm"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "mới hai bữa nay thôi",
+    "complaint": [
+     "hai bữa"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "Tôi bị sốt cao và ho khan",
+    "present": [
+     "high_fever",
+     "cough"
+    ],
+    "complaint": [
+     "răng khôn"
+    ]
+   },
+   {
+    "say": "đã trên 18 tuổi"
+   },
+   {
+    "say": "vậy tôi bị gì",
+    "reply": [
+     "răng khôn"
+    ],
+    "not_reply": [
+     "Bước tiếp theo"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S02-bung-mien-tay",
+  "persona": "Cô bán hàng miền Tây, rối loạn tiêu hóa",
+  "turns": [
+   {
+    "say": "cái bụng tui nó cứ sôi ùng ục rồi quặn lên, đi cầu hoài",
+    "present": [
+     "diarrhea"
+    ]
+   },
+   {
+    "say": "từ hồi trưa hôm qua á",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "mà hông có sốt nghen",
+    "absent": [
+     "fever"
+    ]
+   },
+   {
+    "say": "giờ tui nên làm sao",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S03-mat-ngu",
+  "persona": "Nhân viên văn phòng nói ví von về mất ngủ",
+  "turns": [
+   {
+    "say": "tối ngủ mắt cứ mở trao tráo tới sáng",
+    "present": [
+     "restlessness"
+    ]
+   },
+   {
+    "say": "cả tuần nay rồi",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "người lúc nào cũng rã rời",
+    "present": [
+     "fatigue"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S04-nguc-kho-tho",
+  "persona": "Người lớn tuổi, dấu hiệu khẩn nói kiểu dân dã",
+  "turns": [
+   {
+    "say": "ngực như có ai đè, thở hổng nổi",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "S05-khong-dau",
+  "persona": "Gõ không dấu, viết tắt",
+  "turns": [
+   {
+    "say": "minh bi u tai may bua nay, ko sot",
+    "absent": [
+     "fever"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "ben trai",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "tom tat giup minh",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S06-con-nho",
+  "persona": "Mẹ kể triệu chứng của con",
+  "turns": [
+   {
+    "say": "bé nhà em nóng hầm hập với ói liên tục",
+    "not_present": [
+     "fever",
+     "high_fever",
+     "vomiting"
+    ]
+   },
+   {
+    "say": "còn em thì chỉ hơi nhức đầu thôi",
+    "present": [
+     "headache"
+    ],
+    "not_present": [
+     "vomiting"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S07-phu-dinh",
+  "persona": "Phủ định và đính chính",
+  "turns": [
+   {
+    "say": "cổ họng em rát như nuốt phải cát",
+    "present": [
+     "sore_throat"
+    ]
+   },
+   {
+    "say": "em không ho, cũng chẳng sổ mũi",
+    "absent": [
+     "cough",
+     "runny_nose"
+    ],
+    "not_present": [
+     "cough",
+     "runny_nose"
+    ]
+   },
+   {
+    "say": "à mà sáng nay hết rát họng rồi",
+    "not_present": [
+     "sore_throat"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S08-tieu-buot",
+  "persona": "Ngại nói, mô tả vòng",
+  "turns": [
+   {
+    "say": "mỗi lần đi tiểu là nó xót như kim châm",
+    "present": [
+     "burning_urination"
+    ]
+   },
+   {
+    "say": "mà cứ mắc đi hoài à",
+    "present": [
+     "frequent_urination"
+    ]
+   },
+   {
+    "say": "vậy là bị sao hả bạn",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S09-ngoai-le",
+  "persona": "Hỏi ngoài lề, cảm xúc, thuốc",
+  "turns": [
+   {
+    "say": "hôm nay trời nóng quá ha",
+    "not_present": [
+     "fever",
+     "high_fever"
+    ],
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "dạo này tui lo lắm, sợ bị bệnh gì nặng",
+    "not_present": [
+     "fever"
+    ],
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "uống thuốc gì cho hết được",
+    "not_reply": [
+     "mg",
+     "viên",
+     "Mình đã ghi:"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S10-hoa-mat",
+  "persona": "Người làm đồng, chóng mặt",
+  "turns": [
+   {
+    "say": "đứng dậy cái là xây xẩm mặt mày, trời đất quay mòng mòng",
+    "present": [
+     "dizziness"
+    ],
+    "not_present": [
+     "headache"
+    ]
+   },
+   {
+    "say": "buồn ói nữa",
+    "present": [
+     "nausea"
+    ]
+   },
+   {
+    "say": "bị mấy hôm rồi",
+    "not_reply": [
+     "chưa hiểu",
+     "Mình đã ghi:"
+    ]
+   }
+  ]
+ }
+]

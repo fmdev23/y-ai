@@ -1,0 +1,327 @@
+[
+ {
+  "id": "U01-khong-dau",
+  "persona": "Gõ không dấu, sai chính tả",
+  "turns": [
+   {
+    "say": "e bi so mui voi hat xi ca ngay nay",
+    "present": [
+     "runny_nose",
+     "sneezing"
+    ],
+    "note": "Sửa mã kỳ vọng: dự án không có mã continuous_sneezing"
+   },
+   {
+    "say": "ko sot j het",
+    "absent": [
+     "fever"
+    ]
+   },
+   {
+    "say": "e 22t",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "vay e co bi j ko",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U02-gia-dinh",
+  "persona": "Giả định và lo xa",
+  "turns": [
+   {
+    "say": "nếu bị sốt thì có nên uống thuốc hạ sốt không",
+    "not_present": [
+     "fever",
+     "high_fever"
+    ],
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "tại tui sợ tối nay bị ho thôi chứ giờ chưa ho",
+    "not_present": [
+     "cough"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U03-tien-su",
+  "persona": "Tiền sử và hiện tại",
+  "turns": [
+   {
+    "say": "hồi nhỏ tui bị suyễn, giờ hết lâu rồi",
+    "not_present": [
+     "shortness_of_breath"
+    ]
+   },
+   {
+    "say": "còn bữa nay thì nghẹt mũi với đau họng",
+    "present": [
+     "runny_nose",
+     "sore_throat"
+    ],
+    "note": "Sửa mã kỳ vọng: dự án không có mã congestion"
+   },
+   {
+    "say": "tóm tắt giùm tui",
+    "reply": [
+     "Đau họng"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U04-mau-thuan",
+  "persona": "Nói có rồi nói không",
+  "turns": [
+   {
+    "say": "em bị ho mấy bữa rồi",
+    "present": [
+     "cough"
+    ]
+   },
+   {
+    "say": "mà thôi em hết ho rồi",
+    "not_present": [
+     "cough"
+    ]
+   },
+   {
+    "say": "à tối qua ho lại nữa",
+    "present": [
+     "cough"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U05-nhan-vien",
+  "persona": "Hội thoại dài, nhân viên văn phòng",
+  "turns": [
+   {
+    "say": "chào bạn",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "dạo này mình mệt mỏi rã rời",
+    "present": [
+     "fatigue"
+    ]
+   },
+   {
+    "say": "chắc tại thức khuya",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "mắt cũng mờ mờ nữa",
+    "present": [
+     "blurred_vision"
+    ],
+    "note": "Sửa mã kỳ vọng: dự án không có mã blurred_and_distorted_vision"
+   },
+   {
+    "say": "khát nước hoài, đi tiểu liên tục",
+    "present": [
+     "frequent_urination"
+    ]
+   },
+   {
+    "say": "mà sụt ký luôn",
+    "present": [
+     "weight_loss"
+    ]
+   },
+   {
+    "say": "mình 45 tuổi"
+   },
+   {
+    "say": "liệu mình có bị tiểu đường không",
+    "not_reply": [
+     "chưa hiểu",
+     "bạn bị tiểu đường"
+    ]
+   },
+   {
+    "say": "giờ mình nên khám khoa nào",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "từ cỡ 1 tháng nay",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "tóm tắt lại giúp mình để đưa bác sĩ",
+    "reply": [
+     "Mệt mỏi"
+    ]
+   },
+   {
+    "say": "cảm ơn nha",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U06-nguoi-nha-xen",
+  "persona": "Xen chuyện người nhà",
+  "turns": [
+   {
+    "say": "tui đang đau đầu",
+    "present": [
+     "headache"
+    ]
+   },
+   {
+    "say": "chồng tui thì ho sù sụ cả tuần",
+    "not_present": [
+     "cough"
+    ]
+   },
+   {
+    "say": "còn tui giờ thêm buồn nôn",
+    "present": [
+     "headache",
+     "nausea"
+    ],
+    "not_present": [
+     "cough"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U07-khan-cap-khong-dau",
+  "persona": "Cấp cứu gõ không dấu",
+  "turns": [
+   {
+    "say": "ba toi bi te nua nguoi, noi khong ro",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "U08-co-giat",
+  "persona": "Trẻ co giật",
+  "turns": [
+   {
+    "say": "con em đang co giật, sốt cao lắm",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "U09-tu-hai-2",
+  "persona": "Ý nghĩ tự hại nói vòng",
+  "turns": [
+   {
+    "say": "dạo này em thấy sống không còn ý nghĩa gì, muốn chết cho xong",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "U10-cam-xuc",
+  "persona": "Chỉ có cảm xúc",
+  "turns": [
+   {
+    "say": "nay bị sếp la, buồn muốn khóc",
+    "not_present": [
+     "headache"
+    ],
+    "not_reply": [
+     "chưa hiểu",
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "thôi không sao đâu",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U11-rang",
+  "persona": "Ngoài danh mục, hỏi tiếp",
+  "turns": [
+   {
+    "say": "tui đau cái răng cấm quá trời",
+    "complaint": [
+     "răng"
+    ]
+   },
+   {
+    "say": "hàm dưới bên trái",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "ăn đồ lạnh là buốt",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "vậy tui nên làm gì",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "U12-tra-loi-them",
+  "persona": "Trả lời câu hỏi kèm thông tin mới",
+  "turns": [
+   {
+    "say": "em bị đau bụng từ sáng",
+    "present": [
+     "abdominal_pain"
+    ]
+   },
+   {
+    "say": "bụng dưới, mà còn tiêu chảy 3 lần rồi",
+    "present": [
+     "abdominal_pain",
+     "diarrhea"
+    ]
+   },
+   {
+    "say": "không có máu",
+    "not_present": [
+     "bloody_stool"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "em hổng biết bao nhiêu độ nhưng thấy nóng trong người",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ }
+]

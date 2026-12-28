@@ -62,7 +62,10 @@ function updateProcessing(data){
   const assistants = {lmstudio:'LM Studio đã phân tích câu nhập', groq:'Groq đã hỗ trợ làm rõ câu nhập'};
   const understood = data.understanding?.language_model === 'ready' && data.response_provider === 'knowledge_base';
   const semantic = data.semantic?.status === 'ok' && data.response_provider !== 'safety_rules';
-  const label = (semantic && 'Groq đã phân tích câu nhập') || (understood && assistants[data.understanding.provider]) || labels[data.response_provider];
+  const names = {gemini:'Gemini', groq:'Groq', openrouter:'OpenRouter', tokenrouter:'TokenRouter'};
+  const voiced = data.companion?.source === 'model' && data.companion?.status === 'ok';
+  const label = (voiced && `${names[data.companion.provider] || 'AI'} viết phần trò chuyện, không phải bác sĩ`)
+    || (semantic && `${names[data.semantic.provider] || 'Groq'} đã phân tích câu nhập`) || (understood && assistants[data.understanding.provider]) || labels[data.response_provider];
   lastStatus=data.diagnosis?.action==='same_day'?'Nên đi khám trong ngày':label||'AI đang hỗ trợ';
 }
 function updateSafety(data){
@@ -94,7 +97,8 @@ function tags(id,items,prefix=''){
 }
 function updateFacts(meta){
   const present=meta.symptoms||[],denied=meta.denied||[],resolved=meta.resolved||[],unknown=meta.unknown||[];
-  tags('symptom-tags',present,'Có: ');tags('denied-tags',denied,'Không: ');tags('resolved-tags',resolved,'Đã hết: ');tags('unknown-tags',unknown,'Chưa rõ: ');
+  const other=meta.complaints||[];
+  tags('symptom-tags',present.concat(other),'Có: ');tags('denied-tags',denied,'Không: ');tags('resolved-tags',resolved,'Đã hết: ');tags('unknown-tags',unknown,'Chưa rõ: ');
   const details=byId('symptom-details');
   details.replaceChildren();
   for(const group of meta.symptom_details||[]){
@@ -114,8 +118,8 @@ function updateFacts(meta){
   const reports=(meta.reported_conditions||[]).map(item=>item.name+' · '+item.label);
   tags('reported-tags',reports);
   byId('reported-panel').hidden=!reports.length;
-  byId('symptom-panel').style.display=present.length+denied.length+resolved.length+unknown.length?'block':'none';
-  byId('symMiniBadge').textContent=present.length;
+  byId('symptom-panel').style.display=other.length+present.length+denied.length+resolved.length+unknown.length?'block':'none';
+  byId('symMiniBadge').textContent=present.length+other.length;
 }
 function updateResults(results){
   const families={respiratory:'Hô hấp',urinary:'Tiết niệu',digestive:'Tiêu hóa',head:'Đau đầu',allergy:'Da và dị ứng',systemic:'Toàn thân'};
@@ -283,6 +287,27 @@ async function downloadSummary(){
   catch(_){appendMessage('bot','Chưa tải được tóm tắt. Vui lòng thử lại.');}
 }
 byId('summaryBtn').addEventListener('click',downloadSummary);
+async function openPharmacy(){
+  let data;
+  try{await caseReady;data=await requestJSON('/api/pharmacy');}
+  catch(_){appendMessage('bot','Chưa tạo được phiếu. Vui lòng thử lại.');return;}
+  const warning=data.urgent?'Phiên này có dấu hiệu cần cấp cứu. Đừng tự mua thuốc: gọi 115 hoặc đến cấp cứu, rồi đưa phiếu này cho nhân viên y tế.'
+    :data.same_day?'Tình trạng bạn kể nên được khám trong ngày, đừng chỉ mua thuốc rồi chờ.':'';
+  byId('pharmacyWarning').textContent=warning;byId('pharmacyWarning').hidden=!warning;
+  byId('pharmacyText').textContent=data.text||'Chưa có gì để ghi vào phiếu. Bạn kể trong ô chat: đang khó chịu gì, từ khi nào, rồi mở lại.';
+  byId('pharmacyMissing').textContent=data.missing?.length?'Còn thiếu: '+data.missing.join(', ').toLowerCase()+'. Bạn nhắn thêm trong ô chat hoặc nói trực tiếp với dược sĩ.':'';
+  byId('pharmacyMissing').hidden=!data.missing?.length;
+  byId('pharmacyAdvice').textContent=(data.advice||'').replace(/\*\*/g,'');
+  byId('pharmacyCopy').hidden=!data.text;byId('pharmacyCopy').textContent='Sao chép';
+  closeSidebar();byId('pharmacyDialog').showModal();byId('pharmacyDialog').scrollTop=0;
+}
+async function copyPharmacy(){
+  try{await navigator.clipboard.writeText(byId('pharmacyText').textContent);byId('pharmacyCopy').textContent='Đã sao chép';}
+  catch(_){byId('pharmacyCopy').textContent='Không sao chép được';}
+}
+byId('pharmacyBtn')?.addEventListener('click',openPharmacy);
+byId('pharmacyCopy')?.addEventListener('click',copyPharmacy);
+byId('pharmacyClose')?.addEventListener('click',()=>byId('pharmacyDialog').close());
 if(typeof document.querySelectorAll==='function')document.querySelectorAll('[data-answer]').forEach(button=>button.addEventListener('click',()=>insertAnswer(button.dataset.answer)));
 function insertAnswer(answer){byId('userInput').value=answer;sendMessage();}
 caseReady=restoreCase();

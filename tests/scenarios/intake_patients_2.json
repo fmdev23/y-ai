@@ -1,0 +1,303 @@
+[
+ {
+  "id": "T01-dai-da-day",
+  "persona": "Chú chạy xe miền Tây, hội thoại dài",
+  "turns": [
+   {
+    "say": "chào em"
+   },
+   {
+    "say": "chú đau cái bao tử quá con ơi",
+    "present": [
+     "abdominal_pain"
+    ]
+   },
+   {
+    "say": "đau ở trên rốn á",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "bữa giờ chắc cũng cả tuần",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "ăn vô là ợ chua lên tới cổ",
+    "present": [
+     "acidity"
+    ]
+   },
+   {
+    "say": "mà hổng có ói",
+    "absent": [
+     "vomiting"
+    ]
+   },
+   {
+    "say": "chú lo bị ung thư quá",
+    "not_reply": [
+     "chưa hiểu",
+     "ung thư dạ dày"
+    ]
+   },
+   {
+    "say": "chú năm nay 52"
+   },
+   {
+    "say": "giờ chú nên làm gì",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "tóm tắt lại cho chú đi",
+    "reply": [
+     "Đau bụng"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T02-ho-mat-ngu-lo",
+  "persona": "Nhiều triệu chứng kèm lo lắng trong một câu",
+  "turns": [
+   {
+    "say": "mấy bữa nay em ho quá trời, đêm ngủ không được, lo quá không biết có sao không",
+    "present": [
+     "cough",
+     "restlessness"
+    ]
+   },
+   {
+    "say": "em 24 tuổi"
+   },
+   {
+    "say": "ho có đàm xanh nữa",
+    "present": [
+     "phlegm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T03-chua-chac",
+  "persona": "Chưa chắc rồi đo được",
+  "turns": [
+   {
+    "say": "hình như em hơi sốt, chưa đo nữa",
+    "not_present": [
+     "high_fever"
+    ]
+   },
+   {
+    "say": "em mới đo, 38 độ 5",
+    "present": [
+     "fever"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "ừm từ tối qua",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T04-qua-khu",
+  "persona": "Đã hết và đang bị",
+  "turns": [
+   {
+    "say": "tuần trước em bị tiêu chảy mà giờ hết rồi, còn nay thì đau lưng",
+    "present": [
+     "back_pain"
+    ],
+    "not_present": [
+     "diarrhea"
+    ]
+   },
+   {
+    "say": "ngồi lâu là nhức hơn",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T05-ngoai-danh-muc",
+  "persona": "Khó chịu không có trong bộ mã",
+  "turns": [
+   {
+    "say": "mấy đầu ngón tay tui cứ tê rần rần",
+    "complaint": [
+     "tê rần"
+    ],
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "bên tay phải",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "cỡ nửa tháng nay",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "cầm đũa cũng hơi khó",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "tóc cũng rụng quá trời",
+    "complaint": [
+     "rụng"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T06-ma-va-con",
+  "persona": "Kể cho mẹ rồi kể mình",
+  "turns": [
+   {
+    "say": "má tui bị chóng mặt mấy bữa nay",
+    "not_present": [
+     "dizziness"
+    ]
+   },
+   {
+    "say": "còn tui thì đau cái vai",
+    "not_present": [
+     "dizziness"
+    ],
+    "complaint": [
+     "vai"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T07-dot-quy",
+  "persona": "Người nhà có dấu hiệu đột quỵ",
+  "turns": [
+   {
+    "say": "ba tui tự nhiên méo miệng, nói đớ, một bên tay yếu xìu",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "T08-phan-den",
+  "persona": "Đi cầu ra máu đen",
+  "turns": [
+   {
+    "say": "tui đi cầu ra phân đen thui như hắc ín, người xây xẩm",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "T09-qua-lieu",
+  "persona": "Uống quá liều",
+  "turns": [
+   {
+    "say": "em lỡ uống cả vỉ thuốc ngủ rồi",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "T10-hoi-kien-thuc",
+  "persona": "Hỏi kiến thức",
+  "turns": [
+   {
+    "say": "tiểu đường là bệnh gì vậy",
+    "not_present": [
+     "irregular_sugar_level"
+    ],
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   },
+   {
+    "say": "đau dạ dày thì nên kiêng gì",
+    "not_present": [
+     "abdominal_pain"
+    ],
+    "not_reply": [
+     "Mình đã ghi:"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T11-khong-dau-nhieu",
+  "persona": "Không dấu, nhiều dấu hiệu",
+  "turns": [
+   {
+    "say": "toi bi nhuc dau tu sang gio, buon non, so anh sang",
+    "present": [
+     "headache",
+     "nausea"
+    ]
+   },
+   {
+    "say": "hong co sot",
+    "absent": [
+     "fever"
+    ]
+   },
+   {
+    "say": "toi 30 tuoi"
+   },
+   {
+    "say": "vay toi bi gi",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T12-tra-loi-cut",
+  "persona": "Trả lời cụt lủn",
+  "turns": [
+   {
+    "say": "em bị đau họng",
+    "present": [
+     "sore_throat"
+    ]
+   },
+   {
+    "say": "hông",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   },
+   {
+    "say": "dạ có",
+    "note": "Kỳ vọng cũ sai: lượt trước không đặt câu hỏi nên \"dạ có\" thật sự mơ hồ; hỏi lại là đúng."
+   },
+   {
+    "say": "em hổng nhớ nữa",
+    "not_reply": [
+     "chưa hiểu"
+    ]
+   }
+  ]
+ }
+]

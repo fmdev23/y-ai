@@ -197,3 +197,20 @@
   padding: 0;
   overflow-wrap: anywhere;
 }
+
+/* Phiếu đưa dược sĩ */
+.pharmacy-btn { border: 1px solid var(--accent); background: var(--accent-light); color: var(--accent-dark); border-radius: 999px;
+  padding: 8px 14px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: 8px; white-space: nowrap; }
+.pharmacy-btn:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+.header-meta { display: flex; align-items: center; }
+.pharmacy-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 20px; color: var(--text-primary); overflow: auto; margin: auto; }
+.pharmacy-dialog::backdrop { background: #0d222b99; }
+.pharmacy-dialog h2 { margin: 0 0 12px; font-size: 20px; }
+.pharmacy-text { white-space: pre-line; font-size: 18px; line-height: 1.6; background: var(--surface-2);
+  border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 14px; margin: 0 0 12px; }
+.pharmacy-warning { background: #fdecec; border: 1px solid #c0392b; color: #7a1c12; border-radius: var(--r-md); padding: 12px; font-weight: 600; }
+.pharmacy-missing, .pharmacy-advice { white-space: pre-line; font-size: 14px; color: var(--text-secondary); }
+.pharmacy-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.pharmacy-actions button { min-height: 44px; padding: 10px 18px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--surface-3); color: var(--text-primary); font: inherit; cursor: pointer; }

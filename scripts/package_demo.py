@@ -13,12 +13,12 @@ MODULES = """
 app assertion_model chatbot cloud_api conversation diagnosis diagnosis_data engine
 environment intent_router knowledge_base medical_entities nlp nlp_text providers
 response_plan rules_vie safety semantic_cloud semantic_reconciliation shadow_mode
-storage symptom_ranking symptom_slots turn_semantics
+storage symptom_ranking symptom_slots turn_semantics intake local_nlu pharmacy companion
 """.split()
 FILES = [f"{name}.py" for name in MODULES] + [
     "requirements.txt", "templates/index.html", "static/app.js", "static/style.css",
     "static/yai-refresh.css", "static/img/yy.svg", "knowledge_base/patient_guidance.json",
-    "knowledge_base/rule_sources.json",
+    "knowledge_base/rule_sources.json", "knowledge_base/complaint_guide.json",
     # Chỉ metadata công khai để xác minh hợp đồng nạp model khi chạy bộ QA.
     "data/ddxplus_model_manifest.json",
     REFERENCES,

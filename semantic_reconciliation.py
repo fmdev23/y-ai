@@ -4,7 +4,7 @@ import re
 import unicodedata
 from nlp_text import SHORT_NEGATION, TextView, dialect_view, search_view
 
-from nlp import (SYMPTOM_DISPLAY, before_unverified_cause, extract_symptoms_with_context, factual_text,
+from nlp import (SYMPTOM_DISPLAY, before_unverified_cause, fold_text, extract_symptoms_with_context, factual_text,
                  fold_assertions, symptom_language_candidates)
 
 
@@ -14,6 +14,7 @@ _DIRECT_REPORTS = {
     "restlessness": re.compile(r"\b(?:(?:khong|chang) (?:the )?(?:vao (?:duoc )?giac|chop mat)|"
                                r"chop mat (?:khong|chang) (?:noi|duoc))\b"),
     "loss_of_appetite": re.compile(r"\b(?:khong|chang) (?:con )?thiet an(?: uong)?\b"),
+    "frequent_urination": re.compile(r"\bmac di (?:hoai|lien tuc|miet)\b"),
 }
 _CLARIFY_REPORTS = {
     "sore_throat": re.compile(r"\byet hau\b[^,;.!?]{0,40}\b(?:kho|rat|nham|vuong|com)\b"),
@@ -68,6 +69,18 @@ def local_sleep_report(text, understood, *, excluded_terms=()):
     if not span or any(ch in text for ch in "\"'“”"):
         return False
     item = {"code": "restlessness", "evidence": text[slice(*span)], "subject": "self", "state": "present"}
+    added, _, _ = reconcile_symptom_proposals(text, understood, {"facts": [item]}, {},
+                                               excluded_terms=excluded_terms, method="local_rule")
+    return bool(added)
+
+
+def local_urge_report(text, understood, known, *, excluded_terms=()):
+    """"Cứ mắc đi hoài" means passing urine often only once painful urination is on record."""
+    match = _DIRECT_REPORTS["frequent_urination"].search(fold_text(unicodedata.normalize("NFC", text)))
+    if not match or known.get("burning_urination", {}).get("state") != "present":
+        return False
+    evidence = unicodedata.normalize("NFC", text)[slice(*match.span())]
+    item = {"code": "frequent_urination", "evidence": evidence, "subject": "self", "state": "present"}
     added, _, _ = reconcile_symptom_proposals(text, understood, {"facts": [item]}, {},
                                                excluded_terms=excluded_terms, method="local_rule")
     return bool(added)

@@ -12,12 +12,13 @@ from environment import load_environment
 
 
 ROOT = Path("artifacts/phase5_2")
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 CREDENTIALS = ("GROQ_API_KEY", "OPENROUTER_API_KEY", "TOKENROUTER_API_KEY",
                "GITHUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")
 
 
 def credentials(prompt=False, names=CREDENTIALS):
-    load_environment()
+    load_environment(ENV_FILE)  # chạy thật có chủ đích: đọc .env kể cả khi gọi từ gói tests
     names = set(names)
     missing = {name for name in names if not os.getenv(name, "").strip()}
     if prompt and missing:

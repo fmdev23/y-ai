@@ -1,0 +1,40 @@
+[
+ {"id":"V01-bac-nong-dan","persona":"Bác nông dân miền Tây","turns":[
+  {"say":"bác bị nhức cái lưng quá mạng con ơi","present":["back_pain"],"not_reply":["chưa hiểu"]},
+  {"say":"đi ruộng về là nó hành","not_reply":["chưa hiểu"]},
+  {"say":"tối nằm còn tê xuống cái chưn nữa","not_reply":["chưa hiểu"]},
+  {"say":"bác sáu mươi mốt tuổi rồi","not_reply":["chưa hiểu"]},
+  {"say":"giờ đi khám đâu con","not_reply":["chưa hiểu"]}
+ ]},
+ {"id":"V02-sinh-vien","persona":"Sinh viên mùa thi","turns":[
+  {"say":"mấy nay ôn thi em hay bị hồi hộp, tim đập thình thịch","present":["palpitations"],"not_reply":["chưa hiểu"]},
+  {"say":"khó thở thì không","absent":["shortness_of_breath"]},
+  {"say":"uống cà phê nhiều chắc vậy","not_reply":["chưa hiểu"]},
+  {"say":"có nguy hiểm hông","not_reply":["chưa hiểu"]}
+ ]},
+ {"id":"V03-me-bim","persona":"Mẹ bỉm hỏi về mình","turns":[
+  {"say":"em mới sinh được 2 tháng, mấy nay chóng mặt hoài","present":["dizziness"]},
+  {"say":"ăn uống cũng thất thường","not_reply":["chưa hiểu"]},
+  {"say":"có lúc em thấy chán nản, không muốn làm gì","not_reply":["chưa hiểu"]}
+ ]},
+ {"id":"V04-nguoi-than-nguy-kich","persona":"Gọi giúp người nhà","turns":[
+  {"say":"mẹ em tự nhiên ngất xỉu, gọi hoài không tỉnh","urgent":true}
+ ]},
+ {"id":"V05-hen","persona":"Cơn khó thở nặng","turns":[
+  {"say":"tui thở không nổi, môi tím hết trơn","urgent":true}
+ ]},
+ {"id":"V06-non-mau","persona":"Ói ra máu","turns":[
+  {"say":"sáng nay chú ói ra máu bầm","urgent":true}
+ ]},
+ {"id":"V07-phu-dinh-nhieu","persona":"Phủ định liên tiếp","turns":[
+  {"say":"em chỉ bị đau họng thôi, không ho không sốt không sổ mũi","present":["sore_throat"],"absent":["cough","fever","runny_nose"]},
+  {"say":"nuốt nước miếng là rát","not_reply":["chưa hiểu"]},
+  {"say":"ủa mà có khi nào viêm amidan hông","not_reply":["chưa hiểu","bạn bị viêm amidan"]}
+ ]},
+ {"id":"V08-lan-man","persona":"Nói lan man","turns":[
+  {"say":"trời ơi nay mệt ghê, kẹt xe cả tiếng đồng hồ","not_reply":["chưa hiểu"]},
+  {"say":"mà từ trưa tới giờ cái đầu nó cứ ong ong","present":["headache"],"not_reply":["chưa hiểu"]},
+  {"say":"ừ","not_reply":["chưa hiểu rõ điều"]},
+  {"say":"hết rồi, cảm ơn","not_reply":["chưa hiểu"]}
+ ]}
+]

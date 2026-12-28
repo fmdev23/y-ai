@@ -1,5 +1,7 @@
 # Y-AI — Báo cáo tiến độ Đồ án 2
 
+> **Ghi chú 27/12/2026:** tài liệu này mô tả trạng thái cũ. Hiện chat không dùng model DDXPlus để đối chứng (research_only); nhận định dựa trên Knowledge Base và Safety. Xem [README](../README.md) và [Phase 6.6](phases/phase_6_6/01_KE_HOACH_VA_KET_QUA.md).
+
 **Ngày đối chiếu 04/12/2026 · Giờ Việt Nam · Trường Đại học Nam Cần Thơ**
 
 Đã huấn luyện lại **7 họ mô hình trên từng bộ trong 3 bộ dữ liệu độc lập**, lưu kết quả của **21/21 tổ hợp** và kiểm tra demo Y-AI bằng Google Chrome trên **56 bản ghi nguồn**. Ảnh trao đổi ngày 05/11/2026 ghi yêu cầu tối thiểu 3 bộ dùng riêng, áp dụng ít nhất 5 mô hình lên cả 3 bộ và có ứng dụng demo.

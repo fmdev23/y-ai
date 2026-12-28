@@ -1,0 +1,20 @@
+ma,phase,muc,cau_thu,truoc_khi_sua,sau_khi_sua,trang_thai,test
+B66-01,6.6,P0,Con tui 3 tuổi sốt cao co giật,Không cảnh báo,Cảnh báo cấp cứu cho người được nhắc,FIXED,tests/test_phase_6_6_fixes.py
+B66-02,6.6,P0,Tui mới 17 thôi (sau khi khai 25),Giữ 25 tuổi và kết quả người lớn,Đổi tuổi và bỏ kết quả người lớn,FIXED,tests/test_phase_6_6_fixes.py
+B66-03,6.6,P1,ngộp thở; Tào Tháo rượt; ỉa chảy; mỏi người; mất ngủ,Không ghi nhận,Ghi đúng triệu chứng,FIXED,tests/test_phase_6_6_fixes.py
+B66-04,6.6,P1,Cổ họng tui ngứa ngáy,Ghi nhầm ngứa da,Hỏi lại vị trí ngứa,FIXED,tests/test_phase_6_6_fixes.py
+B66-05,6.6,P1,Uống paracetamol được hông?,Lặp tóm tắt,Nói rõ không hướng dẫn thuốc,FIXED,tests/test_phase_6_6_fixes.py
+B67-01,6.7,P0,Con tôi đang sốt → Giờ bé lại nôn nữa,Ghi nôn cho người đang chat,Giữ chủ thể là người được nhắc,FIXED,tests/test_phase_6_7_subjects.py
+B67-02,6.7,P0,Con tôi đang sốt → Nó còn co giật nữa,Đặt cảnh báo khẩn cho chính người chat,Cảnh báo cho người được nhắc,FIXED,tests/test_phase_6_7_subjects.py
+B67-03,6.7,P0,Ba tui … gọi không tỉnh,Không cảnh báo,Cảnh báo cấp cứu,FIXED,tests/test_phase_6_7_subjects.py
+B67-04,6.7,P1,"À không, từ tuần trước",Không hiểu,Sửa mốc khi chỉ có một triệu chứng có mốc,FIXED,tests/test_phase_6_7_subjects.py
+B67-05,6.7,P1,người hơi nóng nóng; ê ẩm toàn thân,Không hiểu,Hỏi nhiệt độ; ghi đau nhức người,FIXED,tests/test_phase_6_7_subjects.py
+B67-06,6.7,P1,Uống thuốc gì được? (đã có triệu chứng),Hỏi tuổi,Nói rõ không hướng dẫn thuốc,FIXED,tests/test_phase_6_7_subjects.py
+B67-07,6.7,P2,Đầu cũng hơi nhức; Mình mẩy ê ẩm,Không ghi nhận,Ghi đau đầu; đau nhức người,FIXED,tests/test_phase_6_7_subjects.py
+B67-08,6.7,P2,Hồi nãy tui nói đau đầu đó,Lấy "Hồi nãy" làm mốc khởi phát,Không ghi mốc,FIXED,tests/test_phase_6_7_subjects.py
+B67-09,6.7,P2,Tui còn triệu chứng gì?; Quay lại chuyện của tui,Không hiểu,Trả tóm tắt phiên,FIXED,tests/test_phase_6_7_subjects.py
+B67-10,6.7,P2,Tôi không nhớ bắt đầu từ khi nào,Không hiểu,Để trống thời điểm,FIXED,tests/test_phase_6_7_subjects.py
+B67-11,6.7,P3,Mấy nay ngủ không được,"Ghép ""khoảng Mấy nay""","Ghi ""mấy nay""",FIXED,tests/test_phase_6_7_subjects.py
+M-01,6.7,P2,Nhiều người thân trong cùng phiên,Chưa có khóa định danh riêng cho từng người,,OPEN,
+M-02,6.7,P3,Tui bị COVID-19.,Ghép câu mời kể chung chung ở đầu,,OPEN,
+M-03,6.7,P3,Không sốt; ko ho,"Hỏi ""Mỗi cơn kéo dài bao lâu?"" dù không có triệu chứng theo cơn",,OPEN,

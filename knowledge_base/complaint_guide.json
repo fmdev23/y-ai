@@ -1,0 +1,638 @@
+{
+ "scope": "adult_educational_information",
+ "review_status": "PENDING_CLINICAL_REVIEW",
+ "checked_on": "2026-12-28",
+ "publisher": "NHS, WHO",
+ "notes": "Vietnamese paraphrases of the cited pages, written by AI and not reviewed by a clinician. No medication or dose advice.",
+ "categories": {
+  "general": {
+   "label": "khó chịu này",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "khó thở, đau ngực, lơ mơ, ngất, co giật hoặc chảy máu không cầm được",
+   "soon": "khó chịu kéo dài, nặng dần hoặc làm bạn khó ăn, khó ngủ, khó sinh hoạt",
+   "note": "bắt đầu từ khi nào, ở đâu, nặng cỡ nào, điều gì làm tăng hoặc giảm",
+   "fields": [
+    "onset",
+    "location",
+    "severity",
+    "trigger"
+   ],
+   "source": null
+  },
+  "tooth": {
+   "label": "răng, lợi",
+   "specialty": "khoa Răng Hàm Mặt",
+   "urgent": "sưng quanh mắt, miệng hoặc cổ làm khó thở, khó nuốt hoặc khó nói",
+   "soon": "đau răng quá 2 ngày, sốt, sưng lợi hoặc sưng má",
+   "note": "răng nào, đau khi nhai hay khi uống nóng lạnh, đã dùng gì",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/toothache/",
+   "screen": "Má, quanh mắt hoặc cổ có bị sưng, hoặc bạn khó há miệng, khó nuốt không?"
+  },
+  "mouth": {
+   "label": "miệng, lưỡi",
+   "specialty": "khoa Răng Hàm Mặt hoặc Da liễu",
+   "urgent": "sưng môi, lưỡi, họng làm khó thở hoặc khó nuốt",
+   "soon": "vết loét quá 3 tuần, chảy máu, lan rộng hoặc khác mọi lần",
+   "note": "vị trí, đã bao lâu, có chảy máu không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/mouth-ulcers/"
+  },
+  "ear": {
+   "label": "tai",
+   "specialty": "khoa Tai Mũi Họng",
+   "urgent": "đau tai kèm cứng cổ, lơ mơ hoặc méo miệng",
+   "soon": "đau quá 2–3 ngày, sốt cao, chảy dịch, sưng quanh tai, nghe kém đi hoặc có dị vật",
+   "note": "tai nào, có chảy dịch hay nghe kém không, đã bơi hay ngoáy tai không",
+   "fields": [
+    "onset",
+    "location",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/earache/",
+   "screen": "Tai có chảy dịch, sưng, nghe kém đi, hoặc bạn sốt cao không?"
+  },
+  "tinnitus": {
+   "label": "ù tai",
+   "specialty": "khoa Tai Mũi Họng",
+   "urgent": "ù tai sau chấn thương đầu, hoặc kèm mất nghe đột ngột, yếu mặt, chóng mặt quay cuồng",
+   "soon": "ù theo nhịp tim, kéo dài hoặc làm mất ngủ",
+   "note": "một hay hai tai, liên tục hay từng lúc, có nghe tiếng ồn lớn gần đây không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/tinnitus/",
+   "screen": "Ù tai có đi cùng nghe kém đột ngột, chóng mặt quay cuồng, yếu một bên mặt, hoặc xảy ra sau va đập vào đầu không?"
+  },
+  "eye": {
+   "label": "mắt",
+   "specialty": "khoa Mắt",
+   "urgent": "nhìn mờ hoặc thay đổi đột ngột, đau mắt nhiều, sợ ánh sáng, mắt đỏ sẫm, chấn thương hoặc hóa chất bắn vào mắt",
+   "soon": "mắt đỏ, khó chịu không đỡ sau vài ngày, hoặc đỏ đau khi đang đeo kính áp tròng",
+   "note": "mắt nào, có chảy mủ, mờ đi hay đeo kính áp tròng không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/red-eye/",
+   "screen": "Mắt có nhìn mờ đi, đau nhiều, sợ ánh sáng, hoặc có vật hay hóa chất bắn vào không?"
+  },
+  "nose": {
+   "label": "mũi",
+   "specialty": "khoa Tai Mũi Họng",
+   "urgent": "chảy máu quá 10–15 phút hoặc rất nhiều, chảy máu sau va đập đầu, choáng váng hoặc khó thở",
+   "soon": "chảy máu mũi tái đi tái lại, hoặc đang dùng thuốc loãng máu",
+   "note": "bên nào, kéo dài bao lâu, có dùng thuốc loãng máu không",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/nosebleed/",
+   "screen": "Máu có chảy quá 10–15 phút, chảy rất nhiều, hoặc bạn thấy choáng không?",
+   "care": "Nếu đang chảy máu cam: ngồi thẳng, hơi cúi đầu ra trước, bóp phần mềm của mũi ngay trên lỗ mũi 10–15 phút và thở bằng miệng."
+  },
+  "voice": {
+   "label": "giọng nói, thanh quản",
+   "specialty": "khoa Tai Mũi Họng",
+   "urgent": "khó thở",
+   "soon": "khàn tiếng kéo dài trên 2–3 tuần, hoặc nuốt rất đau, khó nuốt",
+   "note": "khàn từ khi nào, có nói nhiều, hút thuốc hay ợ chua không",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/laryngitis/",
+   "screen": "Bạn có khó thở, hoặc nuốt rất đau hay khó nuốt không?"
+  },
+  "throat": {
+   "label": "họng",
+   "specialty": "khoa Tai Mũi Họng",
+   "urgent": "khó thở, không nuốt được, chảy nước dãi hoặc thở rít",
+   "soon": "đau họng nặng lên nhanh, sốt rất cao, có dấu hiệu mất nước hoặc đang suy giảm miễn dịch",
+   "note": "từ khi nào, có sốt, ho, nổi hạch không",
+   "fields": [
+    "onset",
+    "severity",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/sore-throat/"
+  },
+  "head": {
+   "label": "đầu",
+   "specialty": "phòng khám nội tổng quát hoặc khoa Nội thần kinh",
+   "urgent": "đau đầu dữ dội đột ngột, co giật, yếu hoặc tê tay chân, nói khó, nhìn mờ, lơ mơ, sốt cao kèm cứng cổ",
+   "soon": "đau đầu kèm ói hoặc nhìn thay đổi, đau tăng khi ho hay cúi, hoặc trẻ nhỏ đau tăng dần",
+   "note": "đau chỗ nào, từng cơn hay liên tục, mỗi cơn bao lâu, đã uống gì",
+   "fields": [
+    "onset",
+    "location",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/headaches/"
+  },
+  "numbness": {
+   "label": "tê, châm chích",
+   "specialty": "khoa Nội thần kinh",
+   "urgent": "tê hoặc yếu đột ngột một bên người, méo miệng hoặc nói khó",
+   "soon": "tê kéo dài, tái đi tái lại hoặc lan rộng dần",
+   "note": "vùng nào bị tê, một hay hai bên, tư thế hay công việc nào làm tăng, có tiểu đường không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/pins-and-needles/",
+   "screen": "Tê có xuất hiện đột ngột ở một bên người, kèm yếu tay chân, méo miệng hoặc nói khó không?"
+  },
+  "weakness": {
+   "label": "yếu tay chân",
+   "specialty": "khoa Nội thần kinh",
+   "urgent": "yếu đột ngột một bên, méo miệng, nói khó hoặc lơ mơ",
+   "soon": "yếu tăng dần hoặc tái diễn",
+   "note": "yếu ở đâu, bắt đầu đột ngột hay từ từ",
+   "fields": [
+    "onset",
+    "location"
+   ],
+   "source": "https://www.nhs.uk/conditions/headaches/",
+   "screen": "Yếu có xuất hiện đột ngột, ở một bên người, kèm méo miệng hoặc nói khó không?"
+  },
+  "tremor": {
+   "label": "run, giật",
+   "specialty": "khoa Nội thần kinh",
+   "urgent": "co giật, mất ý thức, hoặc run kèm yếu, nói khó đột ngột",
+   "soon": "run hoặc giật kéo dài, ảnh hưởng cầm nắm, đi lại",
+   "note": "lúc nghỉ hay lúc làm việc, liên quan cà phê, thuốc, mất ngủ không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": null
+  },
+  "knee": {
+   "label": "đầu gối",
+   "specialty": "khoa Cơ Xương Khớp",
+   "urgent": "gối đau dữ dội, không đứng hay chịu lực được, biến dạng, hoặc sưng nóng đỏ kèm sốt",
+   "soon": "đau không đỡ sau vài tuần, gối bị khóa hoặc khuỵu",
+   "note": "gối nào, sau té hay làm nặng không, đau khi đi lên xuống cầu thang không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/knee-pain/",
+   "screen": "Gối có sưng nhiều, nóng đỏ kèm sốt, hoặc bạn không đứng chịu lực được không?"
+  },
+  "shoulder": {
+   "label": "vai",
+   "specialty": "khoa Cơ Xương Khớp",
+   "urgent": "đau đột ngột dữ dội, không cử động được tay, vai biến dạng hoặc đau sau té; nếu kèm đau ngực, khó thở thì gọi 115",
+   "soon": "đau vai kéo dài, tê tay liên tục, sưng hoặc sốt",
+   "note": "vai nào, động tác nào làm đau, có té hay mang vác nặng không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/shoulder-pain/",
+   "screen": "Bạn có bị không giơ tay lên được, vai sưng hoặc biến dạng, hay tê liên tục không?"
+  },
+  "joint": {
+   "label": "khớp, tay chân",
+   "specialty": "khoa Cơ Xương Khớp",
+   "urgent": "đau dữ dội sau té hoặc chấn thương, không đi hay chịu lực được, khớp lệch, hoặc tê quanh khớp",
+   "soon": "khớp sưng nóng đỏ, sốt, hoặc đau kéo dài nhiều tuần",
+   "note": "chỗ nào, mấy khớp, cứng khớp buổi sáng bao lâu, có té hay làm việc lặp lại không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/joint-pain/",
+   "screen": "Chỗ đau có sưng nóng đỏ, biến dạng, hoặc bạn bị đau sau khi té và không cử động được không?"
+  },
+  "neck": {
+   "label": "cổ, gáy",
+   "specialty": "khoa Cơ Xương Khớp hoặc phòng khám nội tổng quát",
+   "urgent": "cứng cổ kèm sốt cao, sợ ánh sáng hoặc lơ mơ; yếu, tê tay chân đột ngột",
+   "soon": "đau cổ kéo dài vài tuần, tê lan xuống tay hoặc tay lạnh",
+   "note": "bên nào, tư thế ngủ, làm việc với máy tính, có tê tay không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/neck-pain-and-stiff-neck/"
+  },
+  "back": {
+   "label": "lưng",
+   "specialty": "khoa Cơ Xương Khớp",
+   "urgent": "tê hoặc yếu cả hai chân, mất cảm giác vùng kín, rối loạn tiểu tiện hay đại tiện, kèm đau ngực, hoặc đau sau tai nạn",
+   "soon": "đau dữ dội đột ngột hoặc tăng nhanh, kèm sốt hay thấy người không ổn",
+   "note": "đau chỗ nào, có lan xuống chân không, tư thế nào làm tăng, công việc có khuân vác không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/back-pain/",
+   "screen": "Bạn có bị tê hoặc yếu cả hai chân, hay khó kiểm soát tiểu tiện không?"
+  },
+  "cramp": {
+   "label": "chuột rút",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "bắp chân sưng, nóng, đỏ một bên; khó thở hoặc đau ngực",
+   "soon": "chuột rút làm mất ngủ, kéo dài trên 10 phút, kèm tê hoặc sưng",
+   "note": "bị lúc nào, bao lâu một lần, có uống đủ nước, đang dùng thuốc gì",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/leg-cramps/",
+   "screen": "Bắp chân có bị sưng, nóng đỏ một bên, hoặc kèm tê không?"
+  },
+  "swelling": {
+   "label": "sưng, phù",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "sưng kèm khó thở, đau ngực, ho ra máu, ngất hoặc lú lẫn",
+   "soon": "sưng một chân chưa rõ lý do, sưng tăng dần, nóng đỏ, sốt, hoặc đang bị tiểu đường",
+   "note": "sưng chỗ nào, một hay hai bên, ấn có lõm không, nước tiểu có ít đi không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/oedema/",
+   "screen": "Bạn có khó thở, đau ngực, hoặc chỉ sưng một bên chân kèm nóng đỏ không?"
+  },
+  "chest": {
+   "label": "ngực",
+   "specialty": "khoa Tim mạch hoặc nội tổng quát",
+   "urgent": "đau thắt, đè nặng ngực; đau lan ra tay, cổ, hàm; khó thở, tái nhợt, vã mồ hôi hoặc ngất",
+   "soon": "đau ngực tái diễn, kể cả khi đã hết",
+   "note": "đau kiểu gì, bao lâu, khi gắng sức hay lúc nghỉ, có bệnh tim, huyết áp không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/heart-attack/"
+  },
+  "breast": {
+   "label": "vùng vú",
+   "specialty": "khoa Sản phụ khoa hoặc khoa Ngoại tuyến vú",
+   "urgent": "sưng đỏ nóng kèm sốt cao",
+   "soon": "sờ thấy cục, núm vú chảy dịch hoặc đau kéo dài",
+   "note": "bên nào, có liên quan kỳ kinh, đang cho con bú không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": null
+  },
+  "breath": {
+   "label": "hô hấp",
+   "specialty": "khoa Hô hấp hoặc nội tổng quát",
+   "urgent": "khó thở nặng, nặng ngực, môi hoặc da tái tím, lú lẫn",
+   "soon": "khó thở hơn mọi khi, ho ra máu, sưng đau chân hoặc hồi hộp",
+   "note": "khi nghỉ hay khi gắng sức, có ho, sốt, hút thuốc, hen không",
+   "fields": [
+    "onset",
+    "severity",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/shortness-of-breath/"
+  },
+  "cough": {
+   "label": "ho",
+   "specialty": "khoa Hô hấp hoặc nội tổng quát",
+   "urgent": "khó thở, đau ngực hoặc ho ra máu",
+   "soon": "ho rất nhiều hoặc nặng lên nhanh, người mệt lả, hạch cổ sưng đau",
+   "note": "ho khan hay có đờm, màu đờm, nặng lúc nào, có hút thuốc không",
+   "fields": [
+    "onset",
+    "severity",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/cough/"
+  },
+  "fever": {
+   "label": "sốt",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "cứng cổ, phát ban ấn không mất, sợ ánh sáng, khó đánh thức, lú lẫn, khó thở hoặc co giật",
+   "soon": "sốt không đỡ hoặc nặng lên; trẻ dưới 3 tháng từ 38°C, sốt quá 5 ngày, bỏ ăn, tiểu ít",
+   "note": "nhiệt độ đo được, sốt từ khi nào, có đi vùng sốt xuất huyết không",
+   "fields": [
+    "onset",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/fever-in-adults/"
+  },
+  "abdomen": {
+   "label": "bụng",
+   "specialty": "phòng khám nội tổng quát hoặc khoa Tiêu hóa",
+   "urgent": "đau dữ dội đột ngột, ói ra máu, phân đen, bí tiểu, bí cả trung tiện hoặc khó thở",
+   "soon": "đau nặng lên, đang mang thai, phân có máu, hoặc tiêu chảy, ói nhiều ngày",
+   "note": "đau chỗ nào, liên quan bữa ăn, đi tiêu ra sao, kỳ kinh cuối (nếu là nữ)",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/stomach-ache/"
+  },
+  "gi": {
+   "label": "tiêu hóa",
+   "specialty": "phòng khám nội tổng quát hoặc khoa Tiêu hóa",
+   "urgent": "ói ra máu hoặc ói xanh, đau bụng dữ dội đột ngột, lú lẫn, da tái, nghi ngộ độc",
+   "soon": "không giữ được nước, phân có máu, tiêu chảy trên 7 ngày, ói trên 2 ngày, khát nhiều, tiểu ít",
+   "note": "đi mấy lần, có máu không, đã ăn gì, người quanh có bị giống không",
+   "fields": [
+    "onset",
+    "severity",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"
+  },
+  "dizzy": {
+   "label": "chóng mặt",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "chóng mặt kèm yếu, tê một bên, nói khó, đau đầu dữ dội đột ngột hoặc ngất",
+   "soon": "chóng mặt tái diễn, làm té ngã, kèm nghe kém hoặc ù tai",
+   "note": "quay cuồng hay xây xẩm, khi đứng dậy hay lúc nằm, ăn uống và thuốc đang dùng",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/dizziness/"
+  },
+  "fatigue": {
+   "label": "mệt mỏi",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "khó thở, đau ngực, ngất hoặc lú lẫn",
+   "soon": "mệt kéo dài nhiều tuần không rõ lý do, sụt cân, đổi tâm trạng, hoặc ngủ bị nghẹn thở",
+   "note": "ngủ mấy tiếng, ăn uống, cân nặng, tâm trạng gần đây",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/tiredness-and-fatigue/"
+  },
+  "sleep": {
+   "label": "giấc ngủ",
+   "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
+   "urgent": "có ý nghĩ làm đau bản thân",
+   "soon": "khó ngủ nhiều tháng hoặc ảnh hưởng sinh hoạt ban ngày",
+   "note": "giờ đi ngủ và thức, cà phê, điện thoại, chuyện đang lo",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  },
+  "mind": {
+   "label": "lo âu, tâm trạng",
+   "specialty": "chuyên khoa Tâm lý hoặc Tâm thần",
+   "urgent": "có ý nghĩ làm đau bản thân hoặc tự tử",
+   "soon": "lo lắng, buồn kéo dài làm khó làm việc, khó ngủ",
+   "note": "từ khi nào, điều gì làm nặng hơn, ngủ và ăn ra sao",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/"
+  },
+  "urine": {
+   "label": "đường tiểu",
+   "specialty": "khoa Tiết niệu hoặc nội tổng quát",
+   "urgent": "lú lẫn, lơ mơ, nói khó, hoặc bí tiểu hoàn toàn",
+   "soon": "sốt, đau hông lưng, tiểu ra máu, đang mang thai, là nam, trên 65 tuổi, có tiểu đường, hoặc không đỡ sau 2 ngày",
+   "note": "tiểu buốt, gắt, mấy lần, màu nước tiểu, lượng nước uống",
+   "fields": [
+    "onset",
+    "severity",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/urinary-tract-infections-utis/"
+  },
+  "bladder": {
+   "label": "kiểm soát đi tiểu",
+   "specialty": "khoa Tiết niệu",
+   "urgent": "bí tiểu hoàn toàn kèm đau bụng",
+   "soon": "són tiểu, tiểu không tự chủ hoặc khó đi tiểu kéo dài",
+   "note": "bao lâu một lần, khi ho cười hay không kịp tới nhà vệ sinh",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/urinary-incontinence/"
+  },
+  "anus": {
+   "label": "hậu môn",
+   "specialty": "khoa Ngoại tiêu hóa hoặc Hậu môn – Trực tràng",
+   "urgent": "chảy máu không ngừng, chảy nhiều, có cục máu đông lớn hoặc đau dữ dội",
+   "soon": "sốt, chảy máu khi đi tiêu dù không đau, hoặc chảy mủ",
+   "note": "có máu không, lượng bao nhiêu, có táo bón, có búi lòi ra không",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/piles-haemorrhoids/",
+   "screen": "Có chảy nhiều máu, có cục máu đông, đau dữ dội hoặc sốt không?"
+  },
+  "menstrual": {
+   "label": "kinh nguyệt",
+   "specialty": "khoa Sản phụ khoa",
+   "urgent": "đau bụng dưới dữ dội đột ngột kèm choáng, ngất, buồn nôn hoặc xanh xao",
+   "soon": "trễ kinh thì nên thử thai; mất kinh 3 kỳ liên tiếp, ra máu bất thường thì đi khám",
+   "note": "ngày kinh cuối, chu kỳ thường bao nhiêu ngày, có thể đang mang thai không",
+   "fields": [
+    "onset"
+   ],
+   "source": "https://www.nhs.uk/conditions/missed-or-late-periods/",
+   "screen": "Bạn có đang đau bụng dưới nhiều, ra máu bất thường hoặc choáng váng không?"
+  },
+  "pregnancy": {
+   "label": "thai kỳ",
+   "specialty": "khoa Sản phụ khoa",
+   "urgent": "ra máu nhiều, đau bụng dữ dội, ngất, co giật hoặc đau đầu dữ dội kèm nhìn mờ",
+   "soon": "ra máu dù ít, đau bụng, sốt hoặc thai máy ít đi: nên đi khám ngay trong ngày",
+   "note": "tuổi thai, lần khám gần nhất, các triệu chứng kèm theo",
+   "fields": [
+    "onset",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/ectopic-pregnancy/",
+   "screen": "Bạn có đang ra máu hoặc đau bụng không?"
+  },
+  "genital_f": {
+   "label": "vùng kín (nữ)",
+   "specialty": "khoa Sản phụ khoa",
+   "urgent": "đau bụng dưới dữ dội, ngất hoặc sốt cao",
+   "soon": "khí hư đổi màu, mùi, ngứa rát, ra máu giữa kỳ hoặc đau vùng chậu",
+   "note": "màu, mùi, ngứa rát, ngày kinh cuối",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/vaginal-discharge/",
+   "screen": "Bạn có đau bụng dưới, sốt hoặc ra máu giữa kỳ kinh không?"
+  },
+  "genital_m": {
+   "label": "tinh hoàn, bộ phận sinh dục nam",
+   "specialty": "khoa Nam học hoặc Ngoại tiết niệu",
+   "urgent": "đau tinh hoàn đột ngột, dữ dội, kèm ói hoặc đau bụng, hoặc kéo dài hơn 1 giờ",
+   "soon": "có cục, sưng, đổi hình dạng hoặc đau âm ỉ kéo dài",
+   "note": "bên nào, bắt đầu đột ngột hay từ từ, có va đập không",
+   "fields": [
+    "onset",
+    "location"
+   ],
+   "source": "https://www.nhs.uk/conditions/testicle-pain/",
+   "screen": "Đau có đến đột ngột, dữ dội, kèm ói hoặc kéo dài hơn 1 giờ không?"
+  },
+  "genital": {
+   "label": "vùng kín",
+   "specialty": "khoa Sản phụ khoa, Nam học hoặc Da liễu",
+   "urgent": "đau dữ dội đột ngột, sưng nhanh hoặc sốt cao",
+   "soon": "ngứa, nổi mụn, loét hoặc tiết dịch bất thường",
+   "note": "bị từ khi nào, có ngứa, rát, tiết dịch không",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/vaginal-discharge/"
+  },
+  "hair": {
+   "label": "tóc, da đầu",
+   "specialty": "khoa Da liễu",
+   "urgent": "rụng tóc đi kèm sốt cao hoặc phát ban lan nhanh",
+   "soon": "rụng đột ngột, rụng thành mảng, hoặc da đầu ngứa, đỏ, bong vảy",
+   "note": "rụng từ khi nào, có ăn kiêng, sinh con, căng thẳng hay dùng hóa chất không",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/hair-loss/",
+   "screen": "Tóc có rụng thành từng mảng, hoặc da đầu đỏ, ngứa, bong vảy không?"
+  },
+  "skin": {
+   "label": "da",
+   "specialty": "khoa Da liễu",
+   "urgent": "sưng môi, lưỡi, họng, khó thở, hoặc phát ban ấn không mất",
+   "soon": "ngứa hoặc ban kéo dài, lan rộng, kèm sốt, hoặc đang mang thai",
+   "note": "vị trí, hình dạng, đã bôi hay uống gì, có ăn món lạ không",
+   "fields": [
+    "onset",
+    "location",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/itchy-skin/",
+   "screen": "Có nổi ban lan nhanh, sưng môi lưỡi hoặc khó thở không?"
+  },
+  "injury": {
+   "label": "chấn thương",
+   "specialty": "khoa Chấn thương chỉnh hình hoặc cấp cứu",
+   "urgent": "nghe tiếng rắc, chỗ đau biến dạng, tê, da xanh tái hoặc lạnh",
+   "soon": "sưng to, đau tăng, không đi được vài bước hoặc sốt",
+   "note": "xảy ra thế nào, lúc nào, chỗ nào",
+   "fields": [
+    "onset",
+    "location"
+   ],
+   "source": "https://www.nhs.uk/conditions/sprains-and-strains/",
+   "screen": "Chỗ đó có biến dạng, tê, tím lạnh, hoặc bạn không cử động hay đi được không?"
+  },
+  "head_injury": {
+   "label": "va đập vào đầu",
+   "specialty": "khoa Cấp cứu",
+   "urgent": "ói, ngủ gà khó đánh thức, lú lẫn, co giật, yếu tay chân, chảy máu hoặc dịch từ tai mũi",
+   "soon": "chóng mặt, nhức đầu tăng, đang dùng thuốc loãng máu hoặc đã uống rượu",
+   "note": "té hay va đập thế nào, có bất tỉnh không, lúc nào",
+   "fields": [
+    "onset"
+   ],
+   "source": "https://www.nhs.uk/conditions/head-injury-and-concussion/",
+   "screen": "Sau va đập bạn có ói, ngủ gà, lú lẫn, hoặc chảy máu từ tai, mũi không?"
+  },
+  "burn": {
+   "label": "bỏng",
+   "specialty": "khoa Bỏng hoặc cấp cứu",
+   "urgent": "bỏng rộng hoặc sâu, ở mặt, vùng kín, mông, hoặc do điện, hóa chất",
+   "soon": "không chắc nên xử lý thế nào, vết bỏng đau tăng, sưng đỏ hoặc chảy dịch",
+   "note": "bỏng do gì, lúc nào, rộng cỡ nào",
+   "fields": [
+    "onset",
+    "location"
+   ],
+   "source": "https://www.nhs.uk/conditions/burns-and-scalds/",
+   "screen": "Vết bỏng có rộng, sâu, ở mặt hay vùng kín, hoặc do điện, hóa chất không?",
+   "care": "Làm mát ngay dưới vòi nước mát khoảng 20 phút (trong vòng 3 giờ đầu)."
+  },
+  "bite": {
+   "label": "vết cắn, đốt",
+   "specialty": "cơ sở tiêm phòng hoặc khoa cấp cứu ngay trong ngày",
+   "urgent": "vết sâu, rộng, chảy máu không cầm, hoặc khó thở, sưng mặt môi sau khi bị đốt",
+   "soon": "bị chó, mèo, động vật cắn hay cào: cần được đánh giá tiêm phòng dại và uốn ván",
+   "note": "con gì cắn, lúc nào, con vật có được tiêm phòng không",
+   "fields": [
+    "onset",
+    "location"
+   ],
+   "source": "https://www.who.int/news-room/fact-sheets/detail/rabies",
+   "screen": "Vết thương có sâu, chảy máu không cầm, hoặc ở mặt, tay, chân không?",
+   "care": "Rửa kỹ vết thương bằng xà phòng và nước sạch ít nhất 15 phút."
+  },
+  "allergy": {
+   "label": "dị ứng",
+   "specialty": "khoa Da liễu hoặc Dị ứng – Miễn dịch",
+   "urgent": "sưng môi, miệng, lưỡi, họng, thở nhanh khó, khàn nghẹn, ngất",
+   "soon": "không đỡ sau 2 ngày, lan rộng, tái diễn hoặc kèm sốt",
+   "note": "đã ăn, uống, bôi hay tiếp xúc gì trước đó",
+   "fields": [
+    "onset",
+    "trigger"
+   ],
+   "source": "https://www.nhs.uk/conditions/hives/",
+   "screen": "Bạn có sưng môi, lưỡi, họng hoặc khó thở không?"
+  },
+  "cold": {
+   "label": "cảm, nghẹt mũi, sổ mũi",
+   "specialty": "phòng khám nội tổng quát hoặc khoa Tai Mũi Họng",
+   "urgent": "khó thở, đau ngực, lơ mơ hoặc tím tái",
+   "soon": "sốt trên 3 ngày hoặc rất cao, triệu chứng nặng lên, không đỡ sau 10 ngày, ho quá 3 tuần, hoặc có bệnh mạn tính",
+   "note": "bắt đầu từ khi nào, có sốt, ho, đau họng không, đàm màu gì",
+   "fields": [
+    "onset",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/common-cold/"
+  },
+  "memory": {
+   "label": "trí nhớ, hay quên",
+   "specialty": "khoa Nội thần kinh hoặc chuyên khoa Lão khoa",
+   "urgent": "lú lẫn xuất hiện đột ngột, nói khó, méo miệng hoặc yếu tay chân",
+   "soon": "hay quên lặp đi lặp lại, tăng dần hoặc ảnh hưởng sinh hoạt; nên đi cùng người thân biết rõ tình hình",
+   "note": "quên những gì, từ khi nào, có tăng dần không, ngủ và tâm trạng ra sao, đang dùng thuốc gì",
+   "fields": [
+    "onset",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/memory-loss-amnesia/",
+   "screen": "Sự lú lẫn có xuất hiện đột ngột, kèm nói khó, méo miệng hoặc yếu tay chân không?"
+  }
+ }
+}

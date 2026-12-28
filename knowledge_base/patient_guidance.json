@@ -476,6 +476,11 @@
   ],
   "assessment_paths": {
     "head": {
+      "without_dizziness": {
+        "assessment": "Đau đầu có nhiều nguyên nhân. Kiểu đau, thời điểm bắt đầu và những dấu hiệu đi kèm giúp phân biệt. Hiện chưa đủ căn cứ để xác định nguyên nhân.",
+        "care": "Nghỉ ngơi ở nơi yên tĩnh, uống đủ nước và ghi lại thời điểm, mức độ cơn đau.",
+        "seek": "Nên khám nếu đau đầu tái diễn, không giảm, nặng lên, kèm sốt cao, nôn hoặc thay đổi thị lực. Đau đầu đột ngột dữ dội, cứng cổ, yếu/tê một bên, nói khó hoặc lú lẫn cần được trợ giúp khẩn cấp."
+      },
       "assessment": "Các dấu hiệu này chưa đặc hiệu cho một bệnh. Nếu choáng khi đứng dậy, cần xem xét tụt huyết áp tư thế; nếu uống ít kèm khát hoặc tiểu ít, cần xem xét thiếu nước. Kiểu đau và thời điểm xuất hiện sẽ giúp phân biệt tiếp.",
       "care": "Ngồi hoặc nằm nghỉ ở nơi an toàn, đứng dậy chậm, uống nước nếu vẫn uống được. Tránh lái xe hay làm việc trên cao khi còn choáng.",
       "seek": "Nên khám nếu choáng hoặc đau đầu tái diễn, không giảm, nặng lên hay kèm nôn hoặc thay đổi thị lực. Đau đầu đột ngột dữ dội, ngất, yếu/tê một bên, nói khó hoặc lú lẫn cần được trợ giúp khẩn cấp.",

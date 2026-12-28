@@ -180,13 +180,13 @@ def detail_duration(text):
     relative = re.search(
         r"\b(?:từ (?:bữa |lúc )?(?:hôm qua|(?:sáng|trưa|chiều|tối|đêm) qua|(?:sáng|trưa|chiều|tối) nay|hôm nay|sáng|trưa|chiều|tối)|"
         r"tuần trước|tuan truoc|hổm rày|bữa giờ|bữa nay|(?:sáng|trưa|chiều|tối) nay|tối qua|đêm qua|mấy nay|nãy giờ|từ hồi sáng(?: nay)?|"
-        r"(?:sáng|trưa|chiều|tối) giờ|hồi sáng(?: nay)?|(?:mới |hồi )?nãy|một lúc trước|lâu rồi)\b", text, re.I
+        r"(?:sáng|trưa|chiều|tối) giờ|hồi sáng(?: nay)?|(?:mới |hồi )?nãy(?! (?:tui|tôi|mình|em) (?:có )?(?:nói|kể|bảo))|một lúc trước|lâu rồi)\b", text, re.I
     )
     if relative:
         return relative[0]
     relative = re.search(r"\b(?:tu (?:hoi |luc |bua )?(?:hom qua|hom nay|sang|trua|chieu|toi|dem)(?: nay| qua)?|"
                          r"may nay|nay gio|hom ray|bua gio|(?:sang|trua|chieu|toi) (?:gio|nay)|hoi sang(?: nay)?|"
-                         r"(?:moi|hoi) nay|mot luc truoc|lau roi)\b", fold_text(text))
+                         r"(?:moi|hoi) nay(?! (?:toi|tui|minh|em) (?:co )?(?:noi|ke|bao))|mot luc truoc|lau roi)\b", fold_text(text))
     return relative[0] if relative else None
 
 
@@ -370,7 +370,15 @@ def onset_correction(text, conv=None):
     match = re.fullmatch(r"(?:(?:à|a)\s*,?\s+)?(?:không|khong|hổng) (?:phải|phai) ([^,;]+)[,;]\s*(?:mà )?(.+)",
                          text.strip(), re.I)
     if not match or not (old := duration_answer(match[1])) or not (new := duration_answer(match[2])):
-        return None
+        # "À không, từ tuần trước": chỉ sửa khi có đúng một triệu chứng đã có mốc.
+        short = re.fullmatch(r"(?:(?:à|a)\s*,?\s+)?(?:không|khong|hổng|nhầm|lộn)(?:\s*,\s*|\s+)(?:là\s+)?((?:từ|tu)\s+.+)",
+                             text.strip(" .!…"), re.I)
+        if not short or not (new := duration_answer(short[1])):
+            return None
+        if conv is None:
+            return None, new
+        dated = [code for code in visible_symptom_codes(conv["confirmed_symptoms"]) if conv["facts"][code].get("duration")]
+        return (dated[0], new) if len(dated) == 1 else None
     if conv is None:
         return None, new
     old_key = re.escape(fold_text(old[0]))
@@ -478,7 +486,20 @@ def assessment_question_intent(text):
     return None
 
 
+# A question about a topic, with no sign that the speaker has it, records nothing.
+_KNOWLEDGE_QUESTION = re.compile(r"(?:la (?:benh )?gi|(?:thi )?(?:nen|can) (?:kieng|an|uong|tranh) (?:gi|nhung gi)|co lay khong)"
+                                 r"(?: (?:vay|the|a|ha|ban|bac si))*[ ?.!]*$")
+
+
+def general_knowledge_question(text):
+    phrase = fold_text(text)
+    return bool(_KNOWLEDGE_QUESTION.search(phrase)
+                and not re.search(r"\b(?:toi(?! da)|tui|minh|em|chau|con bi|dang|bi|uong gi|nay|do|co the|trieu chung|dau hieu)\b", phrase))
+
+
 def chat_intent(text):
+    if general_knowledge_question(text):
+        return "information"
     if question := assessment_question_intent(text):
         return question
     raw_text = text
@@ -493,6 +514,9 @@ def chat_intent(text):
     if re.fullmatch(rf"(?:cho {person} )?(?:xem|coi) (?:lai )?(?:ket qua|nhan dinh)(?: cua {person})?", text):
         return "assessment"
     if re.fullmatch(rf"{person} da (?:ke|noi|chia se) (?:voi ban )?(?:nhung )?gi(?: roi)?", text):
+        return "summary"
+    if (re.fullmatch(rf"{person} (?:dang )?(?:con|co) (?:nhung )?(?:trieu chung|dau hieu) (?:gi|nao)(?: nua)?", text)
+            or re.fullmatch(rf"(?:quay|tro) lai (?:chuyen|van de|tinh trang) (?:cua )?{person}(?: di| nha| nhe)?", text)):
         return "summary"
     if re.search(r"\b(?:dau hieu|trieu chung) nao (?:lam|khien) ban (?:nhan dinh|danh gia)\b", text):
         return "assessment_reason"
@@ -767,6 +791,17 @@ def dialogue_reply(conv, inference, move, text, understood):
     return reply
 
 
+# The classifier may only overrule the parser when the cue is attached to the sign:
+# "sốt cao không chịu nổi" contains "không" and is still a fever.
+_ASSERTION_CUES = {
+    "absent": r"\b(?:khong|chang|chua|no|not)(?: (?:he|co|bi|thay|phai|con))*\s*\[SYM\]|"
+              r"\[SYM\]\s+(?:thi )?(?:khong|chua|chang)(?: (?:co|bi|thay))?(?: (?:dau|a|nha|nghen))?\s*$",
+    "resolved": r"\b(?:het|khoi|khong con)(?: (?:han|bi|thay))?\s*\[SYM\]|\[SYM\](?: \w+){0,2} (?:het|khoi)\b(?! (?:duoc|noi))",
+    "unknown": r"\b(?:chua ro|khong ro|khong biet|khong chac|co le|hinh nhu)(?: \w+){0,3}?\s*\[SYM\]|"
+               r"\[SYM\](?: \w+){0,2} (?:khong ro|chua ro|khong chac)\b",
+}
+
+
 def understand_automatic(text, conv, base=None, *, groq_consent=False, claim_cloud=None):
     """Explicit dictionary assertions win. LR may resolve contextual ambiguity.
 
@@ -791,7 +826,7 @@ def understand_automatic(text, conv, base=None, *, groq_consent=False, claim_clo
                 continue
             context=re.sub(r"\b(?:o chua|chua mieng)\b","",context)
             context = UNFINISHED_RECOVERY.sub("", context)
-            cue={"absent":r"\b(khong|chang|chua|no|not)\b", "resolved":r"\b(het|khoi|khong con)\b", "unknown":r"\b(chua ro|khong ro|khong chac|co le|hinh nhu)\b"}.get(state)
+            cue = _ASSERTION_CUES.get(state)
             cause_question=re.search(r"\b(?:khong ro|khong biet)\s+(?:tai sao|vi sao|nguyen nhan|sao)\b",context)
             if labels.get(code)=="present" and not cause_question and cue and re.search(cue,context):
                 labels[code]=state
@@ -1171,7 +1206,13 @@ def complaint_path(conv):
         return None
     paths = {"abdominal": present & {"abdominal_pain"}, "head": present & {"headache", "dizziness", "spinning_movements"}}
     recent = {path: max(conv["facts"][code]["turn"] for code in codes) for path, codes in paths.items() if codes}
-    return assessment_paths()[max(recent, key=recent.get)] if recent else None
+    if not recent:
+        return None
+    name = max(recent, key=recent.get)
+    path = assessment_paths()[name]
+    if name == "head" and not present & {"dizziness", "spinning_movements"}:
+        path = {**path, **path.get("without_dizziness", {})}
+    return path
 
 
 def question_for_partial_match(conv, asked):
@@ -1690,9 +1731,10 @@ def _assessment_reply(conv, inference, intent, text, *, added_signs=()):
     timing_note = ""
     if duration:
         fact = conv["facts"][displayed[0]]
-        already_qualified = re.match(r"^(?:tu|khoang|chung)\b", fold_text(duration), re.I)
+        already_qualified = re.match(r"^(?:tu|khoang|chung|may nay|nay gio|hom ray|bua gio|bua nay|may bua|may hom|ca tuan|moi)\b",
+                                     fold_text(duration), re.I)
         prefix = "" if already_qualified else ("khoảng " if fact.get("time_kind") == "elapsed" else "từ ")
-        timing_note = " " + prefix + duration
+        timing_note = " " + prefix + duration[:1].lower() + duration[1:]
     lines = [acknowledgement + "**" + labels + "**" + timing_note + "."]
     if intent == "assessment" and not complaint_path(conv):
         lines.append("Các dấu hiệu hiện có chưa đủ để nêu một nguyên nhân cụ thể. "

@@ -77,6 +77,20 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
             r"(?:(?:toi|tui|minh|em) )?(?:(?:da|vua|moi|lo|co) )?(?:uong|nuot) "
             r"(?:khoang )?(?:\d+|mot|hai|ba|bon|nam) vien(?: thuoc)?(?: roi| hoi sang| toi qua| sang nay)?", phrase):
         return "unknown", "medication_quantity"
+    medicine = (r"(?:thuoc|khang sinh|paracetamol|panadol|efferalgan|hapacol|ibuprofen|aspirin|decolgen|"
+                r"tiffy|berberin|oresol)")
+    if not (codes or changes) and (
+            re.search(rf"\b(?:uong|dung|xai) (?:\w+ ){{0,3}}?{medicine}(?: \w+){{0,3}} (?:duoc|dc) (?:khong|hong)\b", phrase)
+            or re.search(rf"\b{medicine}(?: (?:do|nay|kia))? (?:uong|dung) (?:duoc|dc) (?:khong|hong)\b", phrase)
+            # "Chưa uống thuốc gì" tells what was taken; it asks nothing.
+            or re.search(r"(?<!chua )(?<!khong )(?<!chang )(?<!ko )(?<!hong )\b(?:uong|dung) thuoc (?:gi|nao)\b", phrase)):
+        return "unknown", "medicine_advice"
+    if not (codes or changes) and re.search(r"\bdi (?:cau|ngoai) (?:hoai|lien tuc|miet)\b", phrase):
+        return "unknown", "bowel_question"
+    if not (codes or changes) and measured is None and re.search(
+            r"\bnguoi(?: (?:toi|tui|minh|em))?(?: (?:cu|hoi|thay|cam thay))* (?:nong nong|nong|ham hap)\b"
+            r"(?! (?:tinh|ruot|long|nay|gian))", phrase):
+        return "unknown", "warm_feeling"
     if not (codes or changes) and re.search(r"\b(?:khong|chua) (?:nho|biet|ro) (?:ten |loai )?thuoc\b", phrase):
         return "unknown", "unknown_medicine"
     if not (codes or changes or age or general_question or text.rstrip().endswith("?")):
@@ -266,6 +280,10 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
     if (pending.get("field") in {"duration", "abdominal_duration"} and not conv.get("pending_paused")
             and re.fullmatch(r"(?:toi |tui |em |minh )?(?:khong|hong) (?:nho|chac)(?: ro)?", phrase)):
         return "clarification", "onset_unknown"
+    if conv["confirmed_symptoms"] and not conv.get("pending_paused") and re.fullmatch(
+            r"(?:(?:toi|tui|em|minh|chac)(?: cung)? )?(?:(?:khong|hong|chang) (?:nho|ro)(?: ro)?(?: bat dau)?(?: (?:tu )?(?:khi|luc|hoi) nao)?"
+            r"(?: nua| dau)?|(?:cung )?lau (?:lam )?roi[, ]+(?:khong|hong) (?:nho|ro))", phrase):
+        return "clarification", "onset_unknown"
     if move in {"progress", "unchanged", "ongoing"} and (conv["facts"] or pending or conv.get("focus") == "mental_health"):
         return "clarification", move
     if move == "acknowledgement":
@@ -308,6 +326,15 @@ def side_reply(conv, text, detail):
         return "Mình hiểu các dấu hiệu xuất hiện ở những thời điểm khác nhau. Bạn có thể kể nhóm nào xuất hiện trước?"
     if detail == "past_age":
         return "Mình hiểu đây là tuổi trước kia nên sẽ giữ nguyên thông tin về tuổi hiện tại."
+    if detail == "medicine_advice":
+        return ("Mình không hướng dẫn chọn thuốc hay liều dùng. Bạn hãy hỏi dược sĩ hoặc bác sĩ, mang theo tên thuốc, "
+                "hàm lượng, lúc đã uống, tuổi, bệnh nền và tiền sử dị ứng. Nếu nghi uống quá liều, khó thở hoặc sưng "
+                "môi, lưỡi sau khi uống, hãy gọi 115 hoặc đến cơ sở cấp cứu ngay.")
+    if detail == "warm_feeling":
+        return ("Bạn thấy người nóng hơn bình thường. Bạn đã đo nhiệt độ chưa, được bao nhiêu độ? "
+                "Mình chưa ghi là sốt khi chưa rõ.")
+    if detail == "bowel_question":
+        return "Bạn đi cầu nhiều lần hơn thường ngày. Phân có lỏng, có máu, hay bạn mắc đi mà khó đi?"
     if detail == "medication_quantity":
         # https://www.nhs.uk/conditions/poisoning/
         return ("Nếu nghi đã uống quá liều, hãy liên hệ cấp cứu ngay, đừng chờ mình trả lời. "
@@ -393,6 +420,8 @@ def side_reply(conv, text, detail):
     if detail == "about":
         return "Mình là Y-AI. Mình có thể lắng nghe, giải thích thông tin sức khỏe và giúp bạn ghi lại những điều muốn trao đổi khi đi khám."
     if detail == "chat":
+        if re.search(r"\b(?:duoc|nho|vi)\b", phrase):  # they already said why
+            return "Nghe vui quá, mình mừng cho bạn! Dạo này trong người bạn thấy ổn chứ?"
         return "Nghe vui quá! Có chuyện gì làm bạn vui vậy?" if "vui" in phrase or "cuoi" in phrase else "Ừ, mình đang nghe. Bạn muốn tám chuyện gì?"
     if detail == "pause":
         return "Ừ, mình tạm gác chuyện đó lại. Bạn muốn nói sang chuyện gì?"

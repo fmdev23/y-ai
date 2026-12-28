@@ -62,6 +62,22 @@ def _error_hint(response):
     return None
 
 
+def _send(connection, method, url, data, headers, timeout, start):
+    """A kept-alive socket the server has already dropped gets one fresh try."""
+    reused = connection.sock is not None
+    try:
+        connection.request(method, url, body=data, headers=headers)
+        return connection.getresponse()
+    except (ConnectionError, http.client.BadStatusLine, ssl.SSLEOFError, ssl.SSLZeroReturnError):
+        connection.close()
+        remaining = timeout - (monotonic() - start)
+        if not reused or remaining <= 0:
+            raise
+        connection.timeout = remaining
+        connection.request(method, url, body=data, headers=headers)
+        return connection.getresponse()
+
+
 def api_request(provider, path, token, *, body=None, timeout=5, max_bytes=131072):
     """Keep one verified HTTPS connection per host and worker. Never redirect credentials."""
     start = monotonic()
@@ -88,8 +104,8 @@ def api_request(provider, path, token, *, body=None, timeout=5, max_bytes=131072
         headers["Content-Type"] = "application/json"
     status, limits = None, {}
     try:
-        connection.request("GET" if data is None else "POST", prefix + path, body=data, headers=headers)
-        with connection.getresponse() as response:
+        with _send(connection, "GET" if data is None else "POST", prefix + path, data, headers,
+                   timeout, start) as response:
             status = response.status
             limits = _safe_limits(response.getheaders())
             if not 200 <= status < 300:

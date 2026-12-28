@@ -1,0 +1,13 @@
+hang_muc,trang_thai,ghi_chu
+Full unittest,DAT,350 test ngày 27/12/2026
+Hồi quy lịch sử,DAT,23/23 nhóm exit 0 tại artifacts/phase_6_7/regression-02
+Kịch bản A–Q trên Google Chrome,DAT,artifacts/phase_6_7/chrome-03; chưa gồm nhóm N (cần provider thật)
+Đối chiếu số liệu DDXPlus,DAT,docs/phases/phase_6_7/02_DOI_CHIEU_DDXPLUS.md
+Người rà soát fixture thứ hai,PENDING,Cần một người thật
+Thẩm định y khoa cho luật Safety mới,PENDING,seizure_sign và cụm mất ý thức
+Kiểm tra provider thật,PENDING,Cần người dùng cho phép và cấp key qua biến môi trường
+Tên đề tài Đồ án 2 được giảng viên xác nhận,PENDING,
+Chạy lại trên máy sạch,PENDING,
+5 bước Chrome của CI chạy cục bộ,DAT,artifacts/phase_6_7/ci-chrome-01
+Slide bảo vệ (.pptx),PENDING,Mới có dàn ý tại docs/thesis/bao_ve.md
+Báo cáo đủ 30–50 trang đúng mẫu trường,PENDING,Hiện 29 trang

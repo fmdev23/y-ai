@@ -56,6 +56,10 @@ def search_key(text):
 
 def dialect_view(view):
     view = view.sub(r"\b(?:hổng|hok|hem|hông(?!\s+(?:lưng|trái|phải)\b))\b", "không")
+    view = view.sub(r"\bchưn\b", "chân")
+    # "Nhức cái lưng", "đau hai cái chân": the classifier sits between the pain and the body part.
+    view = view.sub(r"\b(đau|nhức|mỏi|buốt|dau|nhuc|moi)((?: ngay| cả)?)(?: hai| mấy)? (?:cái|cai) "
+                    r"(?=(?:lưng|bụng|đầu|chân|vai|cổ|gối|ngực|hông|lung|bung|chan|goi|nguc)\b)", r"\1\2 ")
     return view.sub(r"\bđâu có\b", "không có")
 
 

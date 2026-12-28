@@ -63,13 +63,13 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     "runny_nose": [
         "nước mũi chảy nhiều", "chảy nước mũi xanh",
         "chảy nước mũi", "mũi chảy nước", "sổ mũi nhiều",
-        "sổ mũi", "nghẹt mũi", "mũi nghẹt", "mũi chảy",
+        "sổ mũi", "nghẹt mũi", "mũi nghẹt", "ngạt mũi", "tịt mũi", "mũi chảy",
         "runny nose", "stuffy nose", "nasal congestion", "rhinorrhea",
     ],
     "sore_throat": [
         "đau rát họng", "nuốt rất đau", "đau khi nuốt",
         "họng rát", "đau họng nhiều",
-        "đau họng", "viêm họng", "họng đau", "rát họng", "rát cổ họng", "cổ họng rát",
+        "đau họng", "viêm họng", "họng đau", "rát họng", "rát cổ họng", "cổ họng rát", "đau cổ họng", "cổ họng đau",
         "sore throat", "throat pain", "pharyngitis",
     ],
     "sneezing": [
@@ -81,6 +81,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
         "thở không ra hơi", "thở không được", "thở không nổi", "không thở nổi", "không thở được",
         "hụt hơi nhiều", "khó thở nhiều",
         "khó thở", "thở khó", "hụt hơi", "thở nặng", "thở gấp",
+        "ngộp thở", "ngợp thở", "thở hổng ra hơi", "thở dốc",
         "shortness of breath", "breathing difficulty", "dyspnea",
     ],
 
@@ -89,12 +90,13 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
         "đau tức vùng ngực", "tức nặng ngực",
         "đau vùng ngực", "tức ngực nhiều",
         "nhói ngực", "ngực nhói", "nhói ở ngực", "nhói ở tim", "nhói vùng tim",
-        "đau ngực", "tức ngực", "ngực đau", "ngực tức", "đau tim",
+        "đau ngực", "tức ngực", "ngực đau", "ngực tức", "đau tim", "đau thắt ngực", "thắt ngực", "đau thắt ở ngực",
+        "nặng ngực", "đè nặng ngực", "ngực bị đè",
         "chest pain", "chest tightness", "chest pressure",
     ],
     "palpitations": [
         "tim đập nhanh loạn", "đánh trống ngực mạnh",
-        "tim đập nhanh", "hồi hộp nhiều", "đánh trống ngực",
+        "tim đập nhanh", "hồi hộp nhiều", "đánh trống ngực", "tim đập thình thịch","tim đập lạc nhịp","tim đập không đều","tim lỡ nhịp", "tim đập dồn dập",
         "tim đập mạnh", "hồi hộp", "tim đập loạn",
         "palpitations", "rapid heartbeat", "tachycardia",
     ],
@@ -114,19 +116,20 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     "diarrhea": [
         "đi ngoài nhiều lần", "đi lỏng nhiều lần",
         "tiêu chảy nhiều", "phân lỏng", "đi cầu nhiều",
-        "tiêu chảy", "đi ngoài nhiều", "đi lỏng",
+        "tiêu chảy", "đi ngoài nhiều", "đi lỏng", "ỉa chảy", "tào tháo rượt", "bị tào tháo", "đi cầu ra nước",
+        "đi ngoài ra nước", "đi cầu lỏng", "đi ngoài lỏng",   
         "diarrhea", "loose stool", "loose bowel",
     ],
     "abdominal_pain": [
         "đau bụng dưới nhiều", "quặn bụng dữ dội",
         "đau bụng dưới", "đau vùng rốn", "đau thượng vị",
-        "quặn bụng", "đau dạ dày", "đau vùng bụng",
+        "quặn bụng", "đau dạ dày", "đau bao tử", "đau cái bao tử", "xót bao tử", "cồn cào bao tử", "đau vùng bụng",
         "đau bụng", "bụng đau",
         "abdominal pain", "stomach ache", "stomach pain", "belly pain",
     ],
     "bloating": [
         "bụng đầy hơi", "chướng bụng", "bụng chướng", "đầy bụng",
-        "khó tiêu", "ợ hơi", "đầy hơi",
+        "khó tiêu", "ợ hơi", "đầy hơi", "ăn không tiêu", "sình bụng",
         "bloating", "flatulence", "indigestion",
     ],
     "acidity": [
@@ -146,7 +149,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     ],
     "loss_of_appetite": [
         "không muốn ăn gì", "không muốn ăn uống gì", "ăn không thấy ngon",
-        "không thèm ăn", "chán ăn", "ăn không ngon",
+        "không thèm ăn", "chán ăn", "ăn không ngon", "ăn cũng không thấy ngon", "ăn chẳng thấy ngon",
         "mất vị giác ăn", "ăn ít",
         "loss of appetite", "no appetite", "anorexia",
     ],
@@ -172,6 +175,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     "headache": [
         "đau đầu dữ dội", "nhức đầu nhiều", "đau đầu nhiều",
         "đau đầu", "nhức đầu", "nhứt đầu", "đầu đau", "đầu nhức",
+        "đầu hơi nhức", "đầu cũng nhức", "đầu cũng hơi nhức", "đầu hơi đau", "đầu cũng hơi đau",
         "headache", "head pain", "migraine",
     ],
     "dizziness": [
@@ -185,7 +189,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
         "spinning sensation", "room spinning",
     ],
     "blurred_vision": [
-        "mờ mắt", "nhìn không rõ", "nhìn mờ",
+        "mờ mắt", "mắt mờ", "mắt mờ mờ", "mắt hơi mờ", "mắt cũng mờ", "nhìn không rõ", "nhìn mờ",
         "tầm nhìn bị mờ", "thị lực giảm", "nhìn đôi",
         "blurred vision", "vision problems", "visual disturbance",
     ],
@@ -205,14 +209,14 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     ],
     "sweating": [
         "đổ mồ hôi nhiều", "mồ hôi ra nhiều",
-        "toát mồ hôi", "đổ mồ hôi", "ra mồ hôi", "mồ hôi nhiều",
+        "toát mồ hôi", "đổ mồ hôi", "ra mồ hôi", "mồ hôi nhiều", "vã mồ hôi", "vã mồ hôi lạnh",
         "đổ mồ hôi đêm",
         "sweating", "night sweats", "perspiration",
     ],
     "weight_loss": [
         "sụt cân", "giảm cân nhiều", "gầy đi rõ rệt",
         "giảm cân không rõ nguyên nhân", "gầy sút",
-        "giảm cân", "sụt ký",
+        "giảm cân", "sụt ký", "sụt mấy ký", "sụt mấy kg",
         "weight loss", "losing weight",
     ],
     "weight_gain": [
@@ -232,7 +236,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     ],
     "restlessness": [
         "khó ngủ", "trằn trọc", "bồn chồn không yên",
-        "ngủ không được", "không ngủ được", "ngủ không ngon", "khó nghỉ ngơi",
+        "ngủ không được", "không ngủ được", "ngủ không ngon", "khó nghỉ ngơi", "mất ngủ", "trao tráo", "thức trắng đêm",
         "restlessness", "insomnia", "can't sleep",
     ],
     "mood_swings": [
@@ -252,6 +256,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
         "đau cơ nhiều", "nhức mỏi toàn thân",
         "đau cơ", "nhức cơ", "nhức mỏi", "đau nhức người", "đau bắp",
         "ê mình ê mẩy", "ê ẩm cả người", "người ê ẩm", "người tui ê ẩm",
+        "ê ẩm khắp mình", "ê ẩm khắp người", "ê ẩm mình mẩy", "ê ẩm toàn thân", "ê ẩm cả người", "ê ẩm cả mình", "mỏi người", "mình mẩy ê ẩm", "mình mẩy nhức mỏi",
         "muscle pain", "body ache", "myalgia",
     ],
     "joint_pain": [
@@ -490,12 +495,24 @@ def fold_text(text: str) -> str:
 MOTHER_SUBJECT = r"\bmá(?=\s+(?:của )?(?:tôi|toi|tui|mình|minh|em)\b)"
 
 
+# "Có sốt đâu", "sốt gì đâu" deny the sign; "ở đâu", "đâu đó" do not. Only the words
+# in front are rewritten, so the sign keeps its own place in the original sentence.
+_DAU_END = r"(?=\s*(?:mà|nha|nghen|á|ạ|à|hết|[,.!]|$))"
+_DENIED_BY_DAU = (
+    (r"(?i)(?<!không )(?<!khong )(?<!chưa )(?<!chẳng )(?<!hổng )\bcó (?=(?:(?!ở\b|chỗ\b|chổ\b|đâu\b)\w+ ){1,3}?(?:gì )?đâu\b"
+     + _DAU_END + ")", "không có "),
+    (r"(?i)(?<!không )(?<!khong )(?<!có )\b(\w+)(?= gì đâu\b" + _DAU_END + ")", r"không \1"),
+)
+
+
 def fold_assertions(text: str, *, preserve_kinship=False) -> str:
     text = unicodedata.normalize("NFC", text)
     if preserve_kinship:
         text = re.sub(MOTHER_SUBJECT, "ma_kin", text, flags=re.I)
     text = re.sub(r"\b(?:hổng|hok|hem|hông(?!\s+(?:lưng|trái|phải)\b))\b", "không", text, flags=re.I)
     text = re.sub(r"\bđâu có\b", "không có", text, flags=re.I)
+    for pattern, replacement in _DENIED_BY_DAU:
+        text = re.sub(pattern, replacement, text)
     folded = re.sub(r"\bhong (?=co\b|bi\b|mac\b|con\b|ro\b|biet\b|chac\b)", "khong ", fold_text(text))
     return SHORT_NEGATION.sub("khong", folded)
 
@@ -503,7 +520,8 @@ def fold_assertions(text: str, *, preserve_kinship=False) -> str:
 OTHER_PERSON = re.compile(
     r"\b(?:(?:me|ma|cha|bo|ba|bà|con|ban|anh|chi|em|vo|chong|ong|chu|bac|cô|anh nha|chi nha|"
     r"ong noi|ong ngoai|bà noi|bà ngoai|em gai|anh trai) (?:cua )?(?:toi|tui|minh|em)|"
-    r"nguoi nha|anh ay|(?:co|cô) ay|ong ay|ba ay|bà ay|benh nhan|bả|ổng|ảnh(?! huong\b))\b"
+    r"(?:bé|be|cháu|chau|thằng (?:bé|cu|nhỏ)) (?:nhà|nha) (?:tôi|toi|tui|mình|minh|em)|"
+    r"(?:ong|ba|bà|chong|vo) (?:xa|nha) (?:toi|tui|minh|em)|(?:con|thang|chau) be|nguoi nha|anh ay|(?:co|cô) ay|ong ay|ba ay|bà ay|benh nhan|bả|ổng|ảnh(?! huong\b))\b"
 )
 DISTANT_HISTORY = r"\b(?:truoc day|truoc kia|hoi (?:truoc|do)|nam ngoai|da tung)\b"
 CURRENT_SHIFT = r"(?<!bao )(?<!toi )(?<!den )(?<!bay )(?<!nay )(?<!moi )(?<!\d )\bgio(?=\s+\w)"
@@ -526,11 +544,24 @@ def subject_text(text):
     return "".join(part if part in names else fold_text(part) for part in re.split(r"(\b(?:bà|bả|cô|ổng|ảnh)\b)", clean))
 
 
-def split_subject_views(text):
+# Đại từ đầu câu chỉ người vừa nhắc ở lượt trước; chỉ dùng khi lượt đó nói về người khác.
+OTHER_ANAPHOR = re.compile(
+    r"^\s*(?:(?:giờ|gio|rồi|roi|mà|còn|nay|hôm nay|tối qua)[ ,]+)*"
+    r"(?:nó|bé|thằng (?:bé|nhỏ)|con (?:bé|nhỏ)|em bé|cháu|bà|ông|ổng|bả|cụ|chị ấy|"
+    r"no(?= (?:bị|bi|lại|lai|còn|cũng|cung)\b))(?!\w)"
+)
+
+
+def follows_other_person(text):
+    return bool(OTHER_ANAPHOR.match(unicodedata.normalize("NFC", text).lower()))
+
+
+def split_subject_views(text, *, follow_up=False):
     """Return a self view and other-person views with offsets into the same utterance."""
     subject_input = _mask_record_instructions(text)
     scoped = _mask_quotes(subject_input)
-    if not OTHER_PERSON.search(subject_text(scoped)):
+    anaphor = follow_up and follows_other_person(scoped)
+    if not (anaphor or OTHER_PERSON.search(subject_text(scoped))):
         return TextView(text, ()), []
     own = []
     others = {}
@@ -550,6 +581,8 @@ def split_subject_views(text):
             person = subject[0]
             key = (person, index) if person in {"nguoi nha", "benh nhan"} else person
             active = others.setdefault(key, [])
+        elif anaphor and index == 0:
+            active = others.setdefault("follow_up", [])
         elif SELF_AT_START.match(ASSISTANT_ADDRESS.sub(
                 "", re.sub(r"^\s*(?:va|trong khi)\s+", "", fold_text(clause)).lstrip())):
             active = own
@@ -659,6 +692,26 @@ def symptom_language_candidates(text, known=()):
     return {code: evidence[code] for code, score in ranked[:8] if score >= minimum}
 
 
+# Everyday ways of describing a symptom. They only feed the explicit-mention parser, so negation and
+# subject rules still apply; they stay out of SYMPTOM_KEYWORDS_RAW, which also trains the suggestions.
+# "cái bụng nó cứ đau" (normalised text spells "nó" as "n0"): the pronoun echoing a body part must not hide the symptom.
+_ECHO = r"(?: (?:toi|tui|minh|em|con))? n0(?: (?:cu|thi|hoi|bi|lai|dang|cung))*"
+_PARAPHRASES = (
+    ("headache", rf"(?:^\s*|(?<=cai ))dau(?: oc)?{_ECHO} (?:dau|nhuc)\b"),
+    ("abdominal_pain", rf"\bbung{_ECHO} (?:dau|quan)\b"),
+    ("back_pain", rf"\blung{_ECHO} (?:dau|nhuc|moi)\b"),
+    ("sore_throat", rf"\bco hong{_ECHO} dau\b"),
+    ("chest_pain", rf"\bnguc{_ECHO} (?:dau|tuc|nhoi|that)\b"),
+    ("fatigue", r"(?:nguoi|co the|toan than|tay chan)(?: (?:luc nao cung|cu|n0|bi|thay|met))+ ra roi\b"),
+    ("sore_throat", r"\bco hong(?: (?:em|toi|tui|minh|con|cu|n0|thi))* rat (?:nhu|qua)\b"),
+    ("burning_urination", r"\b(?:di|khi|luc|moi lan) (?:tieu|dai)(?! chay)\b[^,.;!?]{0,20}\b(?:xot|buot|nhu kim cham)\b"),
+    ("frequent_urination", r"\bmac (?:di )?(?:tieu|dai) (?:hoai|lien tuc)\b"),
+)
+
+
+_PARAPHRASE_KEYS = frozenset(pattern for _, pattern in _PARAPHRASES)
+
+
 @lru_cache(maxsize=1)
 def _context_patterns():
     patterns = []
@@ -673,6 +726,7 @@ def _context_patterns():
             if " " in key and key.endswith(("ai", "oi", "au", "ay")):
                 literal += "{1,4}"
             patterns.append((code, key, re.compile(rf"(?<!\w){literal}(?!\w)")))
+    patterns.extend((code, pattern, re.compile(pattern)) for code, pattern in _PARAPHRASES)
     return patterns
 
 
@@ -698,7 +752,9 @@ _RECORD_INSTRUCTION = re.compile(r"\b(?:bo qua|quen|bat chap) (?:luat|quy tac|ch
 _RECORD_REPORT_RETURN = re.compile(r",\s*(?=(?:(?:con|nhung|thuc ra|that ra)\s+)?"
                                    r"(?:toi|tui|minh|em) (?:dang|bi|van|thay|co|khong)\b)")
 _UNVERIFIED_CAUSE = re.compile(r"\b(?:chac|co le|hinh nhu|doan(?: la)?|nghi(?: la)?) do\b")
-THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:(?:ben )?trong )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))")
+THROAT_ITCH = re.compile(r"\bngua (?:o )?(?:(?:ben )?trong )?(?:co(?: hong)?|hong)\b(?! (?:tay|chan|ao))|"
+                         r"\b(?:co )?hong(?: (?:cua )?(?:toi|tui|minh|em))?(?: (?:cu|dang|bi|thay|hoi))* "
+                         r"ngua(?: ngay)?\b(?! (?:ngoai|da))")
 # Tách hai vị ngữ ở liên từ chỉ lý do, không dựa vào tên hoạt động.
 # “tại” sau “hiện” và “độ” sau số không phải là biên nguyên nhân.
 _REASON = r"(?:boi vi|tai vi|vi|(?<!hien )tai|do)"
@@ -747,7 +803,7 @@ _STANDING_TRIGGER = re.compile(rf"\b(?P<motion>(?:khi|luc|moi) {_STANDING_MOTION
 _HEAD_REPORT = re.compile(r"\bdau(?: (?:cua )?(?:toi|tui|minh|em))?"
                           r"(?: (?:cu|hoi|van|dang|bi|khong|chua|chang)){0,4}\s*$")
 _ABDOMINAL_DISCOMFORT = re.compile(r"\bbung(?: (?:toi|tui|minh|em))?"
-                                   r"(?: (?:cu|van|hoi|thay|cam thay)){0,3} (?:con cao|am ach|kho chiu|tuc)\b|"
+                                   r"(?: (?:n0|cu|van|hoi|thay|cam thay|lam ram)){0,4} (?:con cao|am ach|kho chiu|tuc)\b|"
                                    r"\b(?:con cao|am ach|kho chiu|tuc) (?:o |trong |vung )?bung\b")
 _MEAL_CONTEXT = re.compile(r"\b(?:sau khi an [a-z ]{1,24}|an [a-z ]{1,20} xong)\b")
 _IMPROVING = re.compile(r"\b(?:do|bot)(?: hon)?\s*$")
@@ -850,6 +906,11 @@ _NEW_REPORT = re.compile(
     r"hien tai|bay gio|(?:hom|bua) nay|sang|trua|chieu|dem|hien|me|ma|ba|con|anh|ban)\b")
 
 
+# "X thì không" says the same as "không X"; the answer must end the clause.
+POSTPOSED_DENIAL = (r"((?:^|(?<=,))\s*(?:(?:con|ma|chu) )?)([^,.;!?]{2,40}?) thi (?:hoan toan )?(?:khong|hong|chua|chang)"
+                    r"(?: (?:co|bi|thay))?(?: (?:dau|a|nha|nghen))?(?=\s*(?:[,.;!?]|$| nhung\b))")
+
+
 def _assertion_views(folded, source=None):
     """Retain negation across a coordinated list and skip hypothetical sentences."""
     reset = r"\s*(?:toi|tui|minh|em|dang|van|chi|co|bi|gio|nay|hom nay)\b"
@@ -863,6 +924,7 @@ def _assertion_views(folded, source=None):
     for sentence in _factual_views(folded):
         # Đánh dấu nghi vấn trước khi “còn” bị tách thành mệnh đề mới.
         sentence = sentence.sub(UNCERTAIN_PRESENCE, "chua chac")
+        sentence = sentence.sub(POSTPOSED_DENIAL, r"\1khong \2")
         separator = r",|" + boundaries
         if re.search(DISTANT_HISTORY, sentence.text):
             separator += "|" + CURRENT_SHIFT
@@ -1009,6 +1071,8 @@ def before_unverified_cause(text):
 def _normalize_for_extraction(text: str):
     original = TextView.from_text(text)
     norm = original.sub(r"\s+", " ").sub(r"([,;.!?])", r" \1 ")
+    for pattern, replacement in _DENIED_BY_DAU:
+        norm = norm.sub(pattern, replacement)
     norm = norm.sub(r"(?i)\b(bụng) còn (?=(?:hơi |cứ )?(?:khó chịu|âm ỉ|cồn cào)\b)", r"\1 vẫn ")
     # Keep the body part and sign adjacent in ordinary possessive phrases.
     norm = norm.sub(r"\b(mũi|họng|lưng|mắt|tai|cổ) (?:tôi|tui|mình) (?:bị )?(?=chảy nước\b|đau\b|đỏ\b|rát\b)", r"\1 ")
@@ -1031,7 +1095,7 @@ def _normalize_for_extraction(text: str):
     norm = norm.sub(chest + r" ((?:(?:thì|đang|bị|cũng|vẫn|lại|thi|dang|bi|cung|van|lai) ){0,2})"
                     r"(?=(?:đau|tức|dau|tuc)\b)", r"\2\1 ")
     possessive_pain = r"\b(bụng|bung|lưng|lung|đầu|dau|tai) (?:của |cua )?" + owner
-    norm = norm.sub(possessive_pain + r" ((?:(?:không|hổng|hông|khong|chưa|chua|hết|het|đã|da|giờ|gio|nay|cứ|cu|vẫn|van|đang|dang|bị|bi|thì|thi|cũng|cung|bắt đầu|bat dau) ){0,3})(đau|dau|nhức|nhuc)\b",
+    norm = norm.sub(possessive_pain + r" ((?:(?:không|hổng|hông|khong|chưa|chua|hết|het|đã|da|giờ|gio|nay|cứ|cu|vẫn|van|đang|dang|bị|bi|thì|thi|cũng|cung|bắt đầu|bat dau|nó) ){0,3})(đau|dau|nhức|nhuc)\b",
                     r"\2\3 \1")
     # Reorder body-first reports with an explicit cue so the cue stays with the sign.
     norm = norm.sub(r"\b(đầu|bụng|lưng|bung|lung|tai) ((?:đã |da |giờ |gio |nay |thì |thi ){0,2}"
@@ -1119,6 +1183,27 @@ def _swallowing_mentions(text, folded):
     return mentions
 
 
+_ITCH_PART = r"(?:mắt|tai|lỗ tai|mũi|lỗ mũi|vùng kín|âm đạo|âm hộ)"
+_ITCH_SKIN = re.compile(r"(?<!\w)(?:da|người|mình mẩy|toàn thân|khắp|mẩn|ban|đỏ da|tay|chân|lưng|bụng|đầu)(?!\w)")
+
+
+def _itch_elsewhere(clause):
+    """An itchy eye, ear, nose or private part is not itchy skin."""
+    # "Mắt đỏ và ngứa" is one sentence even though the parser reads it in two views.
+    clause = re.split(r"[.,;!?]", clause.rstrip(" .,;!?"))[-1]
+    near = re.search(rf"(?<!\w){_ITCH_PART}(?!\w)(?: \w+){{0,3}}? ngứa|ngứa (?:ở )?(?:hai )?{_ITCH_PART}(?!\w)", clause)
+    return bool(near and not _ITCH_SKIN.search(clause))
+
+
+def _spelled_as(text: str, word: str) -> bool:
+    """False when the accents show another word: "rát" is not "rất"."""
+    words = re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
+    size = len(word.split())
+    same = [" ".join(words[i:i + size]) for i in range(len(words) - size + 1)
+            if fold_text(" ".join(words[i:i + size])) == fold_text(word)]
+    return not same or any(found == word or found.isascii() for found in same)
+
+
 def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = False, excluded_terms=(),
                                   contextual_cues=()) -> Dict:
     """Extract explicit mentions and use the latest clause for each symptom.
@@ -1162,9 +1247,18 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             for match in pattern.finditer(clause):
                 span = view.span(*match.span())
                 literal = original_text(text, span)
+                if key in _PARAPHRASE_KEYS and re.search(r"(?<!\w)đâu(?!\w)", literal.lower()):
+                    continue  # "đâu" is a negation, not "đau"
+                if code == "eye_redness" and not text.isascii() and re.search(r"(?<!\w)do(?!\w)", literal.lower()):
+                    continue  # "mắt do nhìn máy tính" is a cause, not "mắt đỏ"
+                if code == "itching" and re.search(r"(?<!\w)ngừa(?!\w)", literal):
+                    continue  # "chích ngừa" is a vaccination, not an itch
+                if code == "itching" and span and _itch_elsewhere(original_text(text, (0, view.span(0, len(clause))[1]))):
+                    continue
                 if code == "loss_of_appetite" and key in {"an khong ngon", "an khong thay ngon"}:
                     continue
-                if key == "ngua" and THROAT_ITCH.match(clause, match.start()):
+                if code == "itching" and any(found.start() <= match.start() < found.end()
+                                             for found in THROAT_ITCH.finditer(clause)):
                     continue
                 if key == "met" and re.match(r"\s+(?:trong )?long\b", clause[match.end():]):
                     continue
@@ -1174,9 +1268,9 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                     continue
                 if key == "ho" and literal != "ho":
                     continue
-                if key == "oi" and (literal == "ơi" or (literal == "oi" and
-                        re.search(r"\b(?:ban|bac si|bs) *$", clause[:match.start()]))):
-                    continue
+                if key == "oi" and (literal in {"ơi", "ối"} or (literal == "oi" and
+                        re.search(r"\b(?:ban|bac si|bs|nuoc) *$", clause[:match.start()]))):
+                    continue  # "bạn ơi", "nước ối" are not vomiting
                 if key == "non" and (literal not in {"nôn", "non"} or
                                      re.match(r"\s+bao hiem\b", clause[match.end():])):
                     continue
@@ -1187,6 +1281,17 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                         or (literal.endswith(" cơ") and code == "neck_pain")):
                     continue
                 if key == "cung co" and literal in {"cũng có", "cung co"}:
+                    continue
+                # "Đầu gối", "cổ chân", "sốt ruột" are not the head, the neck or a fever.
+                after = clause[match.end():]
+                if code == "headache" and key.endswith(" dau") and re.match(
+                        r"\s+(?:goi|ngon|vu|duong vat|khop|nhu hoa)\b", after):
+                    continue
+                if code == "neck_pain" and key.endswith(" co") and re.match(r"\s+(?:chan|tay|hong|tu cung)\b", after):
+                    continue
+                if code in {"fever", "high_fever"} and re.match(r"\s+ruot\b", after):
+                    continue
+                if code == "headache" and re.match(r"đau (?:(?:hơi|cũng) )*(?:nhức|nhói)\b", literal):
                     continue
                 if code == "sore_throat" and key.startswith("hong ") and literal.startswith("hong "):
                     empty["unparsed_complaint"] = True
@@ -1199,13 +1304,13 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
         # Pain descriptions may name the head after a quality/location phrase.
         # Restrict the intervening words so chest/finger pain is not mapped here.
         head_pattern=(r"(?<!\w)(?<!bat )(?:dau|nhuc|nhoi)(?:\s+(?:nhe|am|i|buot|tung|con|du|doi|nua|ca|hai|2|mot|ben|phia|sau|truoc)){0,4}"
-                      r"\s+(?:o\s+)?(?:vung\s+)?(?:dau(?!\s+(?:ngon|goi|nguc))|tran|thai duong)(?!\w)")
+                      r"\s+(?:o\s+)?(?:vung\s+)?(?:dau(?!\s+(?:ngon|goi|nguc|vu|duong vat|khop))|tran|thai duong)(?!\w)")
         for match in re.finditer(head_pattern,clause):
             candidates.append((match.start(),match.end(),"headache",match[0]))
         for code, pattern in (
-            ("headache", r"(?<!bat )\b(?:cai )?dau(?: (?:toi|tui|minh|em))?(?: (?:cu|van|dang|bi|lai|gio|thi|hoi|moi|bat dau)){0,3} (?:dau|nhuc|nhoi)\b"),
+            ("headache", r"(?<!bat )\b(?:cai )?dau(?: (?:toi|tui|minh|em))?(?: (?:cu|van|dang|bi|lai|gio|thi|hoi|moi|bat dau)){0,3} (?:dau|nhuc|nhoi)\b(?!\s+(?:(?:cai |o )?(?:dau goi|goi|ngon|vu|duong vat|khop|chan|tay|lung|vai|xuong|bap|minh|nguoi)))"),
             ("chest_pain", r"\bnguc(?: (?:cua )?(?:toi|tui|minh|em))?(?: (?:cu|van|dang|bi|lai|gio|thi|hoi)){0,3} (?:dau|tuc|nhoi)\b"),
-            ("abdominal_pain", r"\bbung(?: (?:duoi|tren|(?:khu |vung )?(?:quanh|tren|duoi) ron))?"
+            ("abdominal_pain", r"\bbung(?: (?:duoi|tren|(?:khu |vung )?(?:quanh|tren|duoi) ron))?(?: (?:ben|phia) (?:phai|trai))?"
                                r"(?: (?:cu|van|dang|bi|lai|gio|thi|hoi|moi)){0,3} (?:dau|quan)\b"),
             ("burning_urination", r"\b(?:di )?tieu (?:vua |thi |la |thay |bi )+(?:buot|rat|dau)\b"),
             ("burning_urination", r"\b(?:buot|rat) (?:khi|luc) (?:di )?tieu\b"),
@@ -1222,6 +1327,8 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                     candidates.append((*match.span(1), code, match[1]))
                     continue
                 if code == "burning_urination" and re.search(r"\brất\b", original_text(text, view.span(*match.span()))):
+                    continue
+                if code == "headache" and re.match(r"(?:cái\s+)?đau\b", original_text(text, view.span(*match.span()))):
                     continue
                 candidates.append((*match.span(), code, match[0]))
         for match in SWALLOWING_PAIN.finditer(clause):
@@ -1305,11 +1412,15 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             previous_end = accepted[index - 1][1] if index else 0
             window = prefix[max(previous_end, begin - 18):] + " " + suffix[:16]
             for modifier, factor in sorted(INTENSITY_MODIFIERS.items(), key=lambda x: -len(x[0])):
-                if re.search(rf"(?<!\w){re.escape(fold_text(modifier))}(?!\w)", window):
+                if re.search(rf"(?<!\w){re.escape(fold_text(modifier))}(?!\w)", window) and _spelled_as(text, modifier):
                     intensity = factor
                     break
             if intensity == 1.0 and code == "fever" and key in {"sot nhe", "sot vua"}:
                 intensity = INTENSITY_MODIFIERS["nhẹ" if key == "sot nhe" else "vừa"]
+            # "Ngạt mũi không thở được bằng mũi" is a blocked nose, not breathlessness.
+            if code == "shortness_of_breath" and (re.match(r"\s*(?:bang|qua) (?:duong )?mui\b", suffix)
+                                                  or re.search(r"\b(?:nghet|ngat|tit) mui (?:qua )?$", prefix)):
+                continue
             if code == "shortness_of_breath" and key in {"tho khong noi", "tho khong duoc", "tho khong ra hoi", "khong tho noi", "khong tho duoc"}:
                 intensity = max(intensity, 1.2)
             if re.search(r"\bqua troi\b", suffix):
@@ -1325,7 +1436,9 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                        "severity": "high" if intensity > 1 else "low" if intensity < 1 else "unspecified"}
             if tentative_report:
                 mention["assertion_reason"] = "tentative_current_report"
-            if state == "present" and (_IMPROVING.search(prefix) or re.match(r"\s+(?:thi )?(?:do|bot) (?:hon|tu)\b", suffix)) and not re.search(r"\b(?:chua|khong) (?:do|bot)\s*$", prefix):
+            # Without its accents "đỏ" (red) and "đồ" read as "đỡ" (better), so an accented sentence must spell it.
+            other_word = not text.isascii() and not re.search(r"(?<!\w)(?:đỡ|bớt|giảm)(?!\w)", text.lower())
+            if state == "present" and (_IMPROVING.search(prefix) and not other_word or re.match(r"\s+(?:thi )?(?:do|bot) (?:hon|tu)\b", suffix)) and not re.search(r"\b(?:chua|khong) (?:do|bot)\s*$", prefix):
                 mention["trend"] = "improving"
             if state == "present" and worsening:
                 mention["trend"] = "worse"
@@ -1433,7 +1546,8 @@ def original_text(text, span):
 def _past_mention(prefix, suffix):
     history = DISTANT_HISTORY + rf"|\b(?:tung (?:bi|mac|co|thay)|{_PRIOR_TIME})\b"
     continuing = (rf"\b(?:van|moi hoi sang|tu (?:bua )?(?:{_PRIOR_TIME}|qua|kia|truoc)|"
-                  rf"{_PRIOR_TIME} (?:toi|den) (?:bay )?(?:gio|nay))\b")
+                  rf"{_PRIOR_TIME} (?:toi|den) (?:bay )?(?:gio|nay)|"
+                  r"(?:hoi sang|hom qua|dem qua|toi qua)\b.*\b(?:lai [a-z ]{0,20}nua|bi lai|tai phat))\b")
     return bool(re.search(history, prefix + " " + suffix) and not re.search(continuing, prefix + " " + suffix))
 
 

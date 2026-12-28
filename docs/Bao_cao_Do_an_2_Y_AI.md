@@ -1,5 +1,7 @@
 > [Báo cáo tiến độ và bộ minh chứng 04/12/2026](BAO_CAO_TIEN_DO_2026-12-04.md) có kết quả tái lập 21 tổ hợp và kiểm thử Google Chrome trên dữ liệu nguồn. Các mục 4.1–4.9 ghi những lượt thực nghiệm trước đó. Mục 4.10 trình bày lần mở rộng từ 15 lên 21 tổ hợp.
 
+> **Ghi chú 27/12/2026:** tài liệu này mô tả trạng thái cũ. Hiện chat không dùng model DDXPlus để đối chứng (research_only); nhận định dựa trên Knowledge Base và Safety. Xem [README](../README.md) và [Phase 6.6](phases/phase_6_6/01_KE_HOACH_VA_KET_QUA.md).
+
 # CHƯƠNG 1
 # GIỚI THIỆU
 

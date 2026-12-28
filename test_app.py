@@ -8,6 +8,8 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
+import tests  # noqa: F401 - cách ly cấu hình và database trước khi nạp app
+
 with patch.dict(os.environ,CHAT_PROVIDER="disabled",ALLOW_CLOUD_CHAT="false"):
     import app as web
 import providers

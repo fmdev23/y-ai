@@ -281,8 +281,35 @@ def stated_age(text, *, bare=False, known=None):
     return values.pop() if len(values) == 1 else None
 
 
+_AGE_CUE = (rf"(?:(?:a|ua|{_AGE_PERSON}) )*(?:(?:noi )?(?:lon|nham)(?: roi)?|thiet ra|that ra|thuc ra|xin loi)"
+            rf"(?: (?:a|nha|nghen))?")
+
+
+def _corrected_age(phrase):
+    """Đọc tuổi mới khi người kể tự sửa mà bỏ chữ “tuổi”, chỉ dùng khi phiên đã có tuổi."""
+    plain = " ".join(re.sub(r"[,.;!…]+", " ", phrase).split())
+    match = re.fullmatch(
+        rf"(?P<cue>{_AGE_CUE} )?(?:{_AGE_PERSON} )?(?P<frame>(?:chi )?(?:moi )?(?:co )?)"
+        rf"(?P<age>\d{{2}})(?: tuoi)?(?P<tail>(?: (?:thoi|a|ha|hoi|nha|nghen|moi dung|moi phai))*)", plain)
+    if not match or not (match["cue"] or "moi dung" in match["tail"] or "moi phai" in match["tail"]
+                         or (match["frame"] and match["tail"])):
+        return None
+    return int(match["age"]) if 10 <= int(match["age"]) <= 120 else None
+
+
 def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medical_context=False):
     """Store an exact age, an explicit group, or a choice to defer the question."""
+    # Người lớn tuổi thường tự xưng "chú/cô/bác" khi nói tuổi của chính mình.
+    if (elder := re.fullmatch(r"(?:(?:(?:chu|co|bac) nam nay|(?:toi|tui|minh|em)(?: nam nay)?) (?=\d{2})|(?:e|mk|mik)(?: nam nay)? (?=\d{2} ?t))"
+                             r"(\d{2})(?: ?t| tuoi)?(?: (?:roi|a|nha|nghen))?[ .!]*", fold_assertions(text).strip())) and int(elder[1]) >= 10:
+        return {"age": int(elder[1])}
+    if spelled := re.fullmatch(r"(?:chu|co|bac)(?: nam nay)? (.+?) tuoi(?: (?:roi|a|nha|nghen))?[ .!]*",
+                               fold_assertions(text).strip()):
+        if (value := _age_number(spelled[1])) is not None and 10 <= value <= 120:
+            return {"age": value}
+    if lead := re.match(r"\s*(?:chú|cô|bác)(?: năm nay)? (\d{2}) tuổi(?: (?:rồi|ạ))?\s*[,.]",
+                        unicodedata.normalize("NFC", text).lower()):
+        return {"age": int(lead[1])}
     report = factual_text(text)
     # Chỉ xét phần đính chính, không suy ra tuổi từ con số bị bác bỏ.
     parts = re.split(r"\b(?:thật ra|that ra|thực ra|thuc ra|đính chính|dinh chinh|nói nhầm|noi nham)\b",
@@ -293,6 +320,9 @@ def age_statement(text, profile, *, awaiting=False, confirm_group=False, in_medi
         report = parts[-1].strip(" ,")
     phrase = dialogue_phrase(report)
     has_question = report.rstrip().endswith("?")
+    if not has_question and (profile.get("age") is not None or profile.get("age_group")):
+        if (age := _corrected_age(fold_assertions(report).strip(" .!…"))) is not None:
+            return {"age": age}
     if not has_question:
         # Một lời tự sửa có thể xuất hiện trong cùng lượt và không dùng từ
         # “thật ra”: “Tui 30 tuổi, không phải 30, tui 17.” Chỉ nhận tuổi mới
@@ -521,7 +551,10 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
     if allow_implicit and pending and pending.get("symptom") and not other_subject_since:
         head=re.split(r"[,;]|\bnhung\b",answer,maxsplit=1)[0].strip()
         # “Chưa” answers whether an event occurred, including a vomiting question.
-        if short := ("denied" if head == "chua" and pending.get("symptom") == "vomiting" else short_answer_state(head)):
+        short = "denied" if head == "chua" and pending.get("symptom") == "vomiting" else short_answer_state(head)
+        if short == "resolved" and conv["facts"].get(pending["symptom"], {}).get("state") not in {"present", "unknown"}:
+            short = None
+        if short:
             conv["pending_question"] = None
             if answer == head:
                 result = {state: [] for state in SHORT_ANSWERS}

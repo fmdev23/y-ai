@@ -22,7 +22,7 @@
   <!-- ══════════════════════════════════════════════════════
        SIDEBAR
   ══════════════════════════════════════════════════════ -->
-  <aside class="sidebar" id="sidebar" role="complementary" aria-label="Bảng chẩn đoán">
+  <aside class="sidebar" id="sidebar" role="complementary" aria-label="Thông tin phiên trò chuyện">
 
     <!-- Brand -->
     <div class="sidebar-brand">
@@ -139,6 +139,7 @@
       </div>
 
       <div class="header-meta">
+        <button type="button" class="pharmacy-btn" id="pharmacyBtn" aria-haspopup="dialog">Đi mua thuốc</button>
         <span class="engine-pill" id="streamPill">Trợ lý sức khỏe</span>
       </div>
     </header>
@@ -197,11 +198,24 @@
         </button>
       </div>
       <div class="input-hint" aria-hidden="true">Enter để gửi · Shift + Enter xuống dòng</div>
-      {% if semantic_automatic %}<p class="demo-provider">Demo dữ liệu giả lập · Groq phân tích ngôn ngữ theo cấu hình máy chủ</p>{% endif %}
+      {% if semantic_automatic %}<p class="demo-provider">Demo dữ liệu giả lập · Mô hình AI bên ngoài phân tích ngôn ngữ theo cấu hình máy chủ</p>{% endif %}
     </div>
 
   </main>
 </div>
+
+<dialog class="pharmacy-dialog" id="pharmacyDialog" aria-labelledby="pharmacyTitle">
+  <h2 id="pharmacyTitle" tabindex="-1" autofocus>Phiếu đưa dược sĩ</h2>
+  <p class="pharmacy-warning" id="pharmacyWarning" hidden></p>
+  <p class="pharmacy-text" id="pharmacyText"></p>
+  <p class="pharmacy-missing" id="pharmacyMissing" hidden></p>
+  <p class="pharmacy-advice" id="pharmacyAdvice"></p>
+  <p class="disclaimer">Phiếu chỉ chép lại điều bạn đã kể. Y-AI không chọn thuốc hay liều; dược sĩ là người tư vấn. Thuốc kê đơn cần đơn bác sĩ.</p>
+  <div class="pharmacy-actions">
+    <button type="button" id="pharmacyCopy">Sao chép</button>
+    <button type="button" id="pharmacyClose">Đóng</button>
+  </div>
+</dialog>
 
 <script src="/static/app.js" defer></script>
 

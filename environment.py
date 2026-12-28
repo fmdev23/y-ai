@@ -9,6 +9,8 @@ INFRASTRUCTURE_KEYS = {"GITHUB_TOKEN", "GH_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLO
 
 
 def load_environment(path=None, *, excluded=()):
+    if path is None and os.environ.get("YAI_SKIP_DOTENV"):
+        return  # test mặc định: không đọc cấu hình thật trên máy
     path = Path(path) if path else ROOT / ".env"
     if not path.is_file():
         return
