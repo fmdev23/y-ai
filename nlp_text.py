@@ -50,7 +50,8 @@ class TextView:
 
 
 # "Bắt đầu đau" is when it started, not a headache: here "đầu" means "first".
-BEGINNING = (r"(?i)\b(?<!mỗi )(?<!moi )(bắt|ban|lúc|lần|hồi|từ|khởi|bat|luc|lan|hoi) (?:đầu|dau)"
+BEGINNING = (r"(?i)\b(?<!mỗi )(?<!moi )(bắt|ban|lúc|lần|hồi|từ|khởi|bat|luc|lan|hoi|"
+             r"(?:ngày|hôm|tuần|tháng|bữa|đợt|ngay|hom|tuan|thang|bua|dot)(?= (?:đầu|dau) (?:là|thì|la|thi) )) (?:đầu|dau)"
              r"(?= (?:(?:là|thì|bị|thấy|la|thi|bi|thay|cái|cai) ){0,2}(?:đau|nhức|dau|nhuc)\b)")
 
 
@@ -62,6 +63,11 @@ def search_key(text):
 def dialect_view(view):
     view = view.sub(r"\b(?:hổng|hok|hem|hông(?!\s+(?:lưng|trái|phải)\b))\b", "không")
     view = view.sub(r"\bchưn\b", "chân")
+    view = view.sub(r"\bđêm (?:nào cũng )?(?:dậy )?(?:đi )?(?:tiểu|đái) (?=\d)", "tiểu đêm ")
+    # "Tim em hay đập nhanh", "sụt 2kg": filler or a number splits the words the sign list knows.
+    view = view.sub(r"\btim (?:(?:em|mình|tôi|tui|con|cứ|hay|bị|lại|nó|thỉnh thoảng) )+(?=đập|lỡ|loạn)", "tim ")
+    view = view.sub(r"\b(?:sụt|sút|giảm) (?:mất |hết )?\d+(?:[.,]\d)? ?(?:kg|ký|kí|cân)\b", "sụt cân")
+    view = view.sub(r"(?i)\b(đau |dau )?(bụ|bu)q\b", r"\1\2ng")  # "đau bụq": q typed for g
     # "Nhức cái lưng", "đau hai cái chân": the classifier sits between the pain and the body part.
     view = view.sub(r"\b(đau|nhức|mỏi|buốt|dau|nhuc|moi)((?: ngay| cả)?)(?: hai| mấy)? (?:cái|cai) "
                     r"(?=(?:lưng|bụng|đầu|chân|vai|cổ|gối|ngực|hông|lung|bung|chan|goi|nguc)\b)", r"\1\2 ")

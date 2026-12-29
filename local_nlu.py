@@ -39,6 +39,8 @@ _SHORTHAND = {
 def tokenize(message):
     # "Bắt đầu đau" names no head; blanking it keeps every other word where it was.
     message = re.sub(BEGINNING, lambda found: found[1] + " " * (len(found[0]) - len(found[1])), message)
+    message = re.sub(r"(?i)\b(cúi|ngồi|nằm|bước|leo|hạ|tụt|sụt|cui|ngoi|nam|buoc|ha|tut|sut) (xuống|xuong)\b",
+                     lambda found: found[1] + " " * (len(found[0]) - len(found[1])), message)
     words = [(match.group().lower(), match.start(), match.end()) for match in _WORD.finditer(message)]
     tokens = []
     for index, (raw, start, end) in enumerate(words):
@@ -179,7 +181,8 @@ _FIXED = (
     ("bí tiểu", "bladder", None, "bí tiểu|tiểu không được|tiểu không ra|đi tiểu không được"),
     ("tiểu són", "bladder", None, "tiểu són|són tiểu|không nhịn tiểu được|tiểu không tự chủ"),
     ("dị ứng", "allergy", None, "dị ứng"),
-    ("bỏng", "burn", None, "bị bỏng|bị phỏng|bỏng nước sôi|phỏng nước sôi|bỏng lửa|phỏng lửa|bỏng dầu|phỏng dầu"),
+    ("bỏng", "burn", None, "bị bỏng|bị phỏng|bỏng nước sôi|phỏng nước sôi|bỏng lửa|phỏng lửa|bỏng dầu|phỏng dầu|"
+                        "bị đổ nước sôi|đổ nước sôi vô|đổ nước sôi vào|nước sôi đổ|nước sôi văng|nước sôi dội|dầu sôi văng|dầu văng trúng|phỏng bô|bỏng bô"),
     ("bị cắn, đốt", "bite", None, "chó táp|chó nó táp|đường nó táp|chó nó cắn|chó dại nó cắn|chó cắn|chó nhà cắn|chó hàng xóm cắn|chó lạ cắn|mèo nhà cắn|mèo cắn|mèo cào|chuột cắn|bị cắn|ong đốt|ong chích|côn trùng cắn|côn trùng đốt|"
                                    "kiến cắn|rết cắn|rắn cắn|sứa đốt"),
     ("đứt tay, chân", "injury", None, "đứt tay|đứt chân"),
@@ -193,12 +196,30 @@ _FIXED = (
     ("ngủ ngáy", "sleep", None, "ngủ ngáy|ngáy to"),
     ("bệnh trĩ", "anus", None, "bị trĩ|búi trĩ|bệnh trĩ|lòi dom"),
     ("cảm", "cold", None, "bị cảm|cảm cúm|cảm lạnh|trúng gió|nhiễm lạnh"),
+    ("ngất, xỉu", "general", None, "bị xỉu|bị ngất|ngất xỉu|té xỉu"),
+    ("chàm, da khô ngứa", "skin", None, "bị chàm|nổi chàm"),
+    ("nấm da", "skin", None, "nấm da|hắc lào|lang ben|bị ghẻ"),
+    ("cồn cào ruột", "abdomen", None, "xót ruột|cồn cào ruột|cồn cào bao tử|ruột cồn cào"),
+    ("nghe kém", "ear", None, "nghe kém|lãng tai|nghe không rõ"),
+    ("đắng miệng", "mouth", None, "đắng miệng|miệng đắng"),
+    ("kinh nguyệt không đều", "menstrual", None, "kinh nguyệt không đều|kinh không đều"),
+    ("ngủ nhiều", "sleep", None, "ngủ nhiều|ngủ li bì cả ngày"),
+    ("ác mộng", "sleep", None, "ác mộng|gặp ác mộng"),
+    ("bầm tím", "skin", None, "bầm tím|dễ bầm"),
+    ("mưng mủ", "skin", None, "mưng mủ"),
+    ("lẹo mắt", "eye", None, "lẹo mắt|mọc lẹo|nổi lẹo|mắt nổi lẹo"),
+    ("nổi khối u, cục", "general", None, "khối u|cục u"),
+    ("gãy xương", "injury", None, "gãy tay|gãy chân|gãy xương"),
+    ("vẹo cổ", "neck", None, "vẹo cổ|trẹo cổ"),
+    ("đàm vướng cổ", "throat", None, "đàm vướng cổ|vướng đàm"),
+    ("say tàu xe", "general", None, "say xe|say tàu xe|say sóng|say tàu"),
+    ("nóng trong người", "general", None, "nóng trong người|nóng trong mình|bị nóng trong"),
     ("say nắng", "general", None, "say nắng|say nóng"),
     ("sụp mí", "eye", None, "sụp mí|sụp mi"),
     ("nhìn đôi", "eye", None, "nhìn đôi|nhìn một thành hai"),
     ("tiểu gắt", "urine", "burning_urination", "tiểu gắt|đái gắt|đái buốt|đái rát"),
     ("ăn không được", "gi", "loss_of_appetite", "ăn không được|ăn không nổi|ăn không vô|ăn hổng vô|chán ăn|biếng ăn|bỏ ăn"),
-    ("khó ngủ", "sleep", "restlessness", "khó ngủ|mất ngủ|ngủ không được|ngủ không ngon|ngủ hổng được|trằn trọc"),
+    ("khó ngủ", "sleep", "restlessness", "khó ngủ|mất ngủ|ngủ không được|ngủ không ngon|ngủ hổng được|trằn trọc|thức trắng|trắng đêm"),
     ("khó thở", "breath", "shortness_of_breath", "khó thở|hụt hơi|thở mệt|ngộp thở"),
     ("đau bụng kinh", "menstrual", "abdominal_pain", "đau bụng kinh|đau bụng khi hành kinh|hành kinh đau"),
     ("sút cân", "general", "weight_loss", "sụt cân|sút cân|sụt ký|sụt mấy ký|sụt mấy kg|giảm cân không rõ|ốm đi|gầy đi"),
@@ -243,10 +264,10 @@ _PART_KIND = {"head": "head", "hair": "hair", "eye": "eye", "ear": "ear", "nose"
 # The sensation can matter more than the place when choosing what to advise.
 _SENSE_KIND = {"numb": "numbness", "weak": "weakness", "tremor": "tremor", "swell": "swelling", "cramp": "cramp",
                "ring": "tinnitus"}
-# Guide category for a symptom that is already in the catalogue.
+# Guide category for a symptom that is already in the catalogue. Aching all over is not a joint matter (L-331).
 CODE_KIND = {
     "headache": "head", "back_pain": "back", "neck_pain": "neck", "stiff_neck": "neck", "joint_pain": "joint",
-    "muscle_pain": "joint", "ear_pain": "ear", "eye_redness": "eye", "blurred_vision": "eye", "itching": "skin",
+    "muscle_pain": "general","ear_pain": "ear", "eye_redness": "eye", "blurred_vision": "eye", "itching": "skin",
     "rash": "skin", "skin_pimples": "skin", "skin_peeling": "skin", "swollen_legs": "swelling",
     "sore_throat": "throat", "difficulty_swallowing": "throat", "runny_nose": "cold", "sneezing": "cold",
     "abdominal_pain": "abdomen", "abdominal_discomfort": "abdomen", "bloating": "abdomen", "acidity": "abdomen",
@@ -260,6 +281,11 @@ CODE_KIND = {
 }
 
 _PLACE_FIRST = {"genital", "genital_f", "genital_m", "anus", "breast", "eye", "ear", "mouth", "tooth", "throat", "chest", "knee"}
+# What is seen or felt on the skin goes to the skin doctor even when it sits on a hand or a leg (L-327). On the neck
+# "khô cổ", "ngứa cổ", "rát cổ" speak of the throat, so only marks seen from outside count there.
+_SKIN_SENSES = {"peel", "dry", "itch", "lump", "red", "burn", "ulcer"}
+_SKIN_PARTS = {"arm", "leg", "face", "shoulder", "back", "jaw", "groin"}
+_NECK_MARKS = {"peel", "lump", "red"}
 _AFTER_SENSE = {"cái", "cai", "ở", "trong", "vùng", "chỗ", "hai", "cả", "mấy", "bên", "ngay", "phần", "nguyên", "khắp",
                 "trái", "phải", "mé", "phía", "quanh", "con", "hết", "hết cả", "luôn", "mỏi"}
 _BEFORE_SENSE = set("""nghe bị hay cứ đang thấy cảm giác nó thì cũng hơi rất lại hai bên trái phải trên dưới của tôi tui mình em con
@@ -393,6 +419,15 @@ def _surface(message, tokens, first, last):
     return message[tokens[first].start:tokens[last - 1].end]
 
 
+# "nước tiểu đục và hôi": the second word belongs to the same complaint.
+_ALSO_SO = re.compile(r"^(?:,| và| va| với| voi)(?: có)?(?: mùi)? (?:hôi|hoi|khai|tanh)\b", re.I)
+
+
+def _quote_end(message, end):
+    more = _ALSO_SO.match(message[end:])
+    return end + more.end() if more else end
+
+
 def _senses(tokens):
     # "may bua nay" is "mấy bữa nay" typed without accents, not a twitch.
     return [hit for hit in _find(tokens, SENSE)
@@ -420,7 +455,7 @@ def findings(message, tokens):
         if state is None:
             continue
         found.append({"code": code or "other", "state": state, "who": _who(message, tokens, clause, hit.first),
-                      "quote": _surface(message, tokens, hit.first, hit.last), "name": name, "kind": kind,
+                      "quote": message[tokens[hit.first].start:_quote_end(message, tokens[hit.last - 1].end)], "name": name, "kind": kind,
                       "span": (tokens[hit.first].start, tokens[hit.last - 1].end),
                       "sense_span": (tokens[hit.first].start, tokens[hit.last - 1].end)})
     for sense in senses:
@@ -451,11 +486,13 @@ def findings(message, tokens):
         # "Đầu ong ong" is a heavy head; only ears ring.
         if sense.key == "ring" and body.key == "head" and "ong ong" in feeling.lower():
             kind = "head"
+        if sense.key in _SKIN_SENSES and body.key in _SKIN_PARTS or sense.key in _NECK_MARKS and body.key == "neck":
+            kind = "general" if "hạch" in feeling.lower() else "skin"
         # For these places the place decides where to go, whatever the sensation.
         if body.key in _PLACE_FIRST:
             kind = _PART_KIND[body.key]
         found.append({"code": code or "other", "state": state, "who": _who(message, tokens, clause, first),
-                      "quote": message[tokens[first].start:tokens[max(last, end) - 1].end],
+                      "quote": message[tokens[first].start:_quote_end(message, tokens[max(last, end) - 1].end)],
                       "name": f"{feeling} {part}".lower(), "kind": kind, "sense": sense.key, "part": body.key,
                       "span": (tokens[first].start, tokens[max(last, end) - 1].end),
                       "sense_span": (tokens[sense.first].start, tokens[sense.last - 1].end)})
@@ -626,8 +663,11 @@ def combine(model, local):
         # "Đau cái vai" is a shoulder complaint; a general muscle ache would lose where it hurts.
         if twin and row["code"] == "muscle_pain" and twin["code"] == "other" and twin.get("part"):
             merged.append(twin)
-        elif twin and row["code"] == "joint_pain" and twin["code"] == "other" and twin.get("kind") in {"knee", "shoulder"}:
+        elif twin and row["code"] == "joint_pain" and twin["code"] == "other" and twin.get("kind") in {"knee", "shoulder", "joint"}:
             merged += [row, twin]  # the listed sign, and which joint it is
+        elif twin and row["code"] == "other" == twin["code"] and row["quote"].casefold() in twin["quote"].casefold():
+            if twin not in merged:  # the model cut the patient's words short: "hôi" out of "nước tiểu đục và hôi"
+                merged.append(twin)
         else:
             merged.append({**row, "kind": twin["kind"]} if twin and row["code"] == "other" else row)
     fields = {row["field"] for row in model["details"]}

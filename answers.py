@@ -22,19 +22,20 @@ def knowledge():
 # Loại câu hỏi, xét trên chữ đã bỏ dấu. Hỏi thuốc để cho phần dược sĩ xử lý.
 _KINDS = (
     ("contagious", r"\b(?:co lay|lay (?:cho|sang|qua|khong|hong|ko)\b|bi lay (?:khong|hong|ko)|truyen nhiem)"),
-    ("duration", r"\b(?:bao lau (?:thi |moi |la )?(?:het|khoi|do)|may ngay (?:thi |moi )?(?:het|khoi|do)|"
+    ("duration", r"\b(?:may (?:bua|hom|ngay|tuan) (?:nua )?(?:thi |moi |la )?(?:het|khoi|do)|(?:co |bao lau |khi nao )?tu (?:het|khoi)(?: duoc)? (?:khong|hong|ko)|bao lau (?:thi |moi |la )?(?:het|khoi|do)|may ngay (?:thi |moi )?(?:het|khoi|do)|"
                  r"(?:khi|bao) (?:nao|gio) (?:thi |moi )?(?:het|khoi))\b"),
+    ("prevent", r"\b(?:phong (?:ngua|tranh|benh(?! vien)|no|the nao|sao|bang cach)|(?:cach|lam sao(?: de)?) (?:phong|ngua|tranh)\b(?! kham))"),
     ("signs", r"\b(?:dau hieu|trieu chung|bieu hien)\b.{0,40}\b(?:gi|nao|ra sao|the nao)\b"),
-    ("when", r"\b(?:khi nao (?:thi )?(?:can |nen |phai )?(?:di )?(?:kham|vien|nhap vien|bac si|cap cuu)|"
+    ("when", r"\b(?:chung nao (?:thi )?(?:moi |can |nen |phai )*(?:di )?(?:kham|vien|benh vien|bac si|nguy hiem)|bao lau (?:thi |moi |nen |phai |can )*(?:di )?(?:kham|vien|bac si)|(?:co )?dang (?:lo|ngai) (?:khong|hong|ko)|khi nao (?:thi )?(?:can |nen |phai )?(?:di )?(?:kham|vien|nhap vien|bac si|cap cuu)|"
              r"may do (?:thi |la |moi )?(?:phai |nen |can )?(?:di|nguy|goi|nhap|kham)|nguy hiem (?:khong|hong|ko)|"
              r"co (?:sao|nang|nguy hiem) (?:khong|hong|ko)|(?:co )?(?:can|nen|phai) (?:di )?(?:kham|vien|nhap vien|(?:di|gap) bac si) "
              r"(?:khong|hong|ko))\b"),
     ("care", r"\b(?:(?:an|uong|chuom|tam|suc|ngam|dap|xong|boi|tap|ngu|mac|dung)\b.{0,30}\b(?:duoc|dc) (?:khong|hong|ko|k)\b|"
              r"(?:co )?nen (?:an|uong|kieng|chuom|tam|suc|dap|nghi|lam)\b|kieng (?:gi|an gi|khem)|nen kieng|"
              r"cham soc (?:sao|the nao|nhu the nao)|(?:lam (?:sao|gi|the nao)|cach nao) (?:de |cho )?(?:do|bot|het|giam|khoi|dot|mau)|"
-             r"an gi (?:cho|thi|duoc|de)|lam gi (?:bay gio|de do)|phai lam sao)\b"),
+             r"meo (?:gi|nao)|cach (?:gi|nao) (?:de |cho )?(?:do|bot|het|giam|khoi|chua|tri)\b|(?:boi|suc) gi\b|(?:cho|de) (?:mau|nhanh) (?:lanh|khoi|het|do)\b|tap (?:gi|the nao|dong tac|bai)\b|(?:nam|ngoi|ngu|an|uong) (?:sao|the nao|kieu gi) (?:cho|de)\b|chuom \w+ hay (?:la )?(?:chuom )?\w+|an gi (?:cho|thi|duoc|de)|lam gi (?:bay gio|de do)|phai lam sao|(?:lam (?:sao|the nao)|cach nao) (?:de |cho )?(?:ngu|an) (?:duoc|ngon)|(?:thi|la) lam (?:sao|the nao))\b"),
 )
-_MEDICINE = re.compile(r"\b(?:thuoc(?! la)|lieu|\d+ vien|may vien|vien thuoc|mg|uong gi|boi gi|chich|tiem|paracetamol|panadol|efferalgan|"
+_MEDICINE = re.compile(r"\b(?:thuoc(?! la)|lieu|\d+ vien|may vien|vien thuoc|mg|uong gi|chich|tiem|paracetamol|panadol|efferalgan|"
                        r"hapacol|ibuprofen|aspirin|decolgen|tiffy|berberin|oresol|amox\w*|khang sinh)\b")  # "viện" also folds to "vien"
 # Câu có dấu hiệu nặng không được coi là câu hỏi kiến thức: để cổng an toàn và luật xử lý.
 _SERIOUS = re.compile(r"\b(?:kho tho|dau nguc|tuc nguc|co giat|ngat|bat tinh|chay mau|ra mau|lo mo|li bi|tim tai|tu tu|"
@@ -43,10 +44,9 @@ _OWN_REPORT = re.compile(r"\b(?:toi|tui|minh|em|con|chau|be)(?: \w+){0,2}? (?:bi
 _CHILD = re.compile(r"(?i)\b(?:con (?:tôi|tui|mình|em)|bé|cháu|trẻ|em bé|sắp nhỏ)\b")
 # Việc cụ thể được hỏi tới; nguồn không nhắc thì phải nói rõ.
 _ITEMS = ("chườm", "tắm", "nước đá", "đá lạnh", "sữa", "trứng", "gừng", "mật ong", "cà phê", "rượu", "bia", "tập",
-          "máy lạnh", "quạt", "xông", "cạo gió", "lá", "dầu gió", "muối")
+          "râu ngô", "râu bắp", "máy lạnh", "quạt", "xông", "cạo gió", "lá", "dầu gió", "muối")
 # Những chủ đề là tên bệnh: suy từ triệu chứng đang kể thì phải nói đó mới là giả định.
-_CONDITIONS = {"common_cold", "flu", "uti", "hives", "conjunctivitis", "dengue", "hfmd"}
-
+_CONDITIONS = {"gout", "shingles", "common_cold", "flu", "uti", "hives", "conjunctivitis", "dengue", "hfmd", "eczema"}
 
 def kind_of(message):
     said = fold_text(message)
@@ -58,7 +58,13 @@ def kind_of(message):
             if kind == "contagious" and not message.isascii() and not re.search(r"(?i)lây|truyền nhiễm", message):
                 continue
             return kind
+    # Causes are answered only for topics whose page lists them.
+    if _CAUSE.search(said) and any(card.get("causes") for card in _named(message)):
+        return "cause"
     return None
+
+
+_CAUSE = re.compile(r"\b(?:thieu (?:chat )?gi|tai sao|vi sao|nguyen nhan|la do (?:dau|gi|cai gi))\b")
 
 
 # "Giờ tôi phải làm sao" đã có lời khuyên theo hồ sơ; không chuyển nó sang tra cứu.
@@ -122,13 +128,22 @@ def topic_of(message, conv=None):
     complaints = [row["text"] for row in conv.get("complaints", ()) if row.get("state") in {"present", "unsure"}]
     for how, texts in (("asked", [message]), ("context", complaints[::-1] + earlier[::-1])):
         for text in texts:
-            if found := _named(text):
+            found = _named(text)
+            if how == "context":  # "không sốt" names fever only to rule it out
+                states = {code: fact.get("state") for code, fact in conv.get("facts", {}).items()}
+                found = [c for c in found if not any(states.get(code) == "absent" for code in c["codes"])
+                         or any(states.get(code) == "present" for code in c["codes"])]
+            if found:
                 card = found[0]
                 return (cards["fever_child"] if card["id"] == "fever_adult" and child else card), how
     facts = sorted(conv.get("facts", {}).items(), key=lambda item: -item[1].get("turn", 0))
     for code, fact in facts:
         if fact.get("state") == "present":
             for card in knowledge()["cards"]:
+                # One shared sign is not enough to bring up a disease: "ngứa" alone is not mề đay (L-328).
+                if card["id"] in _CONDITIONS and sum(
+                        conv["facts"].get(other, {}).get("state") == "present" for other in card["codes"]) < min(2, len(card["codes"])):
+                    continue
                 if code in card["codes"]:
                     return (cards["fever_child"] if card["id"] == "fever_adult" and child else card), "context"
     return None, None
@@ -184,10 +199,20 @@ def reply(message, conv=None):
             lines.append("Cần tránh: " + _list(card["dont"]) + ".")
         if doctor:
             lines.append("Nên đi khám khi: " + _list(doctor[:3]) + ".")
+    elif kind == "prevent":
+        if not (card.get("prevent") or card.get("contagious")):
+            return None
+        lines.append(card.get("prevent") or card["contagious"])
+        urgent = []
     elif kind == "duration":
         lines.append(card.get("duration") or f"Nguồn mình đối chiếu không nêu bao lâu thì khỏi {title}.")
         if doctor:
             lines.append("Đừng chờ thêm, nên đi khám khi: " + _list(doctor[:3]) + ".")
+    elif kind == "cause":
+        lines.append(card["causes"])
+        if doctor:
+            lines.append("Nên đi khám khi: " + _list(doctor[:3]) + ".")
+        urgent = []
     elif kind == "contagious":
         lines.append(card.get("contagious") or f"Nguồn mình đối chiếu không nói {title} có lây hay không; trong lúc chưa được "
                      "khám thì rửa tay thường xuyên, không dùng chung khăn, gối, ly, và hỏi bác sĩ khi đi khám.")

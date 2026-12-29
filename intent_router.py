@@ -236,7 +236,7 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
         return "emotional_support", "mental_health"
     if codes == {"fatigue"} and re.match(r"^(?:(?:toi|tui|minh|em) )?(?:khong|hong|chua) (?:biet|ro)(?: nua)?[, ]", phrase):
         return "unknown", "fatigue_question"
-    if not has_physical and re.search(r"\bmet\b", phrase) and not re.search(r"\b(?:met moi|hut hoi|van dong|leo cau thang|di bo)\b", phrase):
+    if not has_physical and re.search(r"\bmet\b", phrase) and not re.search(r"\b(?:chi (?:con )?|van con )(?:hoi |thay )?met\b|\b(?:met moi|hut hoi|van dong|leo cau thang|di bo)\b", phrase):
         return "unknown", "fatigue_question"
     if (pending.get("field") == "temperature_c" and not has_physical and not changes and not conv.get("pending_paused")
             and re.fullmatch(r"(?:da[, ]+)?(?:chua(?: do)?|khong do|khong (?:nho|biet))(?: roi| dau)?", phrase)):
@@ -298,7 +298,8 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
         if phrase in {"u", "uh", "um"}:
             return "unknown", "confirm_reference"
         return "casual", move
-    if not (has_physical or feeling) and re.search(r"\bbuon ngu\b", phrase):
+    if not (has_physical or feeling) and re.search(r"\bbuon ngu\b", phrase) and not re.search(
+            r"\b(?:vao giac|kho ngu|mat ngu|tran troc|cho den khi|den khi|moi buon ngu|tu buon ngu|khong buon ngu)\b", phrase):
         return "unknown", "sleepiness_question"
     if conv.get("focus") == "mental_health" and (about_time or re.search(
             r"\b(?:ngu|tran troc|cong viec|gia dinh|ban be|ky thi|chuyen hoc)\b", phrase)):
@@ -406,8 +407,9 @@ def side_reply(conv, text, detail):
             return "Mình nghe bạn đang lo về sức khỏe tinh thần của mình. Cảm giác nào khiến bạn nghĩ đến điều đó? Để xác định nguyên nhân, bạn có thể trao đổi với chuyên gia sức khỏe tâm thần."
         if conv.get("focus") == "mental_health" and (duration := detail_duration(text)):
             return f"Bạn kể là “{duration}”. Trong khoảng thời gian đó, điều gì ảnh hưởng đến bạn nhiều nhất?"
-        if kind and re.search(r"\b(?:da het|het|khong con|do|bot) (?:cam thay |thay )?"
-                              r"(?:buon(?! (?:non|oi|ngu|tieu|di ngoai|di cau|cuoi))|lo lang|co don|be tac|cang thang)\b", phrase):
+        if kind and (eased := re.search(r"\b(da het|het|khong con|do|bot) (?:cam thay |thay )?"
+                                        r"(?:buon(?! (?:non|oi|ngu|tieu|di ngoai|di cau|cuoi))|lo lang|co don|be tac|cang thang)\b", phrase)) \
+                and (eased[1] != "do" or "đỡ" in text.lower()):
             return "Nghe bạn nói cảm giác ấy đã dịu đi. Bạn muốn kể thêm điều gì vừa thay đổi không?"
         if re.search(r"\b(?:ngu|tran troc)\b", phrase):
             return "Chuyện này còn theo bạn đến lúc đi ngủ nữa. Lúc nằm xuống, điều gì cứ quanh quẩn trong đầu bạn?"

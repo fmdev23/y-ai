@@ -1,7 +1,16 @@
 # Trạng thái dự án Y-AI (tệp trạng thái hiện hành)
 
-Cập nhật: 28/12/2026. Workspace `D:\NCTU\AI\medical_expert_system`, nhánh `main`, HEAD `0082afa` (chưa push).
-**Đợt mở rộng nhận định 29/12 (chưa commit):** thêm 15 luật hướng nhận định có nguồn NHS (sốt xuất huyết, xoang, tai, đường huyết, sỏi thận, mắt, chóng mặt, thiếu máu, lo âu, táo bón, mất mùi vị); sửa L-289 đến L-296; khi đang sốt, phiếu dược sĩ và câu hỏi dùng thuốc kháng viêm đều kèm cảnh báo.
+Cập nhật: 30/12/2026. Workspace `D:\NCTU\AI\medical_expert_system`, nhánh `main`, HEAD `bf3c3ab` (chưa push).
+**Đợt rà mở rộng 30/12 (chưa commit, mới nhất, kiểm tra đợt 109):** sửa L-426 đến L-461 (chi tiết ở `SO_LOI.md`): trả lời câu hỏi thêm được ghi đúng ô (`followup.py`), chuyện trẻ và người thân không lẫn sang người kể, model chỉ được ghi triệu chứng khi câu có từ liên quan. Đơn vị 679/679; kịch bản tắt model 155/157; trích xuất 103/104; ngữ cảnh 114/115 và 96/100; nhận định 36/36 và 55/60; hồi quy và Chrome đạt hết; rà 396 hội thoại còn 1 cờ (cờ nhầm); ma trận 480 cặp còn 10 cặp (3 câu chép lại lời, 7 câu nói tiếp không ăn nhập với chuyện buồn). Bật model: chạy 20 kịch bản mới, rồi chạy lại phần lỗi. Còn mở: L-462 (model xếp té xe là cấp cứu). Câu thử do người viết mã đặt, không phải số đo trên người dùng thật.
+
+**Đợt hỏi tiếp, bịt chỗ sót cấp cứu và giao diện mới 29/12 (chưa commit):** sửa L-367 đến L-425 (chi tiết ở `SO_LOI.md`); nặng nhất là sót cảnh báo khi đau giữa ngực kèm vã mồ hôi, ăn nấm hái rồi ói, trẻ giật và trợn mắt, hết sốt rồi đau bụng dữ. Giao diện web được làm lại (màn mở đầu, màn chào, sổ ghi, ô cấp cứu tô đỏ, bố cục cho điện thoại, máy tính bảng, máy bàn). Đơn vị 649/649; hồi quy 19/19; Chrome 5/5; kịch bản tắt model 155/157; trích xuất tắt model 103/104; ngữ cảnh tắt model 114/115 và 96/100, bật model 113/115 và 99/100 (đo trước các luật an toàn cuối đợt); nhận định 36/36 và 55/60. Bằng chứng: `artifacts/phase_15/` (đợt 104, 105).
+**Đợt thử trước demo 29/12 (chưa commit):** sửa L-326 đến L-366 (L-345 không dùng), trong đó cảnh báo sót khi phản ứng thuốc gây khó thở, khi nói muốn chết, khi người già lú lẫn, và thiếu sơ cứu cho bỏng, chó cắn, say nắng. Không còn lỗi trạng thái MỞ trong sổ lỗi; còn M-01 (P2), M-02, M-03 (P3) ở `docs/phases/phase_6_7/loi.csv`. Đơn vị 615/615; kịch bản tắt model 155/157; hồi quy 19/19; Chrome 5/5; trích xuất 103/104; ngữ cảnh 114/115 và 96/100; nhận định 36/36 và 55/60; app thật chạy cổng 10000, bốn chuỗi demo đúng khi bật model. Bằng chứng: `artifacts/phase_14/` (đợt chạy 93; unit test chạy lại đợt 94 sau L-366: 615/615).
+
+**Đợt nói chuyện tự do 29/12 (chưa commit):** 17 bộ hội thoại mới, sửa L-302 đến L-325; đơn vị 577/577; hồi quy 19/19; Chrome 5/5; kịch bản tắt model 155/157; trích xuất 103/104; ngữ cảnh 114/115 và 96/100; nhận định 36/36 và 55/60.
+
+**Đợt giảm sót cấp cứu 29/12 (chưa commit):** sửa L-297 đến L-301; nặng nhất là cảnh báo cấp cứu của model bị app xóa khi model cũng trích được triệu chứng. Đơn vị 537/537; lô 5 mới (tắt model) luật hoặc câu hỏi lại 149/178.
+
+**Đợt mở rộng nhận định 29/12 (commit `bf3c3ab`):** thêm 15 luật hướng nhận định có nguồn NHS (sốt xuất huyết, xoang, tai, đường huyết, sỏi thận, mắt, chóng mặt, thiếu máu, lo âu, táo bón, mất mùi vị); sửa L-289 đến L-296; khi đang sốt, phiếu dược sĩ và câu hỏi dùng thuốc kháng viêm đều kèm cảnh báo.
 
 **Đợt hiểu ngữ cảnh 29/12 (chưa commit):** kế hoạch nghiệm thu ở `docs/phases/phase_10/KE_HOACH.md`; sửa L-276 đến L-288 (bệnh của người khác bị ghi cho người nói, trẻ nguy kịch không được cảnh báo); thêm `danger_model.py` hỏi lại khi luật không nhận ra cấp cứu.
 
@@ -51,11 +60,17 @@ Ghi chú: `origin` đang trỏ tới `fmdev23/Medical_ExpertSystem`, còn `CLAUD
 - Toàn bộ lời của lớp đồng hành, câu hỏi nguy cơ tự hại, cảnh báo phá thai và tiếng nói xúi tự hại: chưa có người có chuyên môn tâm lý hay y khoa duyệt.
 - Số hỗ trợ (Ngày Mai 096 306 1414, Ngôi nhà Bình Yên 1900 969 680, 111) đọc trên trang gốc ngày 28/12/2026, cần kiểm lại trước khi đưa cho người dùng thật.
 
-Toàn bộ quy tắc cảnh báo, lời khuyên mới ở trên và `complaint_guide.json` do AI soạn, chưa có người có chuyên môn y khoa duyệt.
+Toàn bộ quy tắc cảnh báo, lời khuyên mới ở trên và `complaint_guide.json` được đối chiếu với nguồn công bố (NHS, WHO, Bộ Y tế); chưa có người có chuyên môn y khoa duyệt.
 
 ## Kết quả kiểm thử (29/12/2026)
 
-Đơn vị 525/525; kịch bản tắt model 155/157; hồi quy 19/19; Chrome 5/5; trích xuất tắt model 103/104; đọc hiểu trên bộ giữ riêng (NVIDIA) 52/56; ngữ cảnh nhiều lượt giữ riêng 96/100; cấp cứu lô 4 mới nhận hoặc hỏi lại 94/130 (chỉ luật 60/130).
+Mới nhất (đợt 105): xem đoạn đầu tệp. Các dòng dưới là những đợt trước.
+
+Sau đợt thử trước demo (mới nhất): đơn vị 615/615; kịch bản tắt model 155/157; hồi quy 19/19; Chrome 5/5; trích xuất tắt model 103/104; ngữ cảnh 114/115 và 96/100; nhận định 36/36 và 55/60. Đọc hiểu khi bật model và đo cấp cứu lô 5 chưa đo lại ở đợt này.
+
+Trước đó trong ngày:
+
+Đơn vị 577/577; kịch bản tắt model 155/157; hồi quy 19/19; Chrome 5/5; trích xuất tắt model 103/104; đọc hiểu trên bộ giữ riêng (NVIDIA, đo trước đợt này) 52/56; ngữ cảnh nhiều lượt giữ riêng 96/100; cấp cứu lô 5 mới nhận hoặc hỏi lại 149/178 (chỉ luật 70/178), bật model 154/178; đo trên câu giả lập.
 
 ## Kết quả kiểm thử (28/12/2026)
 

@@ -256,9 +256,13 @@ def stated_age(text, *, bare=False, known=None):
         if not part or part.endswith("?"):
             continue
         part = re.sub(r"^(?:nam nay|nay) ", "", part)
+        part = re.sub(r"\b(\d{2}) ?t\b", r"\1 tuoi", part)
         person = re.match(_AGE_PERSON + " ", part)
         if person:
             part = part[person.end():]
+        # "Tôi nam 52 tuổi", "nữ, 30 tuổi"; but "năm 52 tuổi tôi bị…" is a time in the past.
+        if not re.search(r"(?i)\bnăm \d", unicodedata.normalize("NFC", text)):
+            part = re.sub(r"^(?:la )?(?:nam|nu)(?: gioi)? (?=\d{1,3} tuoi)", "", part)
         correction = re.fullmatch(r"(?:moi |vua tron )?(\d{1,3})(?: tuoi)? chu khong phai (\d{1,3})(?: tuoi)?", part)
         if correction and (person or bare or known == int(correction[2])):
             part = correction[1] + " tuoi"
@@ -554,6 +558,9 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
         short = "denied" if head == "chua" and pending.get("symptom") == "vomiting" else short_answer_state(head)
         if short == "resolved" and conv["facts"].get(pending["symptom"], {}).get("state") not in {"present", "unknown"}:
             short = None
+        if short and re.match(r"\s*[,;]?\s*(?:ý (?:tui|tôi|mình|em|con) (?:là|muốn nói)|(?:tui|tôi|mình|em) (?:nói|muốn nói) là)",
+                              unicodedata.normalize("NFC", text).lower().partition(",")[2]):
+            short = None
         if short:
             conv["pending_question"] = None
             if answer == head:
@@ -572,6 +579,12 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
         if analysis["status"]!="ready":
             return {"confirmed":[],"denied":[],"resolved":[],"unknown":[],"intensities":{},"model_error":analysis["status"]}
         result=analysis["extraction"]
+    if ("sore_throat" in conv["confirmed_symptoms"] and re.search(
+            r"\bngứa (?:cổ|họng)\b[^.?!]{0,20}\bchứ (?:không|hông|hổng|chả|chẳng) (?:phải )?(?:là )?đau\b",
+            unicodedata.normalize("NFC", text).lower())):
+        for field in ("confirmed", "unknown"):
+            result[field] = [c for c in result.get(field, ()) if c != "sore_throat"]
+        result.setdefault("denied", []).append("sore_throat")
     sleep = conv["facts"].get("restlessness", {})
     if ("restlessness" in conv["confirmed_symptoms"] or "restlessness" in result.get("confirmed", ())
             or (sleep.get("temporal") == "past" and sleep.get("turn") == conv["turn_count"] - 1

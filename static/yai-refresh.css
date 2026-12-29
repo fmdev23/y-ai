@@ -1,220 +1,85 @@
-/* Chat layout and motion, loaded after the base stylesheet. */
-:root {
-  --bg-mesh: #eaf1f2;
-  --surface-2: #f4f8f9;
-  --surface-3: #edf6f4;
-  --border: #cddce0;
-  --border-soft: #dde8eb;
-  --border-focus: #08736e;
-  --accent: #086860;
-  --accent-dark: #07544f;
-  --accent-light: #e3f3ee;
-  --accent-lighter: #eff8f5;
-  --accent-grad: linear-gradient(145deg, #126c67, #095652);
-  --accent-grad-h: linear-gradient(145deg, #0f7a70, #075852);
-  --text-primary: #152d37;
-  --text-secondary: #405b65;
-  --text-muted: #536c76;
-  --shadow-sm: 0 2px 6px #163b4710;
-  --shadow-btn: 0 5px 12px #07585228;
-  --sidebar-w: 284px;
-  --header-h: 68px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
-  --chat-gutter: max(24px, calc((100% - 960px) / 2));
-}
+/* Chuyển động của Y-AI. Chỉ dùng transform, opacity, clip-path và nét vẽ SVG cho nhẹ máy. */
 
-.app-shell { gap: 12px; padding: 12px; }
+/* ── Màn mở đầu: không chặn thao tác, tự tắt sau khoảng 3,5 giây, chạm là bỏ qua ── */
+.intro { display: none; }
 
-.sidebar,
-.chat-area {
-  border: 1px solid var(--border);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.sidebar-brand {
-  background: linear-gradient(145deg, #e6f3ef, #fff 82%);
-  padding-block: 20px;
-}
-
-.sidebar-section { padding-block: 16px; }
-.section-label { color: var(--text-secondary); font-size: 11px; margin-bottom: 9px; }
-
-.sym-tag {
-  border-radius: 10px;
-  border-color: #b9dcd0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.4;
-}
-
-.result-card {
-  padding: 11px 13px;
-  border-color: var(--border-soft);
-  overflow-wrap: anywhere;
-}
-
-.result-card.result-top {
-  border-color: #ead9b5;
-  border-inline-start: 3px solid #936114;
-  background: #fff8eb;
-}
-
-.chat-header { background: #fff; border-bottom-color: var(--border-soft); box-shadow: none; }
-.header-title { font-size: 19px; letter-spacing: -.03em; }
-.header-status { line-height: 1.3; }
-.status-pulse { animation: none; }
-.engine-pill { border-color: #b9dcd0; }
-
-.messages {
-  min-height: 0;
-  gap: 19px;
-  padding: 28px var(--chat-gutter);
-  background:
-    radial-gradient(ellipse at 90% 5%, #e0f2ed 0%, transparent 48%),
-    linear-gradient(155deg, #f8fbfc, #f1f7f7);
-  scroll-behavior: auto;
-}
-
-.msg-row { max-width: min(86%, 720px); }
-.user-row { max-width: min(78%, 580px); }
-.bubble { padding: 13px 17px; line-height: 1.65; overflow-wrap: anywhere; }
-.bot-bubble { border-color: #d7e4e7; }
-.user-bubble { box-shadow: var(--shadow-btn); }
-.bot-bubble a { color: var(--accent-dark); text-underline-offset: 3px; }
-
-.followup-panel { margin-inline: var(--chat-gutter); border-radius: var(--r-md); }
-.followup-actions button { min-height: 40px; border-radius: var(--r-sm); }
-
-.ai-loading-card.visible {
-  align-self: flex-start;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  margin: 8px var(--chat-gutter);
-  padding: 7px 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-
-.loading-dots { display: flex; align-items: center; gap: 4px; }
-.loading-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-
-.demo-provider {
-  margin-top: .5rem;
-  font-size: .78rem;
-}
-
-.input-bar {
-  background: #fff;
-  border-top-color: var(--border-soft);
-  padding: 12px var(--chat-gutter) max(14px, env(safe-area-inset-bottom));
-}
-
-.input-wrapper { background: #fcfefe; border-radius: 17px; }
-.input-wrapper:focus-within { background: #fff; box-shadow: 0 0 0 3px #0a75651c; }
-.chat-input { min-width: 0; }
-.send-btn { width: 44px; height: 44px; border-radius: 13px; }
-
-:is(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
-
-@keyframes yai-message-in {
-  from { opacity: .6; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes yai-loading-dot {
-  0%, 70%, 100% { opacity: .4; transform: translateY(0); }
-  35% { opacity: 1; transform: translateY(-3px); }
+/* Không chuyển động thì chỉ hiện câu đầu */
+.credits { display: grid; overflow: hidden; }
+.credits > span { grid-area: 1 / 1; visibility: hidden; }
+.credits > span:first-child { visibility: visible; }
+@keyframes yai-credit {
+  0% { opacity: 0; transform: translateY(80%); }
+  3%, 18% { opacity: 1; transform: none; }
+  21%, 100% { opacity: 0; transform: translateY(-80%); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .msg-row.msg-visible { animation: yai-message-in .2s ease-out both; }
-  .ai-loading-card.visible .loading-dots i { animation: yai-loading-dot .85s ease-in-out infinite; }
-  .ai-loading-card.visible .loading-dots i:nth-child(2) { animation-delay: .12s; }
-  .ai-loading-card.visible .loading-dots i:nth-child(3) { animation-delay: .24s; }
+  html:not(.intro-seen) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 24px;
+    text-align: center;
+    background: radial-gradient(60% 45% at 50% 42%, var(--sky-wash), var(--paper) 75%);
+    pointer-events: none;
+    animation: yai-veil .5s ease 3s forwards;
+  }
+  html.intro-done .intro { display: none; }
+  .intro-mark .mark { width: 128px; animation: yai-grow .85s cubic-bezier(.3, .7, .2, 1) both; }
+  .intro-pulse { width: min(320px, 80vw); height: 40px; }
+  .intro-pulse path { stroke: var(--brand); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: yai-draw .95s ease-in-out .35s forwards; }
+  .intro-name { font-size: 26px; font-weight: 700; letter-spacing: -.02em; animation: yai-rise .45s ease .65s both; }
+  .intro-line { color: var(--muted); animation: yai-rise .45s ease .85s both; }
+
+  .intro-seen .welcome > * { animation: yai-rise .35s ease both; }
+  html:not(.intro-seen) { --after-intro: 3.1s; }
+  html.intro-done { --after-intro: 0s; }
+  html:not(.intro-seen) .welcome > * { animation: yai-rise .5s cubic-bezier(.2, .8, .2, 1) 3.1s both; }
+  html:not(.intro-seen) .welcome > :nth-child(3) { animation-delay: 3.17s; }
+  html:not(.intro-seen) .welcome > :nth-child(4) { animation-delay: 3.25s; }
+  html:not(.intro-seen) .welcome > :nth-child(5) { animation-delay: 3.33s; }
+  html:not(.intro-seen) .welcome > :nth-child(6) { animation-delay: 3.41s; }
+  html.intro-done:not(.intro-seen) .welcome > :nth-child(n) { animation-delay: 0s; }
+
+  /* Lời giới thiệu chạy lần lượt như phần credit */
+  .credits > span { visibility: visible; opacity: 0; animation: yai-credit 20s cubic-bezier(.3, .7, .2, 1) var(--after-intro, 0s) infinite; }
+  .credits > span:nth-child(2) { animation-delay: calc(var(--after-intro, 0s) + 4s); }
+  .credits > span:nth-child(3) { animation-delay: calc(var(--after-intro, 0s) + 8s); }
+  .credits > span:nth-child(4) { animation-delay: calc(var(--after-intro, 0s) + 12s); }
+  .credits > span:nth-child(5) { animation-delay: calc(var(--after-intro, 0s) + 16s); }
+
+  /* Sau lần làm mới đầu tiên, màn chào hiện ngay, không chờ màn mở đầu */
+  html .welcome.again > * { animation: yai-rise .35s ease both; }
+
+  .msg-row.is-new { animation: yai-rise .26s cubic-bezier(.2, .8, .2, 1) both; }
+  .ai-loading-card.visible { animation: yai-rise .2s ease both; }
+  .loading-pulse .beat { stroke-dasharray: .28 .72; animation: yai-beat 1.25s linear infinite; }
+  .sym-tag.is-new, .result-card.is-new { animation: yai-pop .28s ease both; }
+
+  .send-btn, .starter, .icon-btn, .pharmacy-btn { transition: transform .15s ease, background-color .15s ease, border-color .15s ease; }
+  .send-btn:active:not(:disabled), .starter:active, .icon-btn:active, .pharmacy-btn:active { transform: scale(.95); }
+
+  .pharmacy-dialog[open] { animation: yai-rise .24s ease both; }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .send-btn:hover:not(:disabled) { transform: translateY(-2px); }
-  .chip:hover { transform: translateY(-1px); }
-}
-
-@media (min-width: 769px) and (max-width: 960px) {
-  :root { --sidebar-w: 250px; }
-}
-
-@media (min-width: 769px) {
-  .sidebar-overlay.show { display: none; }
-}
-
-@media (max-width: 768px) {
-  :root { --header-h: 60px; --chat-gutter: 12px; }
-  .app-shell { gap: 0; padding: 0; }
-  .chat-area { border: 0; border-radius: 0; }
-  .sidebar { border-radius: 0 var(--r-xl) var(--r-xl) 0; }
-  .sidebar:not(.sidebar-open) { visibility: hidden; }
-  .sidebar-toggle { min-width: 44px; min-height: 44px; }
-  .header-title { font-size: 16px; }
-  .messages { padding-block: 15px; gap: 14px; }
-  .msg-row { max-width: 96%; }
-  .user-row { max-width: 88%; }
-  .bubble { padding: 11px 13px; }
-  .input-bar { padding-block: 9px max(10px, env(safe-area-inset-bottom)); }
-  .input-wrapper { padding-inline-start: 12px; }
-}
-
-@media (max-height: 500px) and (max-width: 900px) {
-  :root { --header-h: 52px; }
-  .messages { padding-block: 10px; }
+@media (prefers-reduced-motion: no-preference) and (max-width: 860px) {
+  .sidebar { transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .3s; }
+  .sidebar.sidebar-open { transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell *, .app-shell *::before, .app-shell *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .app-shell .sym-tag,
-  .app-shell .result-card { animation: none !important; }
-}
-.symptom-details section {
-  border-top: 1px solid var(--border, #e4e9ec);
-  margin-top: .65rem;
-  padding-top: .5rem;
-  font-size: .76rem;
-  line-height: 1.5;
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .loading-pulse .beat { stroke-dasharray: none; }
 }
 
-.symptom-details ul {
-  list-style: none;
-  margin: .22rem 0 0;
-  padding: 0;
-  overflow-wrap: anywhere;
-}
-
-/* Phiếu đưa dược sĩ */
-.pharmacy-btn { border: 1px solid var(--accent); background: var(--accent-light); color: var(--accent-dark); border-radius: 999px;
-  padding: 8px 14px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: 8px; white-space: nowrap; }
-.pharmacy-btn:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
-.header-meta { display: flex; align-items: center; }
-.pharmacy-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--border);
-  border-radius: var(--r-lg); padding: 20px; color: var(--text-primary); overflow: auto; margin: auto; }
-.pharmacy-dialog::backdrop { background: #0d222b99; }
-.pharmacy-dialog h2 { margin: 0 0 12px; font-size: 20px; }
-.pharmacy-text { white-space: pre-line; font-size: 18px; line-height: 1.6; background: var(--surface-2);
-  border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 14px; margin: 0 0 12px; }
-.pharmacy-warning { background: #fdecec; border: 1px solid #c0392b; color: #7a1c12; border-radius: var(--r-md); padding: 12px; font-weight: 600; }
-.pharmacy-missing, .pharmacy-advice { white-space: pre-line; font-size: 14px; color: var(--text-secondary); }
-.pharmacy-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
-.pharmacy-actions button { min-height: 44px; padding: 10px 18px; border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--surface-3); color: var(--text-primary); font: inherit; cursor: pointer; }
-
-.symptom-details li { margin-top: 3px; }
-.symptom-details li span { color: var(--text-muted); }
+@keyframes yai-veil { to { opacity: 0; visibility: hidden; } }
+@keyframes yai-grow { from { clip-path: inset(100% 0 0 0); transform: translateY(10px); } to { clip-path: inset(0); transform: none; } }
+@keyframes yai-draw { to { stroke-dashoffset: 0; } }
+@keyframes yai-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes yai-pop { from { opacity: .35; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes yai-beat { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

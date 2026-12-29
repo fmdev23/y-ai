@@ -24,21 +24,56 @@ async function tabFetch(url,options={}){
 }
 function escapeHTML(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); }
 function renderMarkdown(text) {
-  return escapeHTML(text).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/^---$/gm,'<hr/>').replace(/\n/g,'<br/>');
+  const inline=part=>escapeHTML(part).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+  // Blank lines split paragraphs; a lone --- is a divider.
+  return String(text??'').split(/\n{2,}|(?:^|\n)(---)(?:\n|$)/).filter(part=>part&&part.trim())
+    .map(part=>part==='---'?'<hr/>':'<p>'+inline(part)+'</p>').join('');
 }
-function formatTime(){return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});}
-function scrollBottom(){byId('messages').scrollTop=byId('messages').scrollHeight;}
+const calm=()=>Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+// Màn mở đầu: chạm hoặc gõ phím là bỏ qua; xong rồi thì phần chào hiện ngay ở những lần làm mới sau.
+(()=>{
+  const root=document.documentElement;
+  if(!root?.classList||root.classList.contains('intro-seen'))return;
+  const done=()=>{root.classList.add('intro-done');document.removeEventListener('pointerdown',done,true);document.removeEventListener('keydown',done,true);};
+  document.addEventListener('pointerdown',done,true);document.addEventListener('keydown',done,true);
+  setTimeout(done,3800);
+})();
+function scrollToY(top,smooth){
+  const box=byId('conversation');
+  if(box.scrollTo)box.scrollTo({top,behavior:smooth&&!calm()?'smooth':'auto'});
+  else box.scrollTop=top;
+}
+function scrollBottom(smooth=true){scrollToY(byId('conversation').scrollHeight,smooth);}
+// A long reply is shown from its first line, so it is read top to bottom.
+function reveal(row,role){
+  const box=byId('conversation');
+  if(role==='bot'&&row.offsetHeight>box.clientHeight-40&&row.getBoundingClientRect){
+    scrollToY(box.scrollTop+row.getBoundingClientRect().top-box.getBoundingClientRect().top-8,true);
+  }else scrollBottom();
+}
 function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
 function handleKey(event){if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&!window.matchMedia('(pointer: coarse)').matches){event.preventDefault();sendMessage();}}
 function insertHint(text){byId('userInput').value=text;autoResize(byId('userInput'));byId('userInput').focus();closeSidebar();}
+const welcome=byId('welcome');
+function showWelcome(){
+  if(!welcome)return;
+  welcome.classList.add('again');
+  byId('messages').replaceChildren(welcome);
+  scrollToY(0,false);
+}
+function greet(){
+  const hour=new Date().getHours();
+  const hello=byId('welcomeHello');
+  if(hello)hello.textContent=hour<5?'Khuya rồi bạn còn thức':hour<11?'Chào buổi sáng':hour<14?'Chào buổi trưa':hour<18?'Chào buổi chiều':'Chào buổi tối';
+}
 function toggleSidebar(){sidebarOpen?closeSidebar(true):openSidebar();}
 function openSidebar(){
   sidebarOpen=true;
   byId('sidebar').classList.add('sidebar-open');
   byId('sidebarOverlay').classList.add('show');
   byId('sidebarToggleBtn').setAttribute('aria-expanded','true');
-  byId('summaryBtn').focus();
+  byId('summaryBtn').focus({preventScroll:true});
 }
 function closeSidebar(restoreFocus=false){
   if(sidebarOpen&&restoreFocus)byId('sidebarToggleBtn').focus();
@@ -59,14 +94,8 @@ function updateProcessing(data){
     knowledge_base:'Phản hồi theo dữ liệu tham khảo',
     local_diagnosis_model:'Nhận định từ mô hình nghiên cứu'
   };
-  const assistants = {lmstudio:'LM Studio đã phân tích câu nhập', groq:'Groq đã hỗ trợ làm rõ câu nhập'};
-  const understood = data.understanding?.language_model === 'ready' && data.response_provider === 'knowledge_base';
-  const semantic = data.semantic?.status === 'ok' && data.response_provider !== 'safety_rules';
-  const names = {gemini:'Gemini', groq:'Groq', openrouter:'OpenRouter', tokenrouter:'TokenRouter'};
-  const voiced = data.companion?.source === 'model' && data.companion?.status === 'ok';
-  const label = (voiced && `${names[data.companion.provider] || 'AI'} viết phần trò chuyện, không phải bác sĩ`)
-    || (semantic && `${names[data.semantic.provider] || 'Groq'} đã phân tích câu nhập`) || (understood && assistants[data.understanding.provider]) || labels[data.response_provider];
-  lastStatus=data.diagnosis?.action==='same_day'?'Nên đi khám trong ngày':label||'AI đang hỗ trợ';
+  // Which service read the sentence is kept in the API data and the log, not put in front of the reader.
+  lastStatus=data.diagnosis?.action==='same_day'?'Nên đi khám trong ngày':labels[data.response_provider]||'Đang lắng nghe bạn';
 }
 function updateSafety(data){
   if (!(data.safety?.urgent ?? data.urgent)){
@@ -85,15 +114,32 @@ function updateSafety(data){
   setStatus(lastStatus);
   return true;
 }
-function appendMessage(role,text){
-  const row=document.createElement('div');row.className=`msg-row ${role}-row msg-visible`;
+// A reply that tells the reader to call 115 now looks urgent, even when the alert is about a relative.
+const ALARM=/^\*\*(Gọi 115 (ngay|trước)|Đừng đợi|Đừng nằm chờ)|\*\*Ưu tiên an toàn/;
+function appendMessage(role,text,{urgent=false,restoring=false}={}){
+  urgent=urgent||(role==='bot'&&ALARM.test(text||''));
+  welcome?.remove?.();
+  const row=document.createElement('div');row.className=`msg-row ${role}-row msg-visible`+(restoring?'':' is-new')+(urgent?' is-urgent':'');
   const bubble=document.createElement('div');bubble.className=`bubble ${role}-bubble`;
   if(role==='bot')bubble.innerHTML=renderMarkdown(text);else bubble.textContent=text;
-  row.appendChild(bubble);byId('messages').appendChild(row);scrollBottom();
+  row.appendChild(bubble);byId('messages').appendChild(row);
+  if(restoring)scrollBottom(false);else reveal(row,role);
 }
+// Only what changed is redrawn, so the panel does not flicker after every reply.
+const shown={};
 function tags(id,items,prefix=''){
+  const next=(items||[]).map(item=>prefix+item),before=shown[id]||[];
+  if(next.join('\n')===before.join('\n'))return;
+  shown[id]=next;
   byId(id).replaceChildren();
-  for(const item of items||[]){const span=document.createElement('span');span.className='sym-tag';span.textContent=prefix+item;byId(id).appendChild(span);}
+  for(const item of next){const span=document.createElement('span');span.className='sym-tag'+(before.includes(item)?'':' is-new');span.textContent=item;byId(id).appendChild(span);}
+}
+function updateNotes(){
+  const count=['symptom-tags','denied-tags','resolved-tags','unknown-tags','reported-tags'].reduce((total,id)=>total+(shown[id]?.length||0),0);
+  const badge=byId('noteCount');
+  if(badge){badge.hidden=!count;badge.textContent=count;}
+  const empty=byId('notesEmpty');
+  if(empty)empty.hidden=Boolean(count||shown.results);
 }
 function updateFacts(meta){
   const present=meta.symptoms||[],denied=meta.denied||[],resolved=meta.resolved||[],unknown=meta.unknown||[];
@@ -138,14 +184,19 @@ function updateFacts(meta){
   byId('reported-panel').hidden=!reports.length;
   byId('symptom-panel').style.display=other.length+present.length+denied.length+resolved.length+unknown.length?'block':'none';
   byId('symMiniBadge').textContent=present.length+other.length;
+  updateNotes();
 }
 function updateResults(results){
   const families={respiratory:'Hô hấp',urinary:'Tiết niệu',digestive:'Tiêu hóa',head:'Đau đầu',allergy:'Da và dị ứng',systemic:'Toàn thân'};
+  const signature=results?.length?JSON.stringify(results):'';
+  if(signature===(shown.results||''))return;
+  shown.results=signature;
   byId('result-cards').replaceChildren();byId('resMiniConf').textContent='—';
   byId('result-panel').style.display=results?.length?'block':'none';
+  updateNotes();
   for(const result of results||[]){
     const priority=result.severity==='high';
-    const card=document.createElement('div');card.className=priority?'result-card result-top':'result-card';card.setAttribute('role','listitem');
+    const card=document.createElement('div');card.className=(priority?'result-card result-top':'result-card')+' is-new';card.setAttribute('role','listitem');
     const group=document.createElement('small');group.className='result-group';group.textContent=families[result.family]||'';
     const title=document.createElement('strong');title.textContent=result.name_vi;
     const score=document.createElement('p');score.textContent=priority?'Nên đi khám trong ngày':'Khả năng cần xem xét, chưa phải chẩn đoán';
@@ -159,7 +210,15 @@ function updateResults(results){
   }
   if(results?.length)byId('resMiniConf').textContent=String(results.length);
 }
-function loading(on){byId('aiLoadingCard').classList.toggle('visible',on);byId('stageLabel').textContent='Đang xử lý mô tả';}
+let stageTimers=[];
+function loading(on){
+  stageTimers.forEach(clearTimeout);stageTimers=[];
+  byId('aiLoadingCard').classList.toggle('visible',on);byId('stageLabel').textContent='Đang đọc lời bạn kể';
+  if(!on)return;
+  stageTimers=[[3000,'Đang đối chiếu với nguồn'],[6500,'Sắp xong rồi']]
+    .map(([wait,label])=>setTimeout(()=>{byId('stageLabel').textContent=label;},wait));
+  scrollBottom();
+}
 async function resetChat(){
   if(resetting)return;
   resetting=true;
@@ -172,7 +231,7 @@ async function resetChat(){
     if(version!==requestVersion)return;
     retryTurn=null;
     byId('messages').replaceChildren();byId('userInput').value='';autoResize(byId('userInput'));updateFacts({});updateResults([]);updateFollowup(null);
-    appendMessage('bot','Đã làm mới. Bạn hãy mô tả triệu chứng hiện tại.');closeSidebar();lastStatus='Đang hoạt động';setStatus(lastStatus);
+    greet();showWelcome();loading(false);closeSidebar();lastStatus='Đang hoạt động';setStatus(lastStatus);
   }catch(_){
     if(version===requestVersion){appendMessage('bot','Không làm mới được phiên. Vui lòng thử lại.');setStatus('Chưa làm mới được phiên');}
   }finally{
@@ -209,7 +268,7 @@ async function sendMessage(){
       safetyActive=updateSafety(data);
       if(!safetyActive)updateFollowup('pending_question' in data ? data.pending_question : data.followup,data.dialogue);
     }
-    if(data.type==='text'){appendMessage('bot',data.content);loading(false);}
+    if(data.type==='text'){loading(false);appendMessage('bot',data.content,{urgent:safetyActive});}
     if(data.type==='done'&&!safetyActive)updateResults(data.results||[]);
   };
   try{
@@ -248,7 +307,7 @@ async function sendMessage(){
       if(data.intent==='reset'){byId('messages').replaceChildren();updateFacts({});updateResults([]);updateFollowup(null);lastStatus='Đang hoạt động';}
       updateProcessing(data.processing);
       const urgent=updateSafety(data);
-      if(data.reply)appendMessage('bot',data.reply);
+      if(data.reply){loading(false);appendMessage('bot',data.reply,{urgent});}
       if(data.intent!=='greeting'&&data.intent!=='help'){
         updateFacts(data);if(!urgent)updateFollowup(data.pending_question??data.followup??null,data.dialogue);
       }
@@ -280,7 +339,16 @@ async function requestJSON(url,data,headers={}){
 }
 byId('sidebarOverlay').addEventListener('click',()=>closeSidebar(true));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&sidebarOpen)closeSidebar(true);});
-byId('welcome-time').textContent=formatTime();
+greet();
+document.querySelectorAll?.('.starter').forEach(button=>button.addEventListener('click',()=>insertHint(button.dataset.hint)));
+// iOS keeps the layout height when the keyboard opens; follow the visible area instead.
+if(window.visualViewport){
+  const fit=()=>{
+    document.documentElement.style.setProperty('--vvh',window.visualViewport.height+'px');
+    window.scrollTo(0,0);
+  };
+  window.visualViewport.addEventListener('resize',fit);
+}
 function updateFollowup(question,dialogue){
   if(dialogue?.pending_paused)question=null;
   byId('followupPanel').hidden=question?.kind!=='differential';
@@ -295,8 +363,9 @@ async function restoreCase(replaceEmpty=false){
     updateFacts(data);updateProcessing(data.processing);
     if(!updateSafety(data)){updateResults(data.results||[]);updateFollowup(data.followup,data.dialogue);}
     setStatus(lastStatus);
-    if(data.messages?.length || replaceEmpty){byId('messages').replaceChildren();for(const message of data.messages || [])appendMessage(message.role==='user'?'user':'bot',message.content);}
-    if(data.urgent)appendMessage('bot','Phiên trước có cảnh báo cần ưu tiên đánh giá y tế. Nếu dấu hiệu vẫn đang xảy ra, không chờ kết quả đối chiếu của ứng dụng.');
+    if(data.messages?.length){byId('messages').replaceChildren();for(const message of data.messages)appendMessage(message.role==='user'?'user':'bot',message.content,{restoring:true});}
+    else if(replaceEmpty){byId('messages').replaceChildren();showWelcome();}
+    if(data.urgent)appendMessage('bot','Phiên trước có cảnh báo cần ưu tiên đánh giá y tế. Nếu dấu hiệu vẫn đang xảy ra, không chờ kết quả đối chiếu của ứng dụng.',{urgent:true,restoring:true});
   }
   catch(_){if(version===requestVersion)setStatus('Chưa tải được phiên. Bạn có thể thử làm mới.');}
 }

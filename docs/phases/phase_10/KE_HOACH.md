@@ -45,7 +45,7 @@ công cụ hỗ trợ học tập và chuẩn bị đi khám, không đưa cho n
 | A | Ai là người bệnh | người nhà, bạn bè, người khác được nhắc như nguyên nhân | xong vòng 1 |
 | B | Thời gian | mới khởi phát, đã hết, tái lại, chuyện cũ | xong vòng 1; còn "hôm qua bị…" đang hỏi lại |
 | C | Câu cụt và đính chính | "bên trái", "3 ngày", "lộn, bên phải" | xong vòng 1 |
-| D | Cấp cứu nói theo đời thường | đo lại bộ câu cấp cứu; thêm bộ phân loại tại máy để hỏi lại | xong vòng 1: trên lô 4 mới, 46% lên 72%; còn sót khoảng 28% |
+| D | Cấp cứu nói theo đời thường | đo lại bộ câu cấp cứu; thêm bộ phân loại tại máy để hỏi lại | xong vòng 2: trên lô 5 mới, 68% lên 84%; còn sót khoảng 16% (đo trên câu giả lập) |
 | E | Nhận định có nguồn | hướng bệnh khi đủ hai dấu hiệu; câu hỏi nên hỏi tiếp | xong đợt mở rộng 29/12: thêm 15 luật có nguồn NHS; bộ kiểm luật 36/36, câu viết lại 55/60 |
 | F | Ngoài luồng | đổi đề tài, hỏi danh tính, đòi kê thuốc | xong vòng 1 |
 | G | Nghiệm thu | người dùng tự thử, đóng lỗi, chốt số liệu | chờ đợt A đến F |
@@ -53,5 +53,5 @@ công cụ hỗ trợ học tập và chuẩn bị đi khám, không đưa cho n
 Ưu tiên tiếp theo:
 
 1. Người dùng tự thử (đợt G): đây là phép đo duy nhất không do người viết mã tự đặt câu.
-2. Cấp cứu: lô 4 mới có 22/54 tình huống; sinh nốt khi có hạn mức, rồi thu thêm câu người thật để học.
+2. Cấp cứu: thu thêm câu người thật để đo và học; luật viết tay không còn tăng được trên câu lạ, phần tăng đến từ lớp hỏi lại và model.
 3. E: nhờ người có chuyên môn xem các luật nếu có điều kiện; chưa có thì giữ nhãn “chưa được bác sĩ thẩm định”.

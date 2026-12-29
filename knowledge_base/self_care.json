@@ -42,7 +42,92 @@
     "mệt lả hoặc bứt rứt",
     "ói ra máu hoặc đi cầu ra máu"
    ],
+   "prevent": "Phòng **sốt xuất huyết** là phòng muỗi đốt: mặc áo dài tay, quần dài (nhất là sáng sớm và chiều tối), thoa thuốc chống muỗi, đóng hoặc che lưới cửa, ngủ mùng cả ban ngày.",
    "note": "Sốt có thể hạ ngay trước khi các dấu hiệu nặng xuất hiện."
+  },
+  {
+   "id": "insomnia",
+   "title": "Khó ngủ",
+   "url": "https://www.nhs.uk/conditions/insomnia/",
+   "aliases": [
+    "mất ngủ",
+    "khó ngủ",
+    "dễ ngủ",
+    "ngủ không ngon",
+    "ngủ không được",
+    "không ngủ được"
+   ],
+   "codes": [
+    "restlessness"
+   ],
+   "signs": [
+    "khó vào giấc",
+    "thức giấc nhiều lần trong đêm",
+    "dậy sớm rồi không ngủ lại được",
+    "ban ngày vẫn mệt, khó tập trung"
+   ],
+   "duration": "Nguồn không nêu số ngày cụ thể; nhiều người đỡ khi đổi thói quen ngủ.",
+   "do": [
+    "dậy cùng một giờ mỗi ngày, chỉ lên giường khi buồn ngủ",
+    "thư giãn ít nhất 1 giờ trước khi ngủ (tắm, đọc sách)",
+    "để phòng tối và yên tĩnh",
+    "vận động đều vào ban ngày"
+   ],
+   "dont": [
+    "trà, cà phê, rượu bia, thuốc lá trong 6 giờ trước khi ngủ",
+    "ăn no sát giờ ngủ",
+    "xem điện thoại, tivi ngay trước khi ngủ",
+    "ngủ trưa, ngủ nướng"
+   ],
+   "doctor": [
+    "đổi thói quen ngủ mà không đỡ",
+    "khó ngủ nhiều tháng",
+    "ảnh hưởng nhiều đến sinh hoạt hằng ngày"
+   ]
+  },
+  {
+   "id": "sprain",
+   "title": "Bong gân, trật chân tay",
+   "url": "https://www.nhs.uk/conditions/sprains-and-strains/",
+   "aliases": [
+    "bong gân",
+    "bị trật",
+    "trật chân",
+    "trật cổ chân",
+    "trật tay",
+    "trẹo chân",
+    "trẹo cổ chân",
+    "lật cổ chân",
+    "lật sơ mi",
+    "căng cơ"
+   ],
+   "codes": [],
+   "signs": [
+    "đau, sưng, bầm quanh khớp",
+    "khó dồn trọng lượng hoặc cử động",
+    "co cơ, chuột rút"
+   ],
+   "duration": "Đa số đỡ sau khoảng 2 tuần; tránh chạy, vận động mạnh tới 8 tuần. Nặng thì có thể vài tháng.",
+   "do": [
+    "chườm lạnh: bọc đá trong khăn, tối đa 20 phút, mỗi 2–3 giờ",
+    "nghỉ, tránh dồn trọng lượng",
+    "băng ép ban ngày, kê cao chỗ đau",
+    "khi đỡ đau thì cử động nhẹ cho khỏi cứng khớp"
+   ],
+   "dont": [
+    "chườm nóng, tắm nước nóng, rượu bia và xoa bóp trong vài ngày đầu"
+   ],
+   "doctor": [
+    "rất đau hoặc đau tăng, sưng bầm nhiều hay tăng thêm",
+    "không đứng hay đi được quá vài bước",
+    "tự chăm sóc không đỡ, hoặc kèm sốt"
+   ],
+   "emergency": [
+    "nghe tiếng rắc lúc bị thương",
+    "chỗ đau biến dạng, lệch",
+    "tê hoặc châm chích",
+    "da xanh, xám hoặc lạnh"
+   ]
   },
   {
    "id": "hfmd",
@@ -381,7 +466,8 @@
    ],
    "do": [
     "ăn uống lành mạnh, bớt đồ béo, cay, rượu, trà, cà phê, nước ngọt có ga",
-    "kê cao đầu khi nằm",
+    "ăn ít một, chia nhiều bữa",
+    "kê cao đầu giường 10–20 cm để ngực và đầu cao hơn bụng, không chỉ chồng thêm gối",
     "hỏi dược sĩ về thuốc phù hợp"
    ],
    "dont": [
@@ -495,6 +581,43 @@
    ]
   },
   {
+   "id": "neck_pain",
+   "title": "Đau, cứng cổ vai gáy",
+   "url": "https://www.nhs.uk/conditions/neck-pain-and-stiff-neck/",
+   "aliases": [
+    "cứng cổ",
+    "đau cổ",
+    "đau vai gáy",
+    "đau gáy",
+    "vẹo cổ",
+    "trẹo cổ",
+    "mỏi vai gáy",
+    "mỏi cổ"
+   ],
+   "codes": [
+    "stiff_neck"
+   ],
+   "duration": "Đa số đau cổ chỉ kéo dài vài tuần.",
+   "do": [
+    "chườm lạnh 5 phút, 3 lần mỗi ngày, hoặc chườm ấm 20 phút, 2–3 lần mỗi ngày, luôn bọc trong khăn",
+    "vận động cổ nhẹ nhàng",
+    "nằm gối thấp, chắc",
+    "hỏi dược sĩ về thuốc giảm đau phù hợp"
+   ],
+   "dont": [
+    "đeo nẹp cổ khi bác sĩ không dặn",
+    "lái xe, đạp xe khi cổ chưa quay được"
+   ],
+   "doctor": [
+    "không hết sau vài tuần",
+    "thuốc giảm đau không đỡ",
+    "tê châm chích hoặc tay lạnh"
+   ],
+   "emergency": [
+    "cứng cổ kèm sốt cao, sợ ánh sáng, lơ mơ hoặc đau đầu dữ dội"
+   ]
+  },
+  {
    "id": "back_pain",
    "title": "Đau lưng",
    "url": "https://www.nhs.uk/conditions/back-pain/",
@@ -550,6 +673,7 @@
     "đau bụng dưới hoặc đau dưới sườn sau lưng",
     "sốt hoặc ớn lạnh"
    ],
+   "duration": "NHS không nêu số ngày cụ thể. Có khi tự đỡ trong 48 giờ; quá 48 giờ không đỡ hoặc nặng lên nhanh thì phải đi khám.",
    "do": [
     "nghỉ ngơi",
     "uống đủ nước để nước tiểu nhạt màu",
@@ -607,6 +731,261 @@
    ]
   },
   {
+   "id": "dry_eyes",
+   "title": "Khô, mỏi mắt",
+   "url": "https://www.nhs.uk/conditions/dry-eyes/",
+   "aliases": [
+    "khô mắt",
+    "mắt khô",
+    "mỏi mắt",
+    "mắt mỏi"
+   ],
+   "codes": [],
+   "do": [
+    "cho mắt nghỉ thường xuyên khi nhìn màn hình",
+    "để màn hình thấp hơn tầm mắt một chút",
+    "chườm ấm và lau sạch mi mắt mỗi ngày",
+    "đang đeo kính áp tròng thì tháo ra, thay bằng kính gọng",
+    "hỏi dược sĩ về thuốc nhỏ mắt phù hợp"
+   ],
+   "dont": [
+    "hút thuốc, uống nhiều rượu bia",
+    "ở lâu nơi khói bụi, khô hoặc phòng máy lạnh"
+   ],
+   "doctor": [
+    "không đỡ sau vài tuần tự chăm sóc",
+    "nhìn xa không rõ (khoa Mắt sẽ đo xem có cần đeo kính)",
+    "mắt đỏ và đau, hoặc đỏ khi đang đeo kính áp tròng"
+   ],
+   "emergency": [
+    "thị lực thay đổi đột ngột, mất nhìn hoặc thấy chớp sáng",
+    "đau khi nhìn ánh sáng, mắt đỏ kèm đau đầu dữ dội và buồn nôn",
+    "mắt bị chấn thương hoặc có vật mắc trong mắt"
+   ]
+  },
+  {
+   "id": "gout",
+   "title": "Gout (gút)",
+   "url": "https://www.nhs.uk/conditions/gout/",
+   "aliases": [
+    "gout",
+    "gút",
+    "bệnh gút",
+    "bệnh gout",
+    "thống phong"
+   ],
+   "codes": [],
+   "signs": [
+    "đau khớp dữ dội, đột ngột, hay gặp nhất ở ngón chân cái",
+    "da trên khớp đỏ, nóng, sưng",
+    "hay bị sau khi uống nhiều rượu bia, ăn quá no, mất nước hoặc va chạm khớp"
+   ],
+   "duration": "Một cơn gout không điều trị thường kéo dài 1–2 tuần.",
+   "do": [
+    "nghỉ, kê cao chân",
+    "chườm lạnh bọc khăn, mỗi lần tối đa 20 phút",
+    "uống nhiều nước nếu bác sĩ không dặn hạn chế",
+    "đi khám để thử axit uric máu; ăn kiêng theo hướng dẫn của bác sĩ"
+   ],
+   "dont": [
+    "uống rượu bia, ăn quá no",
+    "nhiều nước ngọt, đồ ngọt",
+    "đè hoặc tì lên khớp đang đau",
+    "nhịn ăn giảm cân cấp tốc"
+   ],
+   "doctor": [
+    "bị lần đầu, hoặc thuốc đang dùng không đỡ",
+    "đau và sưng khớp ngày càng tăng, sốt cao, ớn lạnh, buồn nôn hoặc không ăn được: khám ngay trong ngày vì có thể nhiễm trùng khớp"
+   ]
+  },
+  {
+   "id": "acne",
+   "title": "Mụn trứng cá",
+   "url": "https://www.nhs.uk/conditions/acne/",
+   "aliases": [
+    "mụn trứng cá",
+    "hết mụn",
+    "trị mụn"
+   ],
+   "codes": [
+    "skin_pimples"
+   ],
+   "do": [
+    "rửa mặt 2 lần mỗi ngày bằng sữa rửa dịu nhẹ",
+    "tẩy trang cuối ngày",
+    "chọn mỹ phẩm ghi không gây bít lỗ chân lông",
+    "hỏi dược sĩ về sản phẩm bôi phù hợp"
+   ],
+   "dont": [
+    "nặn, cạy mụn vì dễ để lại sẹo",
+    "chà xát mạnh"
+   ],
+   "doctor": [
+    "tự chăm sóc không đỡ",
+    "mụn nhiều, sâu, đau hoặc để lại sẹo",
+    "da nóng, đỏ, sưng",
+    "mụn làm bạn buồn, lo hay tự ti"
+   ]
+  },
+  {
+   "id": "shingles",
+   "title": "Zona (giời leo)",
+   "url": "https://www.nhs.uk/conditions/shingles/",
+   "aliases": [
+    "zona",
+    "giời leo",
+    "dời leo",
+    "giời bò",
+    "thần kinh zona"
+   ],
+   "codes": [],
+   "signs": [
+    "rát, đau hoặc châm chích ở một vùng da trước, vài ngày sau mới nổi",
+    "mụn nước thành chùm, thường chỉ một bên người",
+    "sau đó chảy nước rồi đóng mài"
+   ],
+   "duration": "Ban có thể mất tới 4 tuần mới lành; chỗ da đó có khi còn đau thêm vài tuần.",
+   "contagious": "Không lây zona cho người khác, nhưng người chưa từng bị hay chưa chích ngừa thủy đậu có thể bị **thủy đậu** từ bạn khi mụn nước còn chảy nước. Tránh gần phụ nữ mang thai chưa bị thủy đậu, người suy giảm miễn dịch và trẻ sơ sinh dưới 1 tháng; che kín vết ban.",
+   "do": [
+    "đi khám càng sớm càng tốt: thuốc kháng virus có tác dụng tốt nhất khi bắt đầu trong 3 ngày đầu nổi ban",
+    "giữ vùng da sạch, khô",
+    "mặc đồ rộng",
+    "chườm mát vài lần mỗi ngày"
+   ],
+   "dont": [
+    "dán băng dính vào mụn nước",
+    "mặc đồ thô ráp cọ vào ban"
+   ],
+   "doctor": [
+    "vừa nổi ban: khám trong 3 ngày đầu",
+    "ban ở mắt, mũi hoặc nhìn thay đổi: khám ngay trong ngày",
+    "đang mang thai, dưới 18 tuổi hoặc suy giảm miễn dịch"
+   ]
+  },
+  {
+   "id": "mouth_ulcer",
+   "title": "Nhiệt miệng",
+   "causes": "**Vì sao bị nhiệt miệng:** thường do cắn phải má; răng giả, niềng răng, miếng trám hay răng mẻ cọ vào; đứt hay bỏng khi ăn uống; không hợp thức ăn; bàn chải hoặc kem đánh răng gây rát; mệt, căng thẳng. Có khi do thay đổi nội tiết, di truyền, thiếu vi chất (sắt, kẽm, folic acid, vitamin B hoặc D), một số thuốc, hoặc mới bỏ thuốc lá. Nhiều vết cùng lúc có thể là dấu hiệu của bệnh khác, nên đi khám. Muốn biết có thiếu chất hay không thì cần bác sĩ khám và xét nghiệm, đừng tự đoán.",
+   "url": "https://www.nhs.uk/conditions/mouth-ulcers/",
+   "aliases": [
+    "nhiệt miệng",
+    "lở miệng",
+    "loét miệng",
+    "nổi nhiệt"
+   ],
+   "codes": [
+    "ulcers_on_tongue"
+   ],
+   "duration": "Thường tự lành trong 1–2 tuần.",
+   "contagious": "Nhiệt miệng không lây.",
+   "do": [
+    "dùng bàn chải lông mềm",
+    "uống đồ mát bằng ống hút, ăn đồ mềm",
+    "súc miệng nước muối loãng ấm rồi nhổ ra",
+    "hỏi dược sĩ về nước súc miệng hoặc gel giảm đau phù hợp"
+   ],
+   "dont": [
+    "đồ cay, mặn, chua, quá nóng",
+    "đồ cứng, giòn"
+   ],
+   "doctor": [
+    "quá 3 tuần chưa lành",
+    "to hơn mọi lần hoặc ở sâu gần họng",
+    "chảy máu, đỏ và đau tăng"
+   ]
+  },
+  {
+   "id": "cold_sore",
+   "title": "Mụn rộp ở môi (herpes môi)",
+   "url": "https://www.nhs.uk/conditions/cold-sores/",
+   "aliases": [
+    "mụn rộp",
+    "rộp môi",
+    "herpes môi",
+    "mụn nước ở môi",
+    "mụn nước quanh môi",
+    "mụn nước ở miệng"
+   ],
+   "codes": [],
+   "contagious": "Có. Lây qua chạm da từ lúc mới ngứa rát cho đến khi lành hẳn. Đừng hôn ai, nhất là em bé (rất nguy hiểm cho trẻ sơ sinh), và rửa tay sau khi chạm vào.",
+   "duration": "Thường tự hết trong khoảng 10 ngày.",
+   "do": [
+    "uống đủ nước",
+    "hỏi dược sĩ về kem kháng virus hoặc kem giảm đau, dùng càng sớm càng tốt",
+    "chấm nhẹ kem, rửa tay trước và sau",
+    "dùng son dưỡng chống nắng khi ra ngoài"
+   ],
+   "dont": [
+    "chạm vào vết rộp khi không cần",
+    "hôn người khác",
+    "ăn đồ chua, mặn nếu thấy rát"
+   ],
+   "doctor": [
+    "quá 10 ngày chưa lành",
+    "rất to hoặc rất đau",
+    "lợi sưng đau, loét trong miệng",
+    "đang mang thai, tiểu đường, hóa trị hoặc suy giảm miễn dịch"
+   ]
+  },
+  {
+   "id": "hypertension",
+   "title": "Cao huyết áp",
+   "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+   "aliases": [
+    "cao huyết áp",
+    "huyết áp cao",
+    "tăng huyết áp",
+    "tăng xông"
+   ],
+   "codes": [],
+   "do": [
+    "ăn cân đối, nhiều rau và trái cây",
+    "vận động đều, khoảng 150 phút mỗi tuần",
+    "giảm cân nếu thừa cân",
+    "đo huyết áp và ghi lại để đưa bác sĩ xem"
+   ],
+   "dont": [
+    "ăn mặn, nêm thêm muối",
+    "uống nhiều rượu bia, cà phê, trà đặc",
+    "hút thuốc",
+    "tự ngưng hay tự tăng thuốc huyết áp"
+   ],
+   "doctor": [
+    "đo ở nhà thường từ 135/85 trở lên",
+    "hay nhức đầu, nhìn mờ",
+    "đau ngực từng cơn"
+   ],
+   "emergency": [
+    "đau ngực không hết, lan tay, cổ, hàm",
+    "khó thở, vã mồ hôi",
+    "yếu hoặc tê một bên, nói khó"
+   ]
+  },
+  {
+   "id": "motion_sickness",
+   "title": "Say tàu xe",
+   "url": "https://www.nhs.uk/conditions/motion-sickness/",
+   "aliases": [
+    "say xe",
+    "say tàu xe",
+    "say tàu",
+    "say sóng"
+   ],
+   "codes": [],
+   "do": [
+    "ngồi ghế trước xe, hoặc giữa tàu",
+    "nhìn vào một điểm cố định ở xa như đường chân trời",
+    "mở cửa cho thoáng, nhắm mắt thở chậm",
+    "đi xa thì nghỉ giữa chặng",
+    "thử gừng (trà, kẹo gừng)",
+    "hỏi dược sĩ về thuốc hoặc miếng dán chống say phù hợp"
+   ],
+   "dont": [
+    "đọc sách, xem điện thoại, xem phim khi xe chạy",
+    "ăn no, đồ cay hoặc uống rượu bia ngay trước chuyến đi"
+   ]
+  },
+  {
    "id": "conjunctivitis",
    "title": "Đau mắt đỏ",
    "url": "https://www.nhs.uk/conditions/conjunctivitis/",
@@ -617,6 +996,12 @@
    ],
    "codes": [
     "eye_redness"
+   ],
+   "signs": [
+    "mắt đỏ, thường cả hai bên",
+    "cộm, rát như có cát",
+    "có ghèn dính mi",
+    "ngứa, chảy nước mắt"
    ],
    "duration": "Thường tự đỡ sau khoảng 2 tuần.",
    "contagious": "Loại đau mắt đỏ có ghèn, cộm thường lây; loại do dị ứng thì không. Không dùng chung khăn, gối, rửa tay thường xuyên.",
@@ -636,6 +1021,74 @@
     "trẻ dưới 30 ngày tuổi bị đỏ mắt"
    ],
    "emergency": []
+  },
+  {
+   "id": "eczema",
+   "title": "Chàm, viêm da tiếp xúc",
+   "url": "https://www.nhs.uk/conditions/contact-dermatitis/",
+   "aliases": [
+    "bị chàm",
+    "nổi chàm",
+    "viêm da tiếp xúc",
+    "khô da",
+    "da khô",
+    "nứt nẻ",
+    "khô nứt",
+    "da tay khô"
+   ],
+   "codes": [],
+   "signs": [
+    "da ngứa, khô, nứt nẻ, có khi phồng rộp",
+    "da đỏ, hoặc sậm, tím, xám ở người da ngăm",
+    "hay gặp nhất ở tay và mặt"
+   ],
+   "contagious": "Chàm và viêm da tiếp xúc không lây (NHS): bạn không bị lây từ người khác và cũng không lây cho họ. Nấm da hay ghẻ cũng gây ngứa, bong da mà lại lây được, nên cần bác sĩ nhìn trực tiếp mới phân biệt được.",
+   "do": [
+    "rửa sạch da bằng nước ấm ngay sau khi chạm chất gây kích ứng",
+    "bôi kem dưỡng ẩm thường xuyên, bôi nhiều",
+    "đeo găng khi rửa chén, giặt đồ, thỉnh thoảng tháo ra vì mồ hôi làm nặng hơn",
+    "đổi sản phẩm đang làm da kích ứng; hỏi dược sĩ khi khó chịu"
+   ],
+   "dont": [
+    "gãi",
+    "tiếp tục dùng thứ làm da rát, ngứa"
+   ],
+   "doctor": [
+    "kéo dài, hay tái lại hoặc nặng",
+    "rỉ nước, đóng vảy mủ, sưng, nóng, đau hoặc kèm sốt"
+   ],
+   "emergency": []
+  },
+  {
+   "id": "hiccups",
+   "title": "Nấc cụt",
+   "url": "https://www.nhs.uk/symptoms/hiccups/",
+   "aliases": [
+    "nấc cụt",
+    "bị nấc",
+    "nấc hoài"
+   ],
+   "codes": [],
+   "causes": "**Vì sao bị nấc:** có thể do căng thẳng, cảm xúc mạnh như phấn khích, hoặc do ăn uống. Hiếm khi, nấc quá 48 giờ là do một bệnh hay một thuốc đang dùng.",
+   "duration": "Thường chỉ kéo dài vài phút.",
+   "do": [
+    "thử nín thở một lúc ngắn",
+    "nhấp từng ngụm nước lạnh",
+    "co gối lên ngực và cúi người ra trước",
+    "thở vào túi giấy (không trùm qua đầu)",
+    "nuốt một ít đường cát",
+    "cắn miếng chanh hoặc nếm chút giấm (các cách này không chắc có tác dụng với mọi người)"
+   ],
+   "dont": [
+    "uống rượu bia, nước có ga hoặc đồ nóng",
+    "nhai kẹo cao su hay hút thuốc",
+    "ăn cay, ăn quá nhanh",
+    "ăn uống đồ thật lạnh ngay sau đồ nóng"
+   ],
+   "doctor": [
+    "nấc kéo dài quá 48 giờ",
+    "hay tái lại và làm ảnh hưởng sinh hoạt"
+   ]
   }
  ]
 }

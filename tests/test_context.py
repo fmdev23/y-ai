@@ -449,6 +449,54 @@ class LiveFindingTests(unittest.TestCase):
         self.assertIn("paracetamol hồi sáng", replies[2])
 
 
+class ModelWarningTests(unittest.TestCase):
+    """What the model may add, the app must not lose."""
+
+    def test_a_model_warning_survives_the_facts_it_also_found(self):
+        def understand(message, conv, deadline=None):
+            data = {"act": "health_report", "details": [], "risk": "none",
+                    "findings": [{"code": "shortness_of_breath", "state": "present", "who": "self", "quote": "thở hư hư", "of": -1}],
+                    "danger": [{"kind": "breathing", "who": "self", "quote": "thở hư hư, xịt thuốc cũng không hoặc"}]}
+            return intake.decode(json.dumps(data), message), {"status": "ok", "provider": "test"}
+
+        with patch("intake.active", return_value=True), patch("intake.understand", understand), \
+                patch("providers.chat_configuration", return_value={
+                    "provider": "semantic", "cloud_chat": True, "semantic_enabled": True, "semantic_automatic": True,
+                    "groq_ready": True, "model": "test", "mode": "semantic"}), \
+                patch("companion.active", return_value=False), patch("app.claim_cloud_attempt", return_value=True):
+            client, _ = talk(["Em bị hen, thở hư hư, xịt thuốc cũng không hoặc"])
+        case = client.get("/api/case").get_json()
+        self.assertIn("shortness_of_breath", case["facts"])
+        self.assertTrue(case["safety"]["urgent"], case["safety"])
+        self.assertIn("severe_breathing_difficulty", case["safety"]["flags"])
+
+
+class UnseenWordingTests(unittest.TestCase):
+    """Gaps found in the fourth batch of generated sentences (L-298..L-300)."""
+
+    def flags(self, text):
+        return assess_safety(text, new_conversation())["flags"]
+
+    def test_new_everyday_wording(self):
+        for text, flag in (("đau ngực dữ dội", "chest_pain_high_risk"), ("Ngực ông đau lan sang vai, cổ", "chest_pain_high_risk"),
+                           ("Bố bị dao cắt đứt cả ngón tay ở nhà", "severed_or_stabbed"),
+                           ("trễ kinh 3 tuần, bụng dưới đau quặn, choáng", "pregnancy_emergency"),
+                           ("bé hóc thức ăn khó thở", "choking_or_airway_obstruction"),
+                           ("bố nói muốn làm hại bản thân", "self_harm_risk")):
+            self.assertIn(flag, self.flags(text), text)
+
+    def test_near_misses_stay_quiet(self):
+        for text in ("đau ngực nhẹ", "đau ngực, còn đầu thì nhức dữ dội", "trễ kinh mấy ngày, không đau gì",
+                     "tui không muốn làm hại bản thân", "đứt tay chút xíu khi gọt trái cây"):
+            self.assertEqual(self.flags(text), [], text)
+
+    def test_wanting_to_ask_does_not_hide_what_was_told(self):
+        for text in ("tự nhiên nói khó, tui muốn hỏi", "đau ngực dữ dội, tui muốn hỏi", "tui muốn hỏi, đau ngực dữ dội quá"):
+            self.assertTrue(self.flags(text), text)
+        for text in ("tui muốn hỏi đau ngực có nguy hiểm không", "tôi muốn hỏi về triệu chứng đột quỵ"):
+            self.assertEqual(self.flags(text), [], text)
+
+
 class DangerQuestionTests(unittest.TestCase):
     """The local classifier asks; it never declares."""
 

@@ -27,8 +27,10 @@ _EXPLICIT_EPISODE = re.compile(
 _NEGATED = re.compile(r"\b(?:khong|chang|chua)(?: (?:phai|bi|dau|thay|co|he))*\s*$")
 _FREQUENCY = re.compile(r"\b(?:(?:\d+|mot|hai|ba|bon|nam|vai) lan moi (?:ngay|tuan)|tung con|lau lau|thinh thoang)\b")
 _ABDOMINAL_REGIONS = (
+    # "Quanh rốn, giờ chạy xuống bên phải dưới": where it is now, not where it began.
+    (r"\b(?:chay|chuyen|lan|doi|don|xuong|qua)\b.{0,20}\b(?:ben phai (?:phia |o )?duoi|duoi (?:o )?(?:ben )?phai|ho chau phai)\b", "bụng dưới bên phải"),
     (r"\b(?:ha vi|(?:vung )?(?:bung )?duoi)(?: o)? ben phai\b|\bben phai (?:o )?(?:vung )?bung duoi\b", "bụng dưới bên phải"),
-    (r"\b(?:tren ron|thuong vi)\b", "trên rốn"),
+    (r"\b(?:tren ron|thuong vi|bung tren)\b", "trên rốn"),
     (r"\b(?:quanh|qanh|vung) ron\b", "quanh rốn"),
     (r"\b(?:duoi ron|bung duoi|ha vi)\b", "bụng dưới"),
 )

@@ -394,7 +394,7 @@
   "sleep": {
    "label": "giấc ngủ",
    "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
-   "urgent": "có ý nghĩ làm đau bản thân",
+   "urgent": "lúc nào đó bạn nảy ra ý nghĩ làm đau bản thân (đừng chịu một mình, hãy nói với người thân)",
    "soon": "khó ngủ nhiều tháng hoặc ảnh hưởng sinh hoạt ban ngày",
    "note": "giờ đi ngủ và thức, cà phê, điện thoại, chuyện đang lo",
    "fields": [

@@ -779,6 +779,99 @@
       "checked_on": "2026-12-29"
     },
     {
+      "id": "indigestion_pattern",
+      "family": "digestive",
+      "disease": "indigestion_concern",
+      "name": "Khó tiêu, cần xem có loét dạ dày không",
+      "required": [
+        "abdominal_discomfort"
+      ],
+      "any": [
+        "bloating",
+        "acidity",
+        "nausea"
+      ],
+      "exclude": [
+        "diarrhea",
+        "constipation",
+        "bloody_stool",
+        "fever",
+        "high_fever",
+        "vomiting",
+        "burning_urination"
+      ],
+      "no_prompt": true,
+      "assessment": "Khó chịu vùng bụng kèm đầy hơi, ợ nóng hoặc buồn nôn có thể phù hợp với **khó tiêu**. Đau rát, cồn cào bụng trên tái đi tái lại cũng có thể gặp trong **loét dạ dày**, cần khám mới phân biệt được.",
+      "next_step": "Bớt cà phê, rượu bia, đồ cay và nhiều dầu mỡ, không ăn sát giờ ngủ, không tự uống thuốc giảm đau loại kháng viêm; có thể hỏi dược sĩ. Đi khám nếu cứ tái lại, đau tăng, sụt cân, chán ăn, mau no hoặc nuốt khó. Gọi 115 hoặc đến cấp cứu nếu ói ra máu hay như bã cà phê, phân đen, đau bụng dữ dội.",
+      "sources": [
+        "https://www.nhs.uk/conditions/indigestion/",
+        "https://www.nhs.uk/conditions/stomach-ulcer/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "indigestion_upper_pattern",
+      "family": "digestive",
+      "disease": "indigestion_concern",
+      "name": "Khó tiêu, cần xem có loét dạ dày không",
+      "required": [
+        "abdominal_discomfort"
+      ],
+      "exclude": [
+        "diarrhea",
+        "constipation",
+        "bloody_stool",
+        "fever",
+        "high_fever",
+        "vomiting",
+        "burning_urination"
+      ],
+      "no_prompt": true,
+      "assessment": "Đau hoặc khó chịu vùng bụng trên có thể phù hợp với **khó tiêu**. Đau rát, cồn cào bụng trên tái đi tái lại cũng có thể gặp trong **loét dạ dày**, cần khám mới phân biệt được.",
+      "next_step": "Bớt cà phê, rượu bia, đồ cay và nhiều dầu mỡ, không ăn sát giờ ngủ, không tự uống thuốc giảm đau loại kháng viêm; có thể hỏi dược sĩ. Đi khám nếu cứ tái lại, đau tăng, sụt cân, chán ăn, mau no hoặc nuốt khó. Gọi 115 hoặc đến cấp cứu nếu ói ra máu hay như bã cà phê, phân đen, đau bụng dữ dội.",
+      "sources": [
+        "https://www.nhs.uk/conditions/indigestion/",
+        "https://www.nhs.uk/conditions/stomach-ulcer/"
+      ],
+      "checked_on": "2026-12-29",
+      "profile_any": {
+        "abdominal_location": [
+          "trên rốn"
+        ]
+      }
+    },
+    {
+      "id": "upper_pain_pattern",
+      "family": "digestive",
+      "disease": "indigestion_concern",
+      "name": "Khó tiêu, cần xem có loét dạ dày không",
+      "required": [
+        "abdominal_pain"
+      ],
+      "exclude": [
+        "diarrhea",
+        "constipation",
+        "bloody_stool",
+        "fever",
+        "high_fever",
+        "vomiting",
+        "burning_urination"
+      ],
+      "no_prompt": true,
+      "assessment": "Đau hoặc khó chịu vùng bụng trên có thể phù hợp với **khó tiêu**. Đau rát, cồn cào bụng trên tái đi tái lại cũng có thể gặp trong **loét dạ dày**, cần khám mới phân biệt được.",
+      "next_step": "Bớt cà phê, rượu bia, đồ cay và nhiều dầu mỡ, không ăn sát giờ ngủ, không tự uống thuốc giảm đau loại kháng viêm; có thể hỏi dược sĩ. Đi khám nếu cứ tái lại, đau tăng, sụt cân, chán ăn, mau no hoặc nuốt khó. Gọi 115 hoặc đến cấp cứu nếu ói ra máu hay như bã cà phê, phân đen, đau bụng dữ dội.",
+      "sources": [
+        "https://www.nhs.uk/conditions/indigestion/",
+        "https://www.nhs.uk/conditions/stomach-ulcer/"
+      ],
+      "checked_on": "2026-12-29",
+      "profile_any": {
+        "abdominal_location": [
+          "trên rốn"
+        ]
+      }
+    },
+    {
       "id": "constipation_pattern",
       "family": "digestive",
       "disease": "constipation",
@@ -832,7 +925,7 @@
         },
         {
           "field": "impact",
-          "text": "Tình trạng này ảnh hưởng đến ngủ, ăn uống hoặc làm việc của bạn như thế nào?"
+          "text": "Chuyện này có ảnh hưởng tới giấc ngủ, ăn uống hay công việc của bạn không?"
         }
       ]
     },

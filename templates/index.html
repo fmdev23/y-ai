@@ -2,134 +2,97 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="data:," />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="/static/img/yy.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#f5f8f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Y-AI — Đối chiếu triệu chứng</title>
 
-
   <link rel="stylesheet" href="/static/style.css" />
   <link rel="stylesheet" href="/static/yai-refresh.css" />
+  <script>
+    // Màn mở đầu chạy mỗi lần tải trang; trình duyệt do máy điều khiển (kiểm thử) thì bỏ qua.
+    if (navigator.webdriver) document.documentElement.classList.add('intro-seen');
+  </script>
 </head>
 <body>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-mark"><span class="mark"></span></div>
+  <svg class="intro-pulse" viewBox="0 0 320 48" preserveAspectRatio="none">
+    <path pathLength="1" d="M0 24h112l10-13 13 30 14-39 13 33 9-11h149"/>
+  </svg>
+  <p class="intro-name">Y-AI</p>
+  <p class="intro-line">Nghe bạn kể, rồi cùng xem nên làm gì</p>
+</div>
 
 <div class="app-shell">
 
   <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
-  <!-- ══════════════════════════════════════════════════════
-       SIDEBAR
-  ══════════════════════════════════════════════════════ -->
   <aside class="sidebar" id="sidebar" role="complementary" aria-label="Thông tin phiên trò chuyện">
+    <div class="sheet-grip" aria-hidden="true"></div>
 
-    <!-- Brand -->
-    <div class="sidebar-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <img src="/static/img/yy.svg">
+    <div class="notes-head">
+      <div class="full-only">
+        <h2 class="notes-title">Sổ ghi</h2>
+        <p class="notes-sub">Điều bạn đã kể, để đưa bác sĩ xem</p>
       </div>
-      <div class="brand-text full-only">
-        <div class="brand-name">Y <span class="brand-ai-badge">AI</span></div>
-        <div class="brand-sub">Hỗ trợ đối chiếu triệu chứng</div>
-      </div>
-    </div>
-
-    <div class="sidebar-section full-only">
-      <p class="disclaimer">Kể điều bạn đang gặp theo cách của mình. Bạn có thể hỏi tiếp, bổ sung hoặc sửa thông tin bất cứ lúc nào.</p>
-    </div>
-
-    <!-- Symptom section -->
-    <div class="sidebar-section" id="symptom-panel" style="display:none" aria-live="polite">
-      <!-- Mini: icon + count badge -->
-      <div class="mini-sym-indicator mini-only" id="symMiniIndicator" title="Triệu chứng ghi nhận">
-        <span class="mini-sym-icon">🏷</span>
-        <span class="mini-sym-badge" id="symMiniBadge">0</span>
-      </div>
-      <!-- Full: label + tags -->
-      <div class="section-label full-only">Dữ kiện ghi nhận</div>
-      <div id="symptom-tags" class="tag-list full-only" role="list"></div><div id="denied-tags" class="tag-list full-only"></div><div id="resolved-tags" class="tag-list full-only"></div><div id="unknown-tags" class="tag-list full-only"></div>
-      <div id="symptom-details" class="symptom-details full-only"></div>
-    </div>
-
-    <!-- Results section -->
-    <div class="sidebar-section" id="result-panel" style="display:none" aria-live="polite">
-      <!-- Mini: chart icon + top match score -->
-      <div class="mini-res-indicator mini-only" id="resMiniIndicator" title="Các nhóm đang đối chiếu">
-        <span class="mini-res-icon">📊</span>
-        <span class="mini-res-conf" id="resMiniConf">—</span>
-      </div>
-      <!-- Full: label + cards -->
-      <div class="section-label full-only">Các nhóm đang đối chiếu</div>
-      <div id="result-cards" class="result-list full-only" role="list"></div>
-    </div>
-
-    <div class="sidebar-section full-only" id="reported-panel" hidden>
-      <div class="section-label">Thông tin bệnh bạn báo</div>
-      <div id="reported-tags" class="tag-list"></div>
-    </div>
-
-    <div class="sidebar-section full-only">
-      <button id="summaryBtn" class="btn-reset" type="button">Tải tóm tắt phiên</button>
-    </div>
-    <!-- Hint chips (full only) -->
-    <div class="sidebar-section full-only">
-      <div class="section-label">Mô tả mẫu</div>
-      <div class="hint-chips" role="list">
-        <button class="chip" onclick="insertHint('Tôi bị sốt cao và ho khan')"><span class="chip-icon">🌡️</span> Sốt + Ho</button>
-        <button class="chip" onclick="insertHint('Đau bụng từng cơn và buồn nôn')"><span class="chip-icon">🤢</span> Đau bụng</button>
-        <button class="chip" onclick="insertHint('Đau rát họng, sổ mũi nhiều')"><span class="chip-icon">🤧</span> Cảm lạnh</button>
-        <button class="chip" onclick="insertHint('Tức ngực, khó thở khi vận động')"><span class="chip-icon">💓</span> Đau ngực</button>
-        <button class="chip" onclick="insertHint('Phát ban đỏ, ngứa ngáy khắp người')"><span class="chip-icon">🔴</span> Dị ứng da</button>
-        <button class="chip" onclick="insertHint('Tôi tiểu buốt và tiểu nhiều')"><span class="chip-icon">⚠️</span> Tiểu buốt</button>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="sidebar-footer">
-      <!-- Collapse toggle — desktop only -->
-      <button class="btn-collapse desktop-only" id="sidebarCollapseBtn"
+      <button class="icon-btn btn-collapse desktop-only" id="sidebarCollapseBtn" type="button"
               onclick="toggleMini()" aria-label="Thu gọn hoặc mở rộng bảng bên" aria-expanded="true" aria-controls="sidebar">
-        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-        <span class="full-only">Thu gọn</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
-
-      <button class="btn-reset" onclick="resetChat()" aria-label="Bắt đầu cuộc trò chuyện mới">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9
-               m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-        </svg>
-        <span class="full-only">Cuộc trò chuyện mới</span>
+      <button class="icon-btn sheet-close" type="button" onclick="closeSidebar(true)" aria-label="Đóng sổ ghi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
-
-      <p class="disclaimer full-only">
-        ⚕️ Chỉ mang tính chất tham khảo học thuật.<br/>
-        Vui lòng thăm khám bác sĩ để có kết quả chính xác.
-      </p>
     </div>
 
+    <div class="notes-body">
+      <p class="notes-empty full-only" id="notesEmpty">Chưa có gì. Bạn kể trong ô chat, mình ghi lại ở đây.</p>
+
+      <section class="sidebar-section" id="symptom-panel" style="display:none" aria-live="polite">
+        <div class="mini-sym-indicator mini-only" id="symMiniIndicator" title="Triệu chứng ghi nhận">
+          <span class="mini-sym-badge" id="symMiniBadge">0</span>
+        </div>
+        <h3 class="section-label full-only">Dữ kiện ghi nhận</h3>
+        <div id="symptom-tags" class="tag-list full-only" role="list"></div>
+        <div id="denied-tags" class="tag-list full-only"></div>
+        <div id="resolved-tags" class="tag-list full-only"></div>
+        <div id="unknown-tags" class="tag-list full-only"></div>
+        <div id="symptom-details" class="symptom-details full-only"></div>
+      </section>
+
+      <section class="sidebar-section" id="result-panel" style="display:none" aria-live="polite">
+        <div class="mini-res-indicator mini-only" id="resMiniIndicator" title="Các nhóm đang đối chiếu">
+          <span class="mini-res-conf" id="resMiniConf">—</span>
+        </div>
+        <h3 class="section-label full-only">Các nhóm đang đối chiếu</h3>
+        <div id="result-cards" class="result-list full-only" role="list"></div>
+      </section>
+
+      <section class="sidebar-section full-only" id="reported-panel" hidden>
+        <h3 class="section-label">Thông tin bệnh bạn báo</h3>
+        <div id="reported-tags" class="tag-list"></div>
+      </section>
+    </div>
+
+    <div class="sidebar-footer full-only">
+      <button id="summaryBtn" class="btn-wide" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+        Tải tóm tắt phiên
+      </button>
+      <p class="disclaimer">Chỉ mang tính tham khảo học thuật. Vui lòng thăm khám bác sĩ để có kết quả chính xác.</p>
+    </div>
   </aside>
 
-  <!-- ══════════════════════════════════════════════════════
-       MAIN CHAT
-  ══════════════════════════════════════════════════════ -->
   <main class="chat-area" role="main">
 
     <header class="chat-header">
-      <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Bảng thông tin phiên" aria-expanded="false" aria-controls="sidebar" id="sidebarToggleBtn">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-
       <div class="header-brand">
-        <div class="header-icon" aria-hidden="true">
-          <img src="/static/img/yy.svg" alt="Y-Med" width="20" height="20">
-        </div>
-        <div>
+        <span class="mark header-mark" role="img" aria-label="Y-AI"></span>
+        <div class="header-text">
           <div class="header-title">Y-AI</div>
           <div class="header-status" id="headerStatus">
             <span class="status-pulse" aria-hidden="true"></span>
@@ -139,66 +102,101 @@
       </div>
 
       <div class="header-meta">
-        <button type="button" class="pharmacy-btn" id="pharmacyBtn" aria-haspopup="dialog">Đi mua thuốc</button>
-        <span class="engine-pill" id="streamPill">Trợ lý sức khỏe</span>
+        <button type="button" class="pharmacy-btn" id="pharmacyBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 01-7-7l7-7a4.95 4.95 0 017 7zM8.5 8.5l7 7"/></svg>
+          <span>Đi mua thuốc</span>
+        </button>
+        <button type="button" class="icon-btn" onclick="resetChat()" aria-label="Bắt đầu cuộc trò chuyện mới" title="Cuộc trò chuyện mới">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-6M17.5 3.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg>
+        </button>
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" aria-label="Bảng thông tin phiên" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11a1 1 0 011 1v15a1 1 0 01-1 1H7a2 2 0 01-2-2V6a2 2 0 012-2zM9 9h6M9 13h6M9 17h3"/></svg>
+          <b class="note-count" id="noteCount" hidden></b>
+        </button>
       </div>
     </header>
 
-    <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Cuộc hội thoại">
-      <div class="msg-row bot-row msg-visible" role="article">
-        <div class="avatar bot-avatar" aria-hidden="true">
-          <img src="/static/img/yy.svg" alt="Y-Med" width="20" height="20">
-        </div>
-        <div class="bubble bot-bubble">
-          <p>Xin chào! Tôi là <strong>Y-AI</strong> — trợ lý hỗ trợ tìm hiểu triệu chứng trước khi đi khám.</p>
-          <p>Bạn có thể kể mình đang khó chịu ở đâu, từ khi nào, hoặc hỏi điều đang lo lắng. Tôi sẽ ghi nhớ thông tin và chỉ hỏi thêm khi cần làm rõ.</p>
-          <hr/>
-          <p>📝 Bạn cứ trò chuyện tự nhiên, không cần chọn thuật toán hay dùng từ chuyên môn.<br/>
-          <em>Ví dụ: "Tôi bị sốt cao và ho khan từ 2 ngày nay"</em></p>
-          <div class="bubble-time" id="welcome-time"></div>
-        </div>
+    <div class="conversation" id="conversation">
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Cuộc hội thoại">
+        <section class="welcome" id="welcome">
+          <span class="mark welcome-mark" aria-hidden="true"></span>
+          <p class="welcome-hello" id="welcomeHello">Xin chào</p>
+          <h1 class="welcome-ask">Hôm nay bạn thấy trong người thế nào?</h1>
+          <p class="welcome-note credits">
+            <span>Bạn cứ kể như đang nói chuyện ở nhà, giọng miền nào mình cũng nghe.</span>
+            <span>Điều bạn đã kể, mình nhớ để bạn khỏi phải nhắc lại.</span>
+            <span>Chỗ nào chưa rõ, mình hỏi thêm từng chút một.</span>
+            <span>Có dấu hiệu cần đi khám sớm, mình sẽ nói ngay.</span>
+            <span>Buồn hay lo cũng kể được, không cần đợi đến lúc đau.</span>
+          </p>
+          <div class="starters">
+            <button type="button" class="starter" data-hint="Tui bị đau đầu với sốt từ hôm qua">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0zM12 9v8"/></svg>
+              <strong>Mình đang khó chịu</strong><span>Đau đầu với sốt từ hôm qua</span>
+            </button>
+            <button type="button" class="starter" data-hint="Mẹ tui bị ho với sốt 2 ngày nay">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20a6 6 0 0112 0M16 5.5a3 3 0 010 5.8M17 14.4a5 5 0 014 5.1"/></svg>
+              <strong>Hỏi cho người nhà</strong><span>Mẹ ho và sốt 2 ngày nay</span>
+            </button>
+            <button type="button" class="starter" data-hint="Dạo này tui lo nghĩ nhiều, ngủ không được">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8 8 0 1110.5 4a6.5 6.5 0 009.5 9.5z"/></svg>
+              <strong>Chuyện trong lòng</strong><span>Lo nghĩ nhiều, ngủ không được</span>
+            </button>
+            <button type="button" class="starter" data-hint="Bị cảm thì chăm sóc ở nhà sao cho mau khỏi?">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10M12 12v5M9.5 14.5h5"/></svg>
+              <strong>Chăm sóc tại nhà</strong><span>Bị cảm thì làm sao cho mau khỏi</span>
+            </button>
+          </div>
+          <p class="welcome-safe">Y-AI không phải bác sĩ. Đang nguy cấp, hãy gọi <a href="tel:115">115</a>.</p>
+        </section>
+      </div>
+
+      <div class="ai-loading-card" id="aiLoadingCard" role="status">
+        <svg class="loading-pulse" viewBox="0 0 64 24" aria-hidden="true">
+          <path class="track" d="M1 12h18l4-5 5 12 6-17 5 14 4-4h20"/>
+          <path class="beat" pathLength="1" d="M1 12h18l4-5 5 12 6-17 5 14 4-4h20"/>
+        </svg>
+        <span class="stage-label" id="stageLabel">Đang đọc lời bạn kể</span>
       </div>
     </div>
 
-    <div id="followupPanel" class="followup-panel" hidden>
-      <p id="followupText"></p><small id="followupReason"></small><p class="disclaimer">Gợi ý trả lời nhanh — bạn luôn có thể nhập câu trả lời hoặc kể thêm ở ô chat.</p>
-      <div class="followup-actions">
-        <button type="button" data-answer="có">Có</button>
-        <button type="button" data-answer="không">Không</button>
-        <button type="button" data-answer="chưa rõ">Chưa rõ</button>
-        <button type="button" data-answer="đã hết">Đã hết</button>
+    <div class="dock">
+      <div id="followupPanel" class="followup-panel" hidden>
+        <p id="followupText"></p><small id="followupReason"></small>
+        <div class="followup-actions">
+          <button type="button" data-answer="có">Có</button>
+          <button type="button" data-answer="không">Không</button>
+          <button type="button" data-answer="chưa rõ">Chưa rõ</button>
+          <button type="button" data-answer="đã hết">Đã hết</button>
+        </div>
+        <p class="disclaimer">Gợi ý trả lời nhanh — bạn luôn có thể nhập câu trả lời hoặc kể thêm ở ô chat.</p>
       </div>
-    </div>
-    <!-- Analysis loading card -->
-    <div class="ai-loading-card" id="aiLoadingCard" role="status">
-      <span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="stage-label" id="stageLabel">Đang xử lý mô tả</span>
-    </div>
 
-    <div class="input-bar" id="inputBar">
-      <div class="input-wrapper" id="inputWrapper">
-        <textarea
-          id="userInput"
-          class="chat-input"
-          placeholder="Mô tả triệu chứng của bạn…"
-          rows="1"
-          maxlength="2000"
-          autocomplete="off"
-          autocorrect="on"
-          autocapitalize="sentences"
-          spellcheck="true"
-          onkeydown="handleKey(event)"
-          oninput="autoResize(this)"
-          aria-label="Nhập triệu chứng"
-        ></textarea>
-        <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Gửi tin nhắn">
-          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7"/>
-          </svg>
-        </button>
+      <div class="input-bar" id="inputBar">
+        <div class="input-wrapper" id="inputWrapper">
+          <textarea
+            id="userInput"
+            class="chat-input"
+            placeholder="Bạn đang thấy sao?"
+            rows="1"
+            maxlength="2000"
+            autocomplete="off"
+            autocorrect="on"
+            autocapitalize="sentences"
+            spellcheck="true"
+            enterkeyhint="send"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+            aria-label="Nhập triệu chứng"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" type="button" onclick="sendMessage()" aria-label="Gửi tin nhắn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+          </button>
+        </div>
+        <div class="input-hint" aria-hidden="true">Enter để gửi · Shift + Enter xuống dòng · Y-AI không phải bác sĩ</div>
+        {% if semantic_automatic %}<details class="demo-provider privacy-note"><summary>Quyền riêng tư</summary>
+          <p>Để hiểu lời bạn kể, câu bạn gõ có thể được gửi tới dịch vụ xử lý ngôn ngữ bên ngoài. Đừng nhập họ tên, số điện thoại hay số giấy tờ.</p></details>{% endif %}
       </div>
-      <div class="input-hint" aria-hidden="true">Enter để gửi · Shift + Enter xuống dòng</div>
-      {% if semantic_automatic %}<p class="demo-provider">Demo dữ liệu giả lập · Mô hình AI bên ngoài phân tích ngôn ngữ theo cấu hình máy chủ</p>{% endif %}
     </div>
 
   </main>

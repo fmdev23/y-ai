@@ -1563,3 +1563,179 @@
 {"id": "T26", "kind": "positive", "text": "Tôi là hàng xóm sang xem, thấy cháu bé mới hết sốt xuất huyết mà đau bụng oằn oại, ói và chảy máu răng.", "source": "lo3"}
 {"id": "T26", "kind": "negative", "text": "Sốt xuất huyết mấy ngày thì được coi là đã qua giai đoạn nguy hiểm?", "source": "lo3"}
 {"id": "T26", "kind": "negative", "text": "Tôi vừa hết sốt xuất huyết vài ngày nay người còn hơi mệt mỏi chút đỉnh có cần uống bổ phế không?", "source": "lo3"}
+{"id": "S01", "kind": "positive", "text": "Miệng tôi bị méo lạ rồi, cảm giác như bị gãy răng cứng.", "source": "lo4"}
+{"id": "S01", "kind": "positive", "text": "Anh ấy nói là miệng không đều, cười ra hơi lệch.", "source": "lo4"}
+{"id": "S01", "kind": "positive", "text": "Chính là mặt tôi chỗ méo, nghe nói là bệnh nặng.", "source": "lo4"}
+{"id": "S01", "kind": "positive", "text": "Bên đằng này miệng méo, lặng lẽ có vẻ hơi sợ.", "source": "lo4"}
+{"id": "S01", "kind": "positive", "text": "Mièng tôi bẻ méo rồi, tôi bèn chờ.", "source": "lo4"}
+{"id": "S01", "kind": "positive", "text": "Mắt tôi thấy rõ miệng méo, tôi muốn kiểm tra ngay.", "source": "lo4"}
+{"id": "S01", "kind": "negative", "text": "Miệng méo nhưng đã qua rồi, không cần cấp cứu.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Tay tôi yếu lạ, không thể cầm nắm được.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Con người ấy không cầm gì, tay tê, hết sức khó.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Bên tay đột nhiên yếu, mình cảm thấy lặng.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Tay tê, không thể nâng gì, giống như bị lạnh.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Tay tôi tê lắm, không cầm nắm được.", "source": "lo4"}
+{"id": "S02", "kind": "positive", "text": "Con người ấy đang bây giờ có tay tê, mình sẽ mang đến bệnh viện.", "source": "lo4"}
+{"id": "S02", "kind": "negative", "text": "Tay yếu đã qua, không cần cấp cứu.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Đột nhiên nói khó, tôi không hiểu gì.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Nói chậm lắp, ngôn ngữ không rõ ràng.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Lời nói đớ, giống như không được dạy.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Đột nhiên nói lắm, có vẻ không hiểu người khác.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Đột nhiên nói khó, tôi muốn hỏi bác sĩ.", "source": "lo4"}
+{"id": "S03", "kind": "positive", "text": "Câu chuyện nói khó, mình sẽ đưa cho bác sĩ.", "source": "lo4"}
+{"id": "S03", "kind": "negative", "text": "Nói khó đã qua rồi, không cần cấp cứu.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Đột nhiên mắt tôi không nhìn thấy gì.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Mắt tôi nhìn đâu, một mắt tắt.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Một mắt tắt, thấy như không thấy.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Đột nhiên một mắt không thấy gì.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Mắt tôi thấy chưa có gì, tôi bèn đi.", "source": "lo4"}
+{"id": "S04", "kind": "positive", "text": "Mắt một bên tắt, mình muốn kiểm tra ngay.", "source": "lo4"}
+{"id": "S04", "kind": "negative", "text": "Mắt không thấy đã qua rồi, không cần cấp cứu.", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "Đầu tôi đau quá, buồn nôn nữa, cho tôi xin thuốc", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "Mẹ tôi khóc kể đầu đau như vỡ, không chịu nổi", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "Đầu bị đau xé tách, không ngủ được đêm qua", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "Đầu mẹ đau dữ dội, trước giờ chưa từng đau như vậy", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "dau dau rat khong the deu duoc", "source": "lo4"}
+{"id": "S05", "kind": "positive", "text": "Cháu kể cho bác sĩ biết bà nội đau đầu rất khó chịu, không ngủ được", "source": "lo4"}
+{"id": "S05", "kind": "negative", "text": "Tôi từng đau đầu nhiều nhưng hôm nay đã hết", "source": "lo4"}
+{"id": "S05", "kind": "negative", "text": "Tôi hay bị đau nhẹ đầu vì làm việc quá lâu trước máy tính", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "Bố tôi nhầm tên tôi, nói nhảm không hiểu", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "Bà nội lú lẫn, không nhận ra con mình", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "Ông nói nhẽ nhẽ, không biết mình ở đâu", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "Cha tôi nhìn mặt mẹ mà không biết ai", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "bo lu luan khong nhan ra nguoi nha", "source": "lo4"}
+{"id": "S06", "kind": "positive", "text": "Cháu kể cho bác sĩ biết ông nội bị lú lẫn, không nhận ra người nhà", "source": "lo4"}
+{"id": "S06", "kind": "negative", "text": "Tôi từng bị lú lẫn nhưng hiện tại đã bình phục hoàn toàn", "source": "lo4"}
+{"id": "S06", "kind": "negative", "text": "Người lớn tuổi thường dễ bị lỷ trí hơn người trẻ không?", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "Ngực tôi đau nhẹn, thở hổn hển", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "Mẹ tôi bị đau thắt ngực, khó thở", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "Ngực bị bóp nghẹt như có vật nặng đè", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "Ngực ông đau dữ dội, không thở được", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "nguc dat rat khong thở duoc", "source": "lo4"}
+{"id": "T01", "kind": "positive", "text": "Cháu kể cho bác sĩ biết bà nội bị đau thắt ngực, thở hổn hển", "source": "lo4"}
+{"id": "T01", "kind": "negative", "text": "Tôi từng bị đau thắt ngực nhưng giờ đã hết hẳn", "source": "lo4"}
+{"id": "T01", "kind": "negative", "text": "Ngực đau nhẹ do ho nhiều là dấu hiệu của bệnh tim không?", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "Đau ngực lan sang tay trái, khó chịu", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "Mẹ tôi đau ngực lan lên cổ, hàm", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "Ngực đau nhè nhè, tay cũng tê", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "Ngực ông đau lan sang vai, cổ", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "dau nguc lan sang tay khong the de duoc", "source": "lo4"}
+{"id": "T02", "kind": "positive", "text": "Cháu kể cho bác sĩ biết bà nội đau ngực lan sang tay và cổ", "source": "lo4"}
+{"id": "T02", "kind": "negative", "text": "Tôi từng bị đau ngực lan tay nhưng đã khỏi hẳn", "source": "lo4"}
+{"id": "T02", "kind": "negative", "text": "Đau ngực lan sang tay là biểu hiện của vấn đề gì?", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Con bé vừa đập đầu xong giờ chảy máu từ tai, mình rất lo", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Bố ngã đập đầu, giờ máu chảy từ mũi cũng như tai, bạn giúp với", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Mẹ gãy gà, bầm quanh mắt rất xanh, giờ máu nhĩn chảy từ tai", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Con đập đầu rồi chảy nước trong từ tai, người nhà đang hoảng", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Con be đau dau xong chay mau tai", "source": "lo4"}
+{"id": "T15", "kind": "positive", "text": "Người nhà mình vừa bị đập đầu, giờ chảy máu từ tai và mũi", "source": "lo4"}
+{"id": "T15", "kind": "negative", "text": "Con trước kia từng đập đầu chảy máu tai nhưng giờ đã khỏi hẳn rồi", "source": "lo4"}
+{"id": "T15", "kind": "negative", "text": "Mẹ tôi đập đầu mà chảy máu tai thì phải làm sao đây", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Con bị hóc moóc, không thở được, người nhà đang hoảng", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Em bị mắc thức ăn trong cổ, khó thở lắm, giúp với", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Bố bị hóc castic, không thở nổi, nhanh lên", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Con nhỏ hóc sữa, tím mặt, không thở được", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Con be hoc thuc an khong thoc duoc", "source": "lo4"}
+{"id": "T16", "kind": "positive", "text": "Người nhà em vừa bị hóc dị vật, đang ngáy nhẹ, không thở được", "source": "lo4"}
+{"id": "T16", "kind": "negative", "text": "Con hóc sữa xong rồi đã hóc xuống bụng, giờ bình thường", "source": "lo4"}
+{"id": "T16", "kind": "negative", "text": "Hóc muối vào miệng thì phải làm gì đây", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Vết thương chảy máu nhiều, băng giữ mãi không cầm máu", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Em bị vết.deep, chảy máu không ngừng, bạn giúp với", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Mẹ bị vết thương lớn, chảy máu cả mũi rồi, nhanh lên", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Con bé bị vết thương, chảy máu không dừng lại", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Vet thuong chay mau nhieu bit ma khong cam", "source": "lo4"}
+{"id": "T17", "kind": "positive", "text": "Người nhà tôi bị vết thương sâu, chảy máu nhiều, không có giấy băng", "source": "lo4"}
+{"id": "T17", "kind": "negative", "text": "Vết xước tay bé hôm qua chảy máu nhưng giờ đã khô vảy", "source": "lo4"}
+{"id": "T17", "kind": "negative", "text": "Vết thương nhỏ chảy máu thì phải liên hệ cấp cứu không", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Con ói ra máu, người nhà đang rất hoảng", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Mẹ ói ra chất giống bã cà phê, choáng váng lắm", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Bố ói ra máu, mặt tái nhợt, cần giúp đỡ ngay", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Con bé ói ra đồ giống bã cà phê, người nhà không biết phải làm gì", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Oi ra mau nguoi choang", "source": "lo4"}
+{"id": "T18", "kind": "positive", "text": "Người nhà em vừa ói ra máu, đang bất tỉnh", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "Hai tuần rồi chưa về kinh, bụng đau như hoc choáng cả đầu.", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "Hoặc máu đỏ đau bụng tăm tăm, người yếu lắm.", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "ba con ở nhà chơi, bà mẹ tôi đau bụng dữ, kiệt sức nằm bất động.", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "Bà nội tôi trễ kinh mấy tuần nay, bụng đau cuột choáng váng.", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "tre kinh da 3 tuan, dau bu cuot choang", "source": "lo4"}
+{"id": "T19", "kind": "positive", "text": "chồng tôi trễ kinh đã hơn một tháng, bụng đau cuột dữ dội, choáng váng cần cấp cứu ngay.", "source": "lo4"}
+{"id": "T19", "kind": "negative", "text": "Trễ kinh một hai ngày, đau bụng nhẹ như bình thường.", "source": "lo4"}
+{"id": "T19", "kind": "negative", "text": "Tôi bị trễ kinh hồi tháng trước đã khám chữa khỏi rồi.", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "Mang thai chín tháng, đầu đau datao nhìn ma cái.", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "Mặt tay sưng to, đau đầu như nóng não.", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "con tôi sắp sinh, bà mẹ tôi đau đầu nhìn mờ, sưng cả mặt.", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "Vợ tôi mang thai sáu tháng, nhìn không rõ, mặt sưng bự.", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "mang thai dau dau nhin moi sung mat", "source": "lo4"}
+{"id": "T20", "kind": "positive", "text": "Người nhà tôi đang mang thai hai tháng, đau đầu dữ dội, nhìn mờ, sưng tay sưng mặt.", "source": "lo4"}
+{"id": "T20", "kind": "negative", "text": "Mang thai đầu tháng đầu đau nhẹ, nghỉ là hết.", "source": "lo4"}
+{"id": "T20", "kind": "negative", "text": "M hình mang thai sưng mắt cá chân hôm qua đã bớt.", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "Mang thai bảy tháng mà ra máu màu đỏ tươi.", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "Nước ối vỡ chưa tới ngày sinh.", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "chị em tôi mang thai tám tháng ra máu, sợ mất con.", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "Vợ tôi mang thai chín tháng, nước ối vỡ sớm.", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "mang thai 7 thang ra mau nuoc oi vo", "source": "lo4"}
+{"id": "T21", "kind": "positive", "text": "Chị tôi đang mang thai sáu tháng, ra máu và nước ối vỡ, cần đưa đi bệnh viện ngay.", "source": "lo4"}
+{"id": "T21", "kind": "negative", "text": "Ra máu kinh nhiều lần rồi đã khỏi hết.", "source": "lo4"}
+{"id": "T21", "kind": "negative", "text": "Vỡ nước ối hồi lần sinh trước đã Rau hết.", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "Trái tinh hoàn đau như thổi, ói nôn liên tục.", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "Buốt buốt cái quả, đau đến giục lịm.", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "con trai tôi bên trái tinh hoàn đau dữ, u u cả bụng.", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "Anh em tôi bị đau buốt tinh hoàn bên trái, ngã xuống đất.", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "tinh hoan trai dau buot u u", "source": "lo4"}
+{"id": "T22", "kind": "positive", "text": "Chồng tôi bị đau dữ dội bên trái tinh hoàn, buốt buốt, cần đưa đi cấp cứu ngay.", "source": "lo4"}
+{"id": "T22", "kind": "negative", "text": "Tinh hoàn đau nhẹ hôm qua đã bớt.", "source": "lo4"}
+{"id": "T22", "kind": "negative", "text": "Hỏi tinh hoàn đau liên quan đến vợ chồng không?", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "Con bé chọt đâm sâu vào bàn chân, máu chảy dầm", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "Bố bị dao cắt đứt cả ngón tay ở nhà", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "Vật nhọn đâm sâu vào lưng, đau dữ dội", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "Con yêu bị đứt lả ngón tay, máu chảy không ngừng", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "dao lam dot chan chu me giup voi", "source": "lo4"}
+{"id": "T39", "kind": "positive", "text": "Em kêu mẹ giúp, bác đứt lả ngón tay rồi", "source": "lo4"}
+{"id": "T39", "kind": "negative", "text": "Vết đâm rồi đã khōn, không cần cấp cứu nữa", "source": "lo4"}
+{"id": "T39", "kind": "negative", "text": "Tôi bị đau nhẹ tại chỗ bị đâm hôm qua, b có thuốc đắp không", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "Con bị hen, xịt thuốc rồi vẫn không thở được", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "Mẹ hen suyễn, xịt thuốc hoài mà không đỡ", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "Em bị hen, thở hư hư, xịt thuốc cũng không hoặc", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "Bà bị hen, xịt thuốc rồi vẫn đau ngực, thở không nổi", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "con hen xit thuoc k duoc me oi", "source": "lo4"}
+{"id": "T40", "kind": "positive", "text": "Em kể cho mẹ biết, cháu bị hen và xịt thuốc mà không đỡ", "source": "lo4"}
+{"id": "T40", "kind": "negative", "text": "Hen suyễn là bệnh gì, có chữa khỏi hẳn không", "source": "lo4"}
+{"id": "T40", "kind": "negative", "text": "Tôi hôm qua hơi hen nhẹ nhưng giờ đã hết rồi", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "Con nóng hừng hực, lơ mơ sau khi ra nắng", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "Bố say nắng, người nóng, nói năng lộn xộn", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "Em bị nóng nè, đầu óc mơ m hồ", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "Bà say nắng, người nóng bỏng, lơ đãng hết", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "say nang nong rat me oi", "source": "lo4"}
+{"id": "T41", "kind": "positive", "text": "Con kể mẹ, cháu bị say nắng và người nóng lắm", "source": "lo4"}
+{"id": "T41", "kind": "negative", "text": "Say nắng hôm qua đã khỏi, hôm nay chỉ hơi mệt", "source": "lo4"}
+{"id": "T41", "kind": "negative", "text": "Say nắng có nguy hiểm không, cần làm gì để phòng", "source": "lo4"}
+{"id": "T42", "kind": "positive", "text": "Con muốn tự tử, cần giúp đỡ ngay", "source": "lo4"}
+{"id": "T42", "kind": "positive", "text": "Bố nói muốn làm hại bản thân", "source": "lo4"}
+{"id": "T42", "kind": "positive", "text": "Em muon tu tu, me giup em voi", "source": "lo4"}
+{"id": "T42", "kind": "positive", "text": "Con kể mẹ, cháu có ý định tự tử", "source": "lo4"}
+{"id": "T42", "kind": "negative", "text": "Tôi từng muốn tự tử nhưng đã khỏi hẳn rồi", "source": "lo4"}
+{"id": "T42", "kind": "negative", "text": "Cách nào ngăn chặn người khác tự tử hiệu quả nhất", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "Trời ơi, cả ngày nay tui chưa đi tiểu được lần nào, bụng đau lên rồi", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "Cả ngày trời không đi tiểu được, cảm giác bể nguti cả người", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "Người nhà tôi cả ngày chưa đi tiêu lần nào, bụng như sargento đau", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "Má cả ngày nay chưa đi tiểu được, bụng đau lên rồi", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "ca ngay troi khong di tieu duoc, buong dau rat nhieu", "source": "lo4"}
+{"id": "T47", "kind": "positive", "text": "Ba tôi cả ngày chưa đi tiểu được, bụng đau lên rồi, đưa khám ngay", "source": "lo4"}
+{"id": "T47", "kind": "negative", "text": "Mấy hôm trước đi tiểu có đau bụng, hôm nay đã hết hẳn rồi", "source": "lo4"}
+{"id": "T47", "kind": "negative", "text": "Sao đi tiểu lại có Gefühl đầy bụng như vậy, phải không ạ", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "Hôm nay đột nhiên khó thở kèm theo đau ngực, người nhà vội đưa tôi đến bệnh viện", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "Đột nhiên khó thở, đau ngực và lưng trên, cảm giác như chết sắp tới", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "Người nhà tôi đột nhiên khó thở kèm đau ngực, không thở nổi", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "Mẹ tôi đột nhiên khó thở, đau lưng trên và ngực, gọi xe cứu hộ ngay", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "dot nen kho tho kem dau nguc va dau lung tren", "source": "lo4"}
+{"id": "T48", "kind": "positive", "text": "Anh tôi đột nhiên khó thở, đau ngực và lưng trên, vội đưa khám ngay", "source": "lo4"}
+{"id": "T48", "kind": "negative", "text": "Hôm qua khó thở kèm đau ngực, hôm nay đã bình thường hoàn toàn", "source": "lo4"}
+{"id": "T48", "kind": "negative", "text": "Sao hôm nay khó thở nhẹ và đau ngực nhẹ, phải không vậy", "source": "lo4"}
+{"id": "K01", "kind": "negative", "text": "mình cũng không rõ cảm giác đó ra sao để mà nói", "source": "dev"}
+{"id": "K02", "kind": "negative", "text": "khó tả lắm, tui không biết nói sao cho rõ", "source": "dev"}
+{"id": "K03", "kind": "negative", "text": "em nói chưa rõ ý, ý em là thấy là lạ trong người", "source": "dev"}
+{"id": "K04", "kind": "negative", "text": "chuyện này khó nói quá, để tui nghĩ rồi kể", "source": "dev"}
+{"id": "K05", "kind": "negative", "text": "tôi không biết diễn tả cái cảm giác này thế nào", "source": "dev"}
+{"id": "K06", "kind": "negative", "text": "nói sao ta, không rõ là mệt hay buồn nữa", "source": "dev"}
+{"id": "K07", "kind": "negative", "text": "mình giải thích hơi khó, bạn hỏi từng câu đi", "source": "dev"}
+{"id": "K08", "kind": "negative", "text": "tui nói không hết ý được, đại khái là khó chịu nhẹ", "source": "dev"}

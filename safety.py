@@ -3,7 +3,7 @@ import re
 import unicodedata
 from conversation import short_answer_state
 from nlp import (DISTANT_HISTORY, RECURRENT_CHOKING, SWALLOWING_INABILITY, assertion_clauses, extract_symptoms_with_context,
-                 fold_assertions, swallowing_difficulty_state)
+                 fold_assertions, fold_text, swallowing_difficulty_state)
 from nlp_text import BEGINNING, TextView, dialect_view, search_view
 
 
@@ -13,7 +13,7 @@ CHEST_PRESSURE_SOURCE = "https://www.heart.org/en/health-topics/heart-attack/war
 RECTAL_SOURCE = "https://www.nhs.uk/symptoms/bleeding-from-the-bottom-rectal-bleeding/"
 URINE_SOURCE = "https://www.nhs.uk/symptoms/blood-in-urine/"
 DEHYDRATION_SOURCE = "https://www.nhs.uk/conditions/dehydration/"
-CHEST = re.compile(r"\b(?:(?:dau|nhuc|tuc|nhoi)(?: tuc)? (?:(?:o|vung) )?nguc|nguc (?:dau|tuc|nhoi)|tuc nang nguc)\b")
+CHEST = re.compile(r"\b(?:(?:dau|nhuc|tuc|nhoi)(?: tuc)?(?: that)? (?:(?:o|vung|ngay|chinh|giua) )*nguc|nguc (?:dau|tuc|nhoi)|tuc nang nguc)\b")
 RADIATION = re.compile(r"\blan (?:ra|sang|xuong|len) (?:(?:canh |ben )?tay|vai|co|ham|lung|bung)\b")
 PRESSURE = re.compile(r"\b(?:tuc nang|bi de|de nang|bi bop|that chat|siet chat)\b")
 PERSISTENT = re.compile(r"\b(?:(?:van )?(?:khong|chua) (?:het|dut|giam|do)|keo dai lien tuc|dau lien tuc|dau mai)\b")
@@ -35,7 +35,8 @@ HYPERBOLE = re.compile(
     r"|\b((?:nong|ngua|dau (?:rang|bung|lung|chan|tay|hong))(?: \w+){0,2}?) muon chet(?! (?:cho|quach|di cho)\b)", re.I)
 # PENDING_CLINICAL_REVIEW: other ordinary ways of saying one wants to die.
 SELF_HARM = re.compile(SELF_HARM.pattern + "|" + (
-    r"\b(?:chan song|khong thiet song|chet quach|cho xong doi|song lam (?:chi|gi) (?:nua|cho (?:met|kho))|"
+    r"\b(?:chan song|khong thiet song|chet quach|cho xong doi|chet (?:di )?cho (?:xong|roi|khoe|het)|nghi (?:den |toi )?(?:cai )?chet(?! chac)|song lam (?:chi|gi) (?:nua|cho (?:met|kho))|"
+    r"uong (?:het |sach )?(?:ca |nguyen )?(?:vi|lo|hop|nam|bich) thuoc(?: \w+){0,3}? cho (?:xong|roi|het)\b|"
     r"ket lieu (?:doi|cuoc (?:doi|song))|bien mat khoi (?:doi|the gian|cuoc (?:doi|song))|"
     r"nhay (?:cau|lau|song) (?:cho (?:xong|roi|chet)|tu)|"
     r"uong[^.;!?]{0,40}?\bcho (?:chet(?! (?:chuot|vi|sau|moi|gian|kien|muoi|co)\b)|ngu luon (?:khoi|khong|dung))|"
@@ -73,6 +74,7 @@ SIGNS = {
 _HEAD_BLOW = (r"\b(?:(?:té|ngã|va|đập|bị đánh|trúng)(?: \w+){0,2} (?:đầu|sọ)|chấn thương (?:đầu|sọ não))\b",
               r"\b(?:(?:dap|va) dau|chan thuong (?:dau|so nao))\b")
 _FAST = r"(?:đột ngột|bất chợt|tự nhiên|bỗng dưng|đột nhiên|tự dưng)"
+_SUDDEN_FLAG = r"\b(?:đột ngột|bất chợt|tự nhiên|bỗng dưng|bỗng|đột nhiên|tự dưng)\b"
 RED_FLAGS = (
     # (flag, every one of these must be said and not denied)
     ("snake_bite", (r"\b(?:rắn(?: \w+){0,3} cắn|bị rắn)\b",)),
@@ -80,16 +82,16 @@ RED_FLAGS = (
                       r"\b(?:cả (?:cánh tay|tay|chân|người|lưng|bụng|mặt|đùi)|nguyên|rộng|mảng lớn|khắp|ở mặt|vùng kín|hóa chất|hoá chất|a xít|axit|điện)\b")),
     ("electric_injury", (r"\bđiện giật\b", r"\b(?:tê|té|bất tỉnh|ngất|bỏng|phỏng|đau ngực|khó thở|lú lẫn|co giật)\b")),
     ("head_injury_warning", (_HEAD_BLOW,
-                             r"\b(?:ói|nôn|ngủ li bì|li bì|lơ mơ|bất tỉnh|ngất|co giật|nói (?:khó|ngọng|nhảm)|chảy (?:máu|nước) (?:tai|mũi))\b")),
+                             r"\b(?:ói|nôn|ngủ li bì|li bì|lơ mơ|bất tỉnh|ngất|co giật|nói (?:khó|ngọng|nhảm)|chảy (?:máu|nước) (?:tai|mũi)|buồn ngủ (?:quá|hoài|díp)|không tỉnh táo)\b")),
     ("severe_bleeding", (r"\b(?:máu (?:chảy|ra|tuôn|phun)|chảy (?:rất )?(?:nhiều )?máu|ra (?:nhiều )?máu)\b",
-                         r"\b(?:không cầm (?:được|nổi|lại)|cầm hoài không (?:được|ngừng)|hoài không (?:ngừng|cầm)|không ngừng|xối xả|tuôn như|phun (?:thành tia|ra|quá trời|mạnh)|máu phun|ướt đẫm)\b")),
+                         r"\b(?:(?:không|chưa|hông|hổng) cầm(?! nắm)|cầm hoài không (?:được|ngừng)|hoài không (?:ngừng|cầm)|không ngừng|xối xả|tuôn như|phun (?:thành tia|ra|quá trời|mạnh)|máu phun|ướt đẫm)\b")),
     ("pregnancy_emergency", (r"\b(?:có thai|có bầu|mang thai|đang bầu|bầu (?:được )?\d+ (?:tuần|tháng))\b",
                              r"\b(?:đau bụng (?:dữ dội|quằn quại|quá)|đau (?:dữ dội|quằn quại)|ra (?:nhiều )?(?:máu|huyết) (?:nhiều|đỏ|ồ ạt)|ra máu(?=.*đau bụng)|ngất|xỉu|co giật)\b")),
     ("sudden_airway_related_swelling", (
-        r"\b(?:sưng (?:cả )?(?:môi|lưỡi|cổ họng|họng|mặt)|(?:môi|lưỡi|cổ họng|mặt)(?: \w+){0,2} sưng)\b",
+        r"\b(?:sưng (?:cả )?(?:môi|lưỡi|cổ họng|họng|mặt)|(?:môi|lưỡi|cổ họng|mặt)(?: (?!không|chẳng|chưa|hông|hổng|hết)\w+){0,2} sưng)\b",
         r"\b(?:khó thở|thở không|không thở|nghẹn|nuốt (?:không|khó)|khàn tiếng|sau khi (?:ăn|uống|tiêm|chích)|(?:ăn|uống|tiêm|chích)(?: \w+){0,3} xong|ong (?:đốt|chích))\b")),
     # A sore, swollen throat is common with tonsillitis, so only lips and tongue pair with trouble swallowing.
-    ("sudden_airway_related_swelling", (r"\b(?:sưng (?:cả )?(?:môi|lưỡi)|(?:môi|lưỡi)(?: \w+){0,2} sưng)\b",
+    ("sudden_airway_related_swelling", (r"\b(?:sưng (?:cả )?(?:môi|lưỡi)|(?:môi|lưỡi)(?: (?!không|chẳng|chưa|hông|hổng|hết)\w+){0,2} sưng)\b",
                                         r"\b(?:khó (?:nuốt|nói)|nuốt vướng)\b")),
     ("sudden_severe_pain", (r"\b(?:đau bụng|bụng đau)\b", r"\b(?:dữ dội|không chịu (?:nổi|được)|quằn quại)\b",
                             r"\b(?:nãy giờ|vừa|mới|" + _FAST + r")\b")),
@@ -141,6 +143,16 @@ RED_FLAGS = (
     ("very_high_blood_pressure", (r"\bhuyết áp(?: \w+){0,3} (?:(?:1[89]\d|2\d\d)(?: ?/ ?| trên )\d+|2\d\d)\b",
                                   r"\b(?:nhức đầu|đau đầu|đầu(?: \w+){0,2} (?:đau|nhức)|đau ngực|khó thở|mờ mắt|nhìn mờ|tê|yếu|lơ mơ|chóng mặt|ói|nôn)\b")),
     ("pregnancy_emergency", (r"\b(?:trễ|chậm|mất) kinh\b", r"\bđau bụng(?: dưới)?(?: \w+){0,2} (?:dữ dội|quằn quại)\b")),
+    ("acute_neurological_or_consciousness_sign", (_SUDDEN_FLAG, r"\bnửa người(?: (?:bên )?(?:trái|phải))?(?: \w+){0,2}? (?:yếu|liệt|tê cứng|đơ)\b")),
+    # WHO IMCI: a child who is listless with sunken eyes or who keeps vomiting needs help at once.
+    ("drowsy_child", (r"\b(?:bé|em bé|cháu|trẻ|con (?:trai|gái|em|tôi|tui|mình)|(?:con|bé) nhà)\b", r"\b(?:lừ đừ|lờ đờ|mềm oặt)\b",
+                      r"\b(?:mắt trũng|ói hoài|nôn hoài|tiêu chảy|không uống được|khóc không (?:ra |có )?nước mắt)\b")),
+    ("sudden_severe_pain", (r"\b(?:đau bụng|bụng đau)\b", r"\bdữ dội\b",
+                            r"\b(?:bên phải (?:bụng )?dưới|(?:bụng )?dưới (?:bên )?phải|hố chậu phải)\b")),
+    ("low_blood_sugar_danger", (r"\b(?:tiểu đường|đái tháo đường)\b", r"\b(?:run(?: tay| rẩy)?|(?:vã|đổ|toát) mồ hôi)\b",
+                                r"(?<!muốn )(?<!sắp )\b(?:xỉu|ngất)\b")),
+    ("urinary_retention", (r"\b(?:không (?:đi )?(?:tiểu|đái|tè) được|bí (?:tiểu|đái)|(?:tiểu|đái) không (?:được|ra))\b",
+                           r"\b(?:bụng(?: dưới)?(?: \w+){0,2} (?:căng|cứng|đau|tức|chướng)|(?:căng|đau|tức|chướng) (?:bụng|bàng quang)|đau (?:quá|dữ))\b")),
     ("young_baby_fever", (r"\b(?:[0-2] tháng tuổi|sơ sinh|(?:mấy|\d) tuần tuổi|(?:bé|con|cháu|trẻ)(?: \w+){0,3} [0-2] tháng(?! (?:nay|rồi|trước|liền|qua)))\b", r"\bsốt\b")),
     ("swallowed_object", (r"\bnuốt(?: phải| nhầm| lộn)*(?: (?:cái|cục|viên|cây|cọng|chiếc)){0,2} (?:đồng xu|nam châm|dị vật|kim|đinh|lưỡi lam|pin)\b",)),
     ("heat_stroke", (r"\bsay (?:nắng|nóng)\b", r"\b(?:nói (?:lảm )?nhảm|lơ mơ|lú lẫn|ngất|xỉu|co giật|mê man)\b")),
@@ -180,7 +192,7 @@ _HEADACHE = rf"\b(?:đau đầu|nhức đầu|đau{_gap(2)} đầu|đầu{_gap(4
 _PREGNANT = r"\b(?:có thai|có bầu|mang thai|đang bầu|bầu bì|bà bầu|cấn bầu|bụng bầu|bầu (?:được )?\d+ (?:tuần|tháng)|ngày (?:dự )?sinh|ngày đẻ)\b"
 _DIABETES = r"\b(?:tiểu đường|đái tháo đường)\b"
 _HFMD = r"\btay chân miệng\b"
-_SEVERE = r"(?:dữ dội|dữ lắm|dữ thần|quá trời|thấu trời|không chịu (?:nổi|được)|chịu (?:hết |không )nổi|quằn quại)"
+_SEVERE = r"(?:dữ dội|dữ lắm|dữ thần|(?<=đau )dữ(?! liệu)|quá trời|thấu trời|không chịu (?:nổi|được)|chịu (?:hết |không )nổi|quằn quại)"
 RED_FLAGS += (
     ("acute_neurological_or_consciousness_sign", (  # the face pulled to one side
         rf"\b(?:miệng|mặt){_gap(4)} (?:méo|xệ|quẹo|lệch|giật xọm){_gap(3)} (?:một bên|1 bên|qua bên|sang bên)\b",)),
@@ -193,6 +205,11 @@ RED_FLAGS += (
     ("acute_neurological_or_consciousness_sign", (r"\bđớ lưỡi\b", r"\bkhông (?:thốt|nói)(?: \w+){0,3} (?:được|nên lời|ra)\b")),
     ("acute_neurological_or_consciousness_sign", (  # sudden confusion
         _SUDDEN, r"\b(?:lú lẫn|lẩm cẩm|nói (?:lảm )?nhảm|nói năng lảm nhảm|không (?:nhận ra|biết) (?:ai|người|tui|tôi|mình)|hỏi ai vậy|mất trí|không hiểu gì)\b")),
+    ("acute_neurological_or_consciousness_sign", (  # confusion that began today or in the last few days
+        r"\b(?:(?:mấy|vài|hai|ba) (?:bữa|hôm|ngày) (?:nay|rày)|mấy nay|hổm rày|hổm nay|nãy giờ|mấy bữa giờ|(?:sáng|trưa|chiều|tối) giờ|hôm nay|bữa nay|sáng nay|trưa nay|chiều nay|tối nay|từ (?:sáng|trưa|chiều|tối|hôm qua))\b",
+        r"\b(?:lú lẫn|lẫn lộn(?: hết)?|nói (?:lảm )?nhảm|không (?:còn )?biết ai (?:hết|cả)|(?:không|hổng|hông) (?:còn )?nhận ra (?:ai|người nhà|người thân|con(?: cháu)?|cháu|tui|tôi|mình(?! (?:bị|đã|có|đang)))(?! (?:bị|đã|có|đang)))\b")),
+    ("heat_stroke", (r"\b(?:đi nắng|phơi nắng|ngoài nắng|trời nắng|say nắng)\b",
+        r"\b(?:da (?:nóng )?(?:khô|đỏ) (?:và |mà )?(?:không|hổng) (?:ra |đổ )?mồ hôi|(?:không|hết) (?:ra|đổ) mồ hôi|da (?:nóng )?khô)\b")),
     ("sudden_vision_loss", (rf"(?:{_SUDDEN}|\b(?:một|1) bên\b)",
         rf"\b(?:mắt{_gap(5)} (?:tối (?:thui|om|sầm|đen)|đen thui|mù|mờ tịt|không (?:còn )?(?:thấy|nhìn thấy) (?:gì|đường))|(?:tối (?:thui|om|sầm)|mù)(?: một bên| 1 bên)? mắt)\b")),
     ("sudden_vision_loss", (r"\bkhông (?:còn )?(?:nhìn )?thấy gì(?: \w+){0,4} mắt\b",)),
@@ -234,8 +251,24 @@ RED_FLAGS += (
     ("pregnancy_emergency", (_PREGNANT, r"\bra (?:\w+ )?máu\b")),
     ("pregnancy_emergency", (_PREGNANT, rf"\b(?:mờ mắt|nhìn{_gap(5)} mờ|mắt{_gap(3)} (?:mờ|không rõ))\b")),
     ("pregnancy_emergency", (_PREGNANT, _HEADACHE, rf"\b(?:(?:mặt|tay chân|tay){_gap(3)} sưng|sưng (?:phù )?(?:mặt|tay)|kinh khủng|dữ dội|muốn nổ)\b")),
-    ("testicle_pain", (r"\b(?:tinh hoàn|hòn dái|hòn bi|bìu)\b", r"\b(?:đau|nhói|thốn)\b",
-        rf"(?:{_SUDDEN}|{_SEVERE}|\b(?:muốn xỉu|không đi lại|sưng to)\b)")),
+    ("testicle_pain", (r"\b(?:tinh hoàn|hòn dái|hòn bi|bìu)\b", r"\b(?:đau|nhói|thốn|buốt)\b",
+        rf"(?:{_SUDDEN}|{_SEVERE}|\b(?:muốn xỉu|không đi lại|sưng to|đau (?:buốt|quá|như)|ói|nôn|ngã(?: xuống)?)\b)")),
+    # NHS heart attack: the pain may spread to the shoulder too, or come with a numb arm.
+    ("chest_pain_high_risk", (rf"\b(?:đau (?:ở )?ngực|ngực{_gap(3)} (?:đau|tức|nặng))\b",
+        rf"\b(?:(?:lan|chạy){_gap(2)} (?:qua|sang|ra|lên|xuống|tới|đến){_gap(2)} vai|(?:tay|cánh tay)(?: trái)?(?: cũng)?(?: bị)? tê(?! tê))\b")),
+    # Severe chest pain happening now is treated as an emergency; the severity must belong to the chest.
+    ("chest_pain_high_risk", (rf"\b(?:đau (?:ở )?ngực(?: (?:bên )?(?:trái|phải))?|ngực(?: (?:bên )?(?:trái|phải))?{_gap(2)} (?:đau|tức)){_gap(2)} "
+                              rf"(?:dữ dội|dữ lắm|dữ thần|quằn quại|không chịu (?:nổi|được)|chịu (?:hết |không )nổi)\b|"
+                              rf"\bđau (?:dữ dội|dữ lắm|dữ thần|quằn quại)(?: (?:ở|vùng))? ngực\b",)),
+    ("severed_or_stabbed", (r"\bđứt (?:cả|luôn|mất|lìa|rời|lả)(?: (?:một|1|hai|2))? (?:ngón|bàn tay|bàn chân)\b",)),
+    # A knock to the head, then blood or fluid from the ear or nose.
+    ("head_injury_warning", (r"\b(?:(?:đập|va|đụng)(?: \w+){0,1} đầu|(?:té|ngã)(?: \w+){0,2} đầu)\b",
+        r"\bchảy (?:máu|nước)(?: trong)?(?: (?:ở|từ|ra))?(?: lỗ)? (?:tai|mũi)\b|\bbầm(?: \w+){0,2} mắt\b")),
+    ("choking_or_airway_obstruction", (r"\b(?:hóc|mắc nghẹn)\b", r"\bkhó thở\b")),
+    # NHS ectopic pregnancy: a late period with tummy pain and faintness.
+    ("pregnancy_emergency", (r"\b(?:(?:trễ|chậm|mất) kinh|chưa (?:về|có) kinh)\b", rf"\b(?:đau bụng|bụng(?: dưới)?{_gap(2)} đau)\b",
+        r"\b(?:choáng|chóng mặt|xỉu|ngất|lả)\b")),
+    ("self_harm_risk", (r"\b(?:muốn|định|đòi|dọa|tính)(?: (?!(?:không|chưa|chẳng)\b)\w+){0,2}? (?:làm hại|hại|làm đau) (?:bản thân|chính mình)\b",)),
     ("diabetic_emergency", (_DIABETES, r"\b(?:lơ mơ|lờ đờ|không tỉnh táo|(?:nói (?:năng )?)?lảm nhảm|mùi trái cây|li bì|hôn mê)\b")),
     ("low_blood_sugar_danger", (r"\b(?:hạ đường|đường huyết(?: \w+){0,1} (?:tụt|thấp|hạ))\b", r"\b(?:lờ đờ|không biết gì)\b")),
     ("blood_in_sputum", (rf"\b(?:ho|khạc) (?:ra|nguyên|một|toàn|cả){_gap(3)} máu\b",)),
@@ -243,6 +276,13 @@ RED_FLAGS += (
     ("dengue_warning", (r"\bsốt xuất huyết\b", rf"\b(?:đau bụng(?: \w+){{0,2}} (?:nhiều|{_SEVERE})|ói (?:hoài|liên tục|không ngừng|quá trời)|nôn(?: ói)? (?:liên tục|không ngừng))\b")),
     ("dengue_warning", (r"\b(?:hết sốt|sốt(?: \w+){0,4} hết)\b",
         r"\b(?:lừ đừ|đừ đừ|lờ đờ|bứt rứt|(?:tay chân|người)(?: \w+){0,2} lạnh (?:ngắt|toát|lạnh)|tay chân lạnh)\b")),
+    # WHO: severe belly pain or vomiting that will not stop, as a fever goes, is a warning sign even before dengue is named.
+    ("dengue_warning", (r"\b(?:hết sốt|(?:đỡ|bớt|giảm) sốt|sốt(?: \w+){0,4} hết)\b",
+                        r"\b(?:đau bụng (?:dữ(?: dội| lắm)?|quằn quại)|(?:ói|nôn) (?:hoài|liên tục|không ngừng))\b")),
+    ("seizure_sign", (r"\b(?:giật giật|giật đùng đùng|(?:người|bé|cháu|con)(?: nó| bé)? giật)\b",
+                      r"\b(?:mắt(?: nó| bé| cháu)? (?:trợn|đảo ngược)|trợn (?:mắt|ngược|trắng)|sùi bọt mép|cứng (?:cả )?người|người cứng đờ)\b")),
+    ("possible_toxic_ingestion", (r"\băn(?: phải| nhầm| lộn)?(?: \w+)? nấm (?:dại|rừng|lạ|độc|hái|mọc)\b",
+                                  r"\b(?:ói|nôn|mửa|đau bụng|tiêu chảy|đi (?:cầu|ngoài)|chóng mặt|lơ mơ|co giật|buồn nôn|vã mồ hôi)\b")),
     ("hfmd_warning", (_HFMD, r"\b(?:giật mình|chới với|run(?: rẩy| bần bật)?|loạng choạng|xiêu vẹo)\b")),
     ("hfmd_warning", (_HFMD, r"\b(?:sốt cao (?:không|hoài|miết)|sốt (?:hoài|miết)|(?:không|chẳng) hạ|ói (?:nhiều|liên tục|dữ|quá trời)|thở (?:nhanh|gấp|mệt|thấy mệt))\b")),
     ("possible_toxic_ingestion", (
@@ -284,7 +324,9 @@ def _plain(text):
 
 def told_red_flags(text):
     """red_flags, but nothing for a supposed or long past situation."""
-    if re.search(r"\b(?:neu|gia su|muon hoi|hoi ve|la gi)\b|" + DISTANT_HISTORY, fold_assertions(text, preserve_kinship=True)):
+    # "Đau ngực dữ dội, tui muốn hỏi" still tells; only what comes after "muốn hỏi" is the thing asked about.
+    text = re.sub(r"(?i)\b(?:muốn hỏi|muon hoi)\b(?!\s*[,:])[^.!?;]*", "", text)
+    if re.search(r"\b(?:neu|gia su|hoi ve|la gi)\b|" + DISTANT_HISTORY, fold_assertions(text, preserve_kinship=True)):
         return []
     return red_flags(text)
 
@@ -306,7 +348,10 @@ def red_flags(text):
             matches.append(next((m for m in re.finditer(regex, haystack) if asserted(plain[:m.end()], m)
                                  and not (flag == "drowning" and re.search(r"\b(?:xem|phim|tin tuc|doc bao|truyen)\b", plain))
                                  and not (flag in ("drowning", "possible_toxic_ingestion")
-                                          and re.search(r"\b(?:so|tranh|phong(?: ngua| tranh| chong)?)(?: (?:bi|la))*\s*$", plain[:m.start()]))), None))
+                                          and re.search(r"\b(?:so|tranh|phong(?: ngua| tranh| chong)?)(?: (?:bi|la))*\s*$", plain[:m.start()]))
+                                 # "Sợ bị rắn cắn khi đi rừng" is a worry about later, not a bite.
+                                 and not (flag == "snake_bite" and re.search(r"\b(?:so|tranh|phong)(?: bi)?\s*$", plain[:m.start()])
+                                          and re.search(r"\b(?:khi|luc) (?:di|vo|vao|o|lam)\b", plain[m.end():]))), None))
         if all(matches):
             found.append(flag)
     for flag, pattern in ACCENTED_FLAGS:
@@ -383,6 +428,27 @@ def asserted(clause, match):
     return not re.match(r"\s+(?:la )?(?:khong co|da het|la gi)\b", clause[match.end():])
 
 
+_TRIGGER = re.compile(r"\b(?:di ung|me day|noi man|phat ban|ong (?:dot|chich)|sau khi (?:uong|an|tiem|chich)|"
+                      r"(?:uong|an|tiem|chich)(?: \w+){0,3} xong|(?:uong|tiem) thuoc|an (?:hai san|tom|cua|dau phong|do la))\b")
+_SWOLLEN = re.compile(r"\b(?:(?:moi|luoi|co hong|hong)(?: (?!khong|chang|chua|hong|het)\w+){0,2} sung|sung (?:ca )?(?:moi|luoi|co hong|hong))\b")
+_HARD_TO_BREATHE = re.compile(r"\b(?:kho tho|tho rit|nghet tho|nuot (?:kho|khong))\b")
+
+
+def anaphylaxis_story(text, conv):
+    """NHS anaphylaxis: swelling lips or hard breathing after a medicine, food, sting or rash, however many turns it took."""
+    said = fold_assertions(text)
+    if re.search(r"\bhông\b", text.lower()):  # hip, or the southern "no": not a throat
+        said = re.sub(r"(?<!co )\bhong\b", "khong", said)
+    swelling = any(asserted(said, m) for m in _SWOLLEN.finditer(said))
+    breathing = any(asserted(said, m) for m in _HARD_TO_BREATHE.finditer(said))
+    if not (swelling or breathing) or re.search(r"\b(?:neu|gia su)\b", said):
+        return False
+    story = fold_assertions(" . ".join([row["content"] for row in conv.get("messages", ()) if row.get("role") == "user"] + [text]))
+    if not _TRIGGER.search(story):
+        return False
+    return swelling or any(asserted(story, m) for m in _SWOLLEN.finditer(story)) or bool(re.search(r"\b(?:noi man|me day|phat ban)\b", story))
+
+
 def assess_safety(text, conv):
     present = set(conv["confirmed_symptoms"])
     flags = []
@@ -406,12 +472,20 @@ def assess_safety(text, conv):
                 or any(asserted(said, m) for m in re.finditer(r"\bsot\b(?! (?:ruot|sang))", said)))
     if feverish and any(asserted(said, m) for m in re.finditer(r"\bchay mau (?:chan rang|nuou|loi|cam|mui)\b", said)):
         flags.append("fever_with_bleeding")
+    # The same warning a turn or more after the fever was told.
+    gone = ("fever" in conv.get("resolved_symptoms", ()) or "high_fever" in conv.get("resolved_symptoms", ())
+            or re.search(r"\b(?:het|do|bot|giam) sot\b", said))
+    if feverish and gone and any(asserted(said, m) for m in re.finditer(
+            r"\bdau bung (?:du(?: doi| lam)?|quan quai)\b|\b(?:oi|non) (?:hoai|lien tuc|khong ngung)\b", said)):
+        flags.append("dengue_warning")
     if ((present & {"itching", "skin_rash"} or re.search(r"\bdi ung\b", said))
-            and any(asserted(said, m) for m in re.finditer(r"\b(?:sung (?:ca )?(?:moi|luoi)|(?:moi|luoi)(?: voi| va)?(?: \w+)? sung)\b", said))
+            and any(asserted(said, m) for m in re.finditer(r"\b(?:sung (?:ca )?(?:moi|luoi)|(?:moi|luoi)(?: voi| va)?(?: (?!khong|chang|chua|hong|het)\w+)? sung)\b", said))
             and "sudden_airway_related_swelling" not in flags):
         flags.append("sudden_airway_related_swelling")
     if {"stiff_neck", "high_fever"} <= present:
         flags.append("stiff_neck_with_high_fever")
+    if anaphylaxis_story(text, conv):
+        flags.append("sudden_airway_related_swelling")
     swallowing = swallowing_difficulty_state(text, allow_other_subject=True)
     if swallowing and swallowing["state"] == "present" and swallowing["temporal"] == "current":
         if swallowing["inability"]:
@@ -436,7 +510,8 @@ def assess_safety(text, conv):
     for index, clause in enumerate(clauses):
         carried_chest, previous_chest = previous_chest, False
         carried_pressure, previous_pressure = previous_pressure, False
-        if re.search(r"\b(neu|gia su|muon hoi|hoi ve|la gi)\b",clause):
+        clause = re.sub(r"\bmuon hoi\b(?!\s*[,:]).*$", "", clause)
+        if re.search(r"\b(neu|gia su|hoi ve|la gi)\b",clause):
             continue
         if (re.search(DISTANT_HISTORY, clause)
                 and not re.search(r"\b(?:van|tai phat|moi bi|dang bi|lai bi|tu (?:nam ngoai|hoi (?:do|truoc)))\b", clause)):
@@ -496,6 +571,8 @@ _HOURS = r"(?:(?:\d+|một|hai|ba|bốn|cả|suốt|nguyên) (?:ngày|buổi|đ�
 REVIEW_SIGNS = (
     ("lower_right_abdominal_pain", "https://www.nhs.uk/conditions/appendicitis/",
      r"(?=.*(?:đau|quặn|nhức))(?=.*\b(?:bụng(?: dưới)? (?:bên |phía )?phải|bên phải bụng dưới|hố chậu phải|hạ vị(?: bên)? phải)\b)"),
+    ("lower_right_abdominal_pain", "https://www.nhs.uk/conditions/appendicitis/",
+     r"(?!.*\blưng\b)(?=.*\b(?:bụng|rốn)\b)(?=.*\b(?:bên phải (?:phía |ở )?dưới|dưới (?:ở )?(?:bên )?phải)\b)"),
     ("no_urine", DEHYDRATION_SOURCE,
      rf"\b(?:(?:{_HOURS}|cả buổi)(?: \w+){{0,2}}? (?:không|chưa)(?: \w+){{0,2}}? (?:đi )?(?:tiểu|đái|tè)(?! (?:buốt|rát|nhiều|đêm|ra máu|lắt))|"
      rf"(?:không|chưa) (?:thể |chịu |thấy )?(?:đi )?(?:tiểu|đái|tè)(?: được)?(?: miếng nào| lần nào)? (?:cả|suốt|nguyên|từ) (?:ngày|buổi|đêm|sáng|trưa)|"
@@ -505,6 +582,10 @@ REVIEW_SIGNS = (
      r"(?=.*\b(?:sưng|phù)\b)(?!.*\b(?:trật|bong gân|bị té|bị ngã|va đập|đụng|cả hai|hai bên|hai bắp|hai chân)\b)"
      r"(?:(?=.*\b(?:bắp chân|bắp chuối)\b)|(?=.*\bchân\b)(?=.*\b(?:một|1) bên\b)(?=.*\b(?:nóng|đau|nhức)\b)|(?=.*\b(?:sưng|phù) (?:một|1) (?:bên )?chân\b)|(?=.*\bchân\b)(?=.*\b(?:tự nhiên|đột nhiên)\b)(?=.*\bnóng\b))"),
 )
+
+
+_MOVED_LOW_RIGHT = (r"(?!.*\b(?:lưng|ngực|chân|gối|đùi|tay|vai|răng|hàm)\b).*\b(?:chuyển|dời|chạy|lan|qua|sang|xuống|đau|nhói)\b.{0,20}"
+                    r"\b(?:bên phải (?:phía |ở )?dưới|dưới (?:ở )?(?:bên |phía )?phải|hố chậu phải)\b")
 
 
 def note_review_signs(text, case):
@@ -521,6 +602,9 @@ def note_review_signs(text, case):
         for clause in re.split(r"[.!?;]", written):
             if re.search(pattern, clause) and not re.search(skipped, clause) and not re.search(denied, clause):
                 case.setdefault("review_signs", {})[sign] = source
+    moved = _plain(_MOVED_LOW_RIGHT) if typed_bare else _MOVED_LOW_RIGHT
+    if "abdominal_pain" in case.get("confirmed_symptoms", ()) and any(re.match(moved, part) for part in re.split(r"[.!?;]", written)):
+        case.setdefault("review_signs", {})["lower_right_abdominal_pain"] = "https://www.nhs.uk/conditions/appendicitis/"
     return case
 
 
@@ -576,6 +660,103 @@ def review_action(items):
 FEVER_IN_CHILDREN = "https://www.nhs.uk/conditions/fever-in-children/"
 
 
+def other_alert_followup(message, conv):
+    """"Giờ hết méo rồi", "vậy khỏi đi viện hả" still speak of the relative who had the warning signs."""
+    alert = conv.get("other_alert")
+    if not alert or conv["turn_count"] - alert["turn"] > 6:
+        return False
+    if any(fact["state"] == "present" and fact["turn"] > alert["turn"] for fact in conv["facts"].values()):
+        return False
+    said = fold_assertions(message)
+    if re.search(r"\b(?:toi|tui|minh|em|con) (?:(?:cung|dang|lai|khong|hong|chua|chi|van|moi) )*(?:bi|dau|thay|sot|ho|met|chong mat)\b", said):
+        return False
+    # A sign that has passed ("10 phút rồi hết", "vậy khỏi đưa đi khám hả") still needs to be seen.
+    if re.search(r"\b(?:roi|la|tu) het\b|\bhet (?:ngay|luon)\b|\b(?:khoi|khong can|chac khoi|co phai) (?:can )?(?:di|dua|cho)\b|\bdi kham khong\b", said):
+        return True
+    if re.search(r"^(?:(?:da|chac|chung|tam|co|moi|cung|bi|tu|luc|cach day|khoang|duoc|day|keo dai) )*\d+ ?(?:phut|gio|tieng|p|h)\b|"
+                 r"\bcho (?:ba|ong|co|chu|bac|cau|di|ma|me|bo|ba|cha|anh|chi|nguoi ta|nguoi do|no|be)(?: (?:ay|nay|do|toi|tui|minh|em))? "
+                 r"(?:an|uong|nam|ngoi|dung|so|bam|cao)\b|\b(?:bay gio|gio)? ?(?:phai|nen|can) lam (?:gi|sao)\b", said):
+        return True
+    return bool(re.search(r"\b(?:do (?:chut|roi|hon|bot|nhieu)|het (?:roi|meo|dau|bi|kho|te|yeu|lap|co giat)|bot (?:roi|dau)|binh thuong|tinh (?:lai|roi)|"
+                          r"khoi (?:di|can|phai|goi)|co can|co nen|(?:di|toi|den) (?:vien|benh vien|cap cuu)|nhap vien|goi (?:115|cap cuu)|"
+                          r"nguy hiem|co sao|(?:mai|chieu|toi) (?:moi |hay )?(?:di|kham))\b", said))
+
+
+FIRST_AID_SOURCE = ("[St John Ambulance: nằm nghiêng](https://www.sja.org.uk/first-aid-advice/recovery-position/) · "
+                    "[St John Ambulance: ép tim](https://www.sja.org.uk/first-aid-advice/cpr/)")
+
+
+HYPOGLYCAEMIA_SOURCE = "[NHS](https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/)"
+
+
+def low_sugar_advice(message, flags=(), conv=None):
+    """A person with diabetes who is suddenly confused may be low on sugar: give it only if they can swallow safely."""
+    said = fold_text(message)
+    story = fold_text(" ".join([message] + [row["content"] for row in (conv or {}).get("messages", ()) if row.get("role") == "user"]))
+    if (not set(flags) & {"acute_neurological_or_consciousness_sign", "low_blood_sugar_danger", "diabetic_emergency"}
+            or not re.search(r"\b(?:tieu duong|dai thao duong)\b", story)
+            or not re.search(r"\b(?:lu lan|lan lon|khong biet ai|khong nhan ra|noi nham|lo mo|ngat|xiu|tut duong|ha duong)\b", story)
+            or not re.search(r"\b(?:tieu duong|dai thao duong|duong|ngot|keo|sua)\b", said)):
+        return None
+    return ("**Gọi 115 ngay.** Người có bệnh tiểu đường mà lú lẫn có thể đang **tụt đường huyết**. Nếu còn tỉnh, ngồi được và "
+            "**nuốt an toàn**, cho uống ngay nước ngọt hoặc nước ép (không dùng loại ăn kiêng). **Đừng cho ăn uống gì** nếu lơ mơ "
+            "không tỉnh, co giật, sặc hay khó nuốt, méo miệng, nói đớ hoặc yếu một bên (có thể là đột quỵ).\n\n" + HYPOGLYCAEMIA_SOURCE)
+
+
+def waiting_help(message, flags=(), conv=None):
+    """What to do for someone breathing, or not breathing, while help is on the way. None when the words are about neither."""
+    said = fold_text(message)
+    story = fold_text(" ".join([message] + [row["content"] for row in (conv or {}).get("messages", ()) if row.get("role") == "user"]))
+    # "Không thở được" is someone struggling, who must not be given chest compressions; "không thở" is someone who stopped.
+    if re.search(r"\b(?:khong|hong|ko|chang|ngung) (?:con )?tho\b(?! (?:duoc|noi|ra hoi))|\btho ngap\b|\btim ngung\b", said):
+        return ("**Gọi 115 ngay, nói rõ người đó không thở.** Đặt nằm ngửa trên mặt phẳng cứng; đặt gót một bàn tay giữa ngực, tay kia "
+                "chồng lên, giữ thẳng tay, **ép mạnh và nhanh** (sâu khoảng 5–6 cm, 100–120 lần mỗi phút) và làm theo người trực 115 cho tới "
+                f"khi có người đến hoặc người đó thở lại.\n\n{FIRST_AID_SOURCE}")
+    unaware = set(flags) & {"unresponsive", "head_injury_warning", "acute_neurological_or_consciousness_sign", "seizure_sign",
+                            "possible_toxic_ingestion", "heat_stroke", "diabetic_emergency"}
+    if unaware and re.search(r"\b(?:con|van|dang|co) (?:con )?tho\b|\btho (?:duoc|binh thuong|deu)\b|\bcon tho\b", said):
+        move = (" Người vừa té hay đập đầu thì giữ đầu, cổ, lưng thẳng, đừng xê dịch nếu vẫn thở thông; chỉ xoay nghiêng cả người cùng lúc "
+                "khi họ ói hoặc khó thở." if set(flags) & {"head_injury_warning"} or re.search(r"\b(?:te|nga|dap dau|tai nan)\b", story)
+                else " Cho nằm nghiêng (tư thế hồi sức), hơi ngửa đầu, nâng cằm để đường thở thông và chất ói chảy ra được.")
+        return ("Còn thở thì tốt, nhưng **vẫn phải gọi 115 ngay** nếu chưa gọi." + move + " Ở cạnh, để ý nhịp thở và phản ứng liên tục; "
+                "nếu ngưng thở hoặc chỉ thở ngáp thì báo người trực 115 và làm theo hướng dẫn ép tim. Đừng cho ăn uống gì."
+                f"\n\n{FIRST_AID_SOURCE}")
+    return None
+
+
+def no_self_medicine(message, flags=()):
+    """Asking to take something for an emergency gets a clear "not yet", with no drug named."""
+    said = fold_text(message)
+    if re.search(r"\b(?:chung nao|khi nao|bao gio|tiem (?:ngua|phong)|(?:chich|tiem) (?:ngua|phong)|di (?:chich|tiem))\b", said):
+        return None
+    if re.search(r"\b(?:uong|an|boi|chich|tiem|dap)\b.*\b(?:duoc|dc|khong|hong|ko|k|ha|a|sao)\b[ ?.!]*$|\b(?:giam dau|thuoc)\b.*\b(?:khong|hong|ko|k)\b[ ?.!]*$", said):
+        if "sudden_airway_related_swelling" in flags:
+            return ("**Đừng tự uống thuốc rồi ngồi chờ.** Thuốc uống không thay được cấp cứu khi sưng môi, họng hay khó thở. Nếu bác sĩ "
+                    "đã kê bút tiêm adrenaline thì dùng ngay, rồi gọi **115**.")
+        return ("**Đừng tự uống thuốc (kể cả giảm đau) hay ăn uống thêm** khi chưa được nhân viên y tế xem: thuốc có thể che dấu hiệu, và "
+                "nếu cần mổ thì dạ dày nên trống. Thuốc bác sĩ đã dặn riêng cho đúng tình huống này thì làm theo; chưa chắc thì hỏi người trực 115.")
+    return None
+
+
+def still_urgent(message, conv, reply):
+    """"Giờ đỡ rồi, có cần đi không" after a warning gets a plain yes, not only the same paragraph again."""
+    if (advice := no_self_medicine(message, conv.get("safety_flags", ()))) and reply.startswith("**Ưu tiên an toàn:**"):
+        return advice + "\n\n" + reply
+    if reply.startswith("**Ưu tiên an toàn:**") and re.search(
+            r"\b(?:(?:nam|ngoi) nghi|nghi (?:ngoi )?(?:chut|mot chut|ti|tiep|xiu)|ngu (?:mot )?(?:giac|chut|xiu)|(?:cho|doi) (?:chut|them|xiu)|(?:cho|doi) xem)\b"
+            r".*\b(?:khong|hong|ko|k|ha|a|sao)\b[ ?.!]*$", fold_text(message)):
+        return ("**Đừng nằm chờ xem có đỡ không, hãy gọi 115 ngay.** Trong lúc chờ: ngồi hoặc nửa nằm ở tư thế dễ thở, nới quần áo, "
+                "không gắng sức, không tự lái xe và có người ở cạnh.\n\n" + reply)
+    if reply.startswith("**Ưu tiên an toàn:**") and re.search(
+            r"\b(?:doi|cho|de) (?:den |toi )?(?:chieu|toi|mai|sang mai|het (?:buoi|ca))\b.*\b(?:khong|hong|ko|k|ha|a|sao|duoc|dc)\b[ ?.!]*$", fold_text(message)):
+        return "**Đừng đợi. Hãy gọi 115 hoặc đưa đi cấp cứu ngay bây giờ.**\n\n" + reply
+    warned = any(row.get("role") == "bot" and "Ưu tiên an toàn:" in row["content"] for row in conv.get("messages", ()))
+    if warned and re.search(r"\b(?:khoi (?:di|can|phai|kham)|(?:thay|nhin|noi|cu dong) (?:lai )?(?:duoc )?(?:lai )?(?:roi|binh thuong)|do (?:chut|roi|hon|bot)|het (?:roi|dau)|bot roi|co can|co nen|nguy hiem|co sao|on chua|on khong|on roi|ok chua)\b", fold_assertions(message)):
+        return reply.replace("**Ưu tiên an toàn:** ", "**Ưu tiên an toàn:** **Vẫn cần gọi 115 hoặc đến cấp cứu ngay, dù đã đỡ hay hết khó chịu.** "
+                             "Dấu hiệu bạn đã kể có thể quay lại nặng hơn, qua lời kể mình không loại trừ được nguy hiểm. ", 1)
+    return reply
+
+
 def emergency_reply(flags=(), *, other_person=False):
     sources = {
         "chest_pain_high_risk": f"[NHS]({CHEST_SOURCE}) · [American Heart Association]({CHEST_PRESSURE_SOURCE})",
@@ -599,6 +780,7 @@ def emergency_reply(flags=(), *, other_person=False):
         "very_high_blood_pressure": "[NHS](https://www.nhs.uk/conditions/high-blood-pressure/)",
         "high_fever_with_confusion": "[NHS](https://www.nhs.uk/conditions/sepsis/)",
         "young_baby_fever": f"[NHS]({FEVER_IN_CHILDREN})",
+        "urinary_retention": "[NHS University Hospitals Sussex](https://www.uhsussex.nhs.uk/resources/lower-urinary-tract-symptoms-luts-for-men/)",
         "fever_with_bleeding": "[WHO](https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue)",
         "blood_in_sputum": "[NHS](https://www.nhs.uk/conditions/coughing-up-blood/)",
         "heat_stroke": "[NHS](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/)",

@@ -125,10 +125,10 @@ NHS đã đối chiếu, chỉ áp dụng cho người lớn, và chưa được
 Hai lớp tại máy. Luật trong `safety.py` là lớp báo cấp cứu. Khi luật im lặng, [danger_model.py](danger_model.py) (TF-IDF theo
 ký tự và từ, hồi quy logistic, học lúc mở máy chủ từ `data/emergency_sentences.jsonl`) có thể **hỏi lại**: “lời bạn kể nghe gần
 với tình huống …, nếu đúng hãy gọi 115”. Nó không tự báo cấp cứu; người dùng trả lời “đúng” thì mới thành lời dặn gọi. Tắt bằng
-`YAI_DANGER_MODEL=false`. Dữ liệu học là câu giả lập (lô 1, 2, 3 và hội thoại để chỉnh), nên chưa biết kết quả với người dùng thật.
+`YAI_DANGER_MODEL=false`. Dữ liệu học là câu giả lập (lô 1 đến 4 và hội thoại để chỉnh), nên chưa biết kết quả với người dùng thật.
 Đo: chạy `scripts/measure_emergency.py run` rồi `python -B -m scripts.measure_danger_model <lô.jsonl> <kết quả luật.json>
---output <mới.json>`. Trên lô 4 (168 câu, 22 tình huống, chủ yếu do model khác sinh, không dùng để học hay chỉnh): luật 60/130,
-luật hoặc câu hỏi lại 94/130, hỏi thừa 1/38. Lô 3 từng cho 91% nhưng cùng loại model sinh với lô học nên cao hơn thực tế.
+--output <mới.json>`. Trên lô 5 (228 câu, không dùng để học hay chỉnh, chạy tắt model): luật 70/178, luật hoặc câu hỏi lại
+149/178, câu lành bị hỏi thừa 2/50. Bật model: app tự báo 110/178, báo hoặc hỏi lại 154/178 (phụ thuộc hạn mức miễn phí). Lô 5 cũng do model sinh như các lô học nên con số có thể cao hơn thực tế.
 
 
 Luật trong `safety.py` là lớp cảnh báo chính. Khi có model, model được **thêm** cảnh báo từ đúng lời người dùng, không được gỡ.

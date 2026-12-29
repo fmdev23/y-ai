@@ -12,8 +12,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SENTENCES = ROOT / "data" / "emergency_sentences.jsonl"
-# Chosen by cross-validation on the training sentences (about 2% false questions), not on the sentences it is scored on.
-THRESHOLD = 0.71
+# 29/12/2026: lowered from 0.71 because a missed emergency costs more than an extra question. Chosen on batch 4 and the
+# scripted conversations (no extra questions there), before batch 5 was scored.
+THRESHOLD = 0.6
+
+
+# "Cúi xuống là nhói" (a sore back) is not meningitis: some situations need their own words in the sentence.
+_NEEDS_WORDS = {"T05": r"\b(?:ngat|xiu|bat tinh|lay|goi|tinh|guc|nga|te)\b", "T12": r"\b(?:sot|nong|co|gay|sang|dau dau|nhuc dau)\b",
+                "T14": r"\b(?:dap (?!nhanh|manh|loan)|va (?:dau|vao|trung)|dung (?:dau|trung)|te|nga|truot|danh|chan thuong)", "S03": r"\b(?:noi (?:kho|do|ngong|lap|khong|nham)|do luoi|cung luoi|mieng|khong hieu)\b",
+                "T04": r"\b(?:moi|mat|da|tim|xam|tai)\b", "T24": r"\b(?:duong|doi|run|xiu|ngat|lu|lo mo|va mo hoi|insulin|met)\b",
+                "T30": r"\b(?:hoa chat|thuoc (?:diet|tru|sau|ray|tay|chuot|xit)|xang|dau (?:hoa|lua|hoi)|chat tay|nuoc (?:tay|lau|rua|javel|thong)|a ?xit|ruou|nham|lon|phai)\b",
+                "T41": r"\b(?:nang|nong (?:hung|buc|ran|nhu)|troi nong|lo mo|lu lan|xiu|ngat|lao dao|choang)\b",
+                "T26": r"\b(?:dau|oi|non|mau|choang|lu du|bung)\b",
+                "S01": r"\b(?:meo|xe|lech|liet|mieng cuoi|xech)\b",
+                "T15": r"\b(?:dap|va|te|nga|truot|danh|dung|chan thuong|tai nan)\b",
+                "T45": r"\b(?:bap|bong chan|cang|dui|(?:mot |1 )?ben chan|chan (?:trai|phai))\b",
+                "S04": r"\b(?:mat|nhin|thi luc|mu|toi (?:sam|om|den|thui)|mo (?:mat|di|han|tit)|(?:khong|hong|chang|ko) thay)\b"}
+
+
+# "Đau vai, giơ tay không nổi" is explained by the pain; a stroke weakens a limb without that. Anything sudden or weak
+# in the same sentence still gets the question (L-330).
+_SORE_JOINT = re.compile(r"\b(?:dau|nhuc|bong gan|trat)\b.{0,12}\b(?:vai|khuyu|cui cho|co tay|khop|goi|hang|co chan|ban tay|ngon)\b|"
+                         r"\b(?:vai|khuyu|cui cho|co tay|khop|goi|hang|co chan|ban tay|ngon)\b.{0,12}\b(?:dau|nhuc)\b")
+_SUDDEN_WEAK = re.compile(r"\b(?:tu nhien|dot nhien|dot ngot|bong dung|bong nhien|tu dung|yeu|liet|meo|noi (?:do|kho|ngong)|"
+                          r"mot ben nguoi|nua nguoi|mat cam giac)\b|\btê\b|\bte (?:ran|bi|tay|chan|liet)\b")
+
+
+_BARE_ASK = re.compile(r"(?:(?:vay|gio|the|roi) )*(?:(?:toi|tui|minh|em) )?(?:(?:phai|nen|can) )?(?:lam sao|lam gi|the nao|sao)"
+                       r"(?: (?:bay gio|gio|day|ha|ta|vay))*[ ?.!]*")
 
 
 def enabled():
@@ -52,14 +78,40 @@ def situations():
     return {row["id"]: row for row in data["tinh_huong"]}
 
 
+# Situations that a plain word rules out unless another one is also there: a period on time is not a late one.
+_RULED_OUT = {"T19": (r"\b(?:toi thang|den thang|hanh kinh|den do|dang co kinh|ngay kinh)\b",
+                      r"\b(?:tre|cham|mat kinh|thai|bau|que|hai vach|quan he)\b")}
+
+
 def suspect(message):
     """The situation the sentence sounds like, with its score, or None."""
     if not enabled() or len(message.split()) < 3 or not (pair := models()):
+        return None
+    from nlp import fold_text as plain
+    if _BARE_ASK.fullmatch(plain(message).strip()):
         return None
     score = float(pair[0].predict_proba([message])[0][1])
     if score < THRESHOLD:
         return None
     situation = situations().get(pair[1].predict([message])[0])
+    if situation and situation["id"] in _NEEDS_WORDS:
+        from nlp import fold_text
+        if not re.search(_NEEDS_WORDS[situation["id"]], fold_text(message)):
+            return None
+    if situation and situation["id"] in _RULED_OUT:
+        from nlp import fold_text
+        usual, unless = _RULED_OUT[situation["id"]]
+        if re.search(usual, fold_text(message)) and not re.search(unless, fold_text(message)):
+            return None
+    if situation and situation["id"] == "S05":
+        from nlp import fold_text
+        if "đầu" not in message.lower() and not re.search(r"\b(?:dau dau|nhuc dau|nua dau)\b", fold_text(message)):
+            return None
+    if situation and situation["id"] == "S02":
+        from nlp import fold_text
+        said = fold_text(message)
+        if _SORE_JOINT.search(said) and not (_SUDDEN_WEAK.search(said) or re.search(r"\btê\b", message.lower())):
+            return None
     return None if situation is None else {**situation, "score": round(score, 3)}
 
 
@@ -82,9 +134,15 @@ def note(conv, message, reply, *, silent):
     asked = conv.pop("danger_check", None)
     if asked and asked["turn"] == conv["turn_count"] - 1 and _YES.fullmatch(said):
         return confirmed(asked["id"]) + "\n\n" + reply, {"id": asked["id"], "status": "confirmed"}
-    if not silent or _SUPPOSED.search(said) or not (found := suspect(message)):
+    # "Không đau ngực, không khó thở" rules signs out; only what is left is worth asking about.
+    told = ", ".join(part for part in re.split(r"[,.;]", message)
+                     if part.strip() and not re.match(r"(?:khong|hong|chua|chang|k|ko)\b", fold_text(part).strip()))
+    if not silent or _SUPPOSED.search(said) or not told or not (found := suspect(told)):
         return reply, None
     if found["id"] in conv.get("danger_asked", ()):  # asked once; repeating it would only be noise
+        return reply, None
+    alert = conv.get("other_alert")
+    if alert and conv["turn_count"] - alert["turn"] <= 6:  # already told to call 115 for this person
         return reply, None
     conv["danger_asked"] = [*conv.get("danger_asked", ()), found["id"]]
     conv["danger_check"] = {"id": found["id"], "turn": conv["turn_count"]}

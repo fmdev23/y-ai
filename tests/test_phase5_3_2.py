@@ -113,7 +113,7 @@ class MultilabelTurnTests(TestCase):
         with self.cloud(), patch("semantic_cloud.api_request", return_value=proposal) as network:
             page = self.client.get("/").get_data(as_text=True)
             self.assertNotIn('id="cloudConsent"', page)
-            self.assertIn("Demo dữ liệu giả lập", page)
+            self.assertIn("dịch vụ xử lý ngôn ngữ bên ngoài", page)  # the user asked for the demo banner to go; the notice stays
             row = self.chat("Tui đau đầu và rầu lắm.")
         network.assert_called_once()
         body = network.call_args.kwargs["body"]

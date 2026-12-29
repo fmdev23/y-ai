@@ -119,7 +119,8 @@ if __name__ == "__main__":
         digest = sha256(args.phase3_data.read_bytes()).hexdigest()
     else:
         suite, digest = load_suite(args.suite)
-    with TemporaryDirectory(prefix="yai-release-restart-") as folder:
+    # Windows may still hold server-2.log for a moment after the server stops; leftover temp files are not a failure.
+    with TemporaryDirectory(prefix="yai-release-restart-", ignore_cleanup_errors=True) as folder:
         result = {"dataset_sha256": digest, **verify(suite, Path(folder), paused_case=args.check_paused_case)}
         if args.check_paused_case:
             result["paused_case_checked_after_restart"] = args.check_paused_case
