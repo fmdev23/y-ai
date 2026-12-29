@@ -1,15 +1,29 @@
 # Trạng thái dự án Y-AI (tệp trạng thái hiện hành)
 
-Cập nhật: 28/12/2026. Workspace `D:\NCTU\AI\medical_expert_system`, nhánh `main`, HEAD `9890ca3`.
+Cập nhật: 28/12/2026. Workspace `D:\NCTU\AI\medical_expert_system`, nhánh `main`, HEAD `0082afa` (chưa push).
+**Đợt mở rộng nhận định 29/12 (chưa commit):** thêm 15 luật hướng nhận định có nguồn NHS (sốt xuất huyết, xoang, tai, đường huyết, sỏi thận, mắt, chóng mặt, thiếu máu, lo âu, táo bón, mất mùi vị); sửa L-289 đến L-296; khi đang sốt, phiếu dược sĩ và câu hỏi dùng thuốc kháng viêm đều kèm cảnh báo.
+
+**Đợt hiểu ngữ cảnh 29/12 (chưa commit):** kế hoạch nghiệm thu ở `docs/phases/phase_10/KE_HOACH.md`; sửa L-276 đến L-288 (bệnh của người khác bị ghi cho người nói, trẻ nguy kịch không được cảnh báo); thêm `danger_model.py` hỏi lại khi luật không nhận ra cấp cứu.
+
+**Đợt model miễn phí và hỏi đáp 29/12 (chưa commit):** sửa L-265 đến L-275 (câu hỏi bị ghi thành triệu chứng, “có dấu hiệu” bị ghi đau cổ, model gán mã gần giống); tiết kiệm lượt gọi; thêm hỏi đáp từ 18 thẻ NHS (`answers.py`, chưa có bác sĩ thẩm định); thêm bộ đo đọc hiểu ngữ cảnh có phần giữ riêng.
+
+**Đợt trích xuất 28–29/12 (chưa commit):** sửa L-251 đến L-264 (nặng nhất: câu phủ định bị ghi thành "có"); thêm bộ đo trích xuất 50 ca (`scripts/measure_extraction.py`).
+
+**Đợt rà nhiều tình huống 28/12 (chưa commit):** sửa L-233 đến L-250, trong đó một lỗi P0 (đau đầu dữ dội nhất không được cảnh báo); NVIDIA đã cắm và dùng được, Mistral chờ tài khoản chọn gói.
+
+**Đợt khuya 28/12 (chưa commit):** sửa L-219 đến L-231 theo hội thoại người dùng tự thử: model đọc câu theo hồ sơ đang mở, dấu hiệu nặng được tính theo từng vế, gọn phiếu dược sĩ và thanh bên trái; thêm chỗ cắm khóa Mistral, NVIDIA (chưa gọi thử).
+
+**Đợt tối 28/12 (sau commit `0082afa`, chưa commit):** đối chiếu 54 tình huống cấp cứu theo nguồn công bố (chưa có bác sĩ thẩm định, `docs/phases/phase_9/BIEN_BAN_RA_SOAT.md`); model được thêm cảnh báo; trang chat nhắc gọi 115 thường trực (đã bỏ ở đợt khuya theo yêu cầu người dùng); sửa L-192 đến L-218. Trọng tâm tiếp theo: để model đọc hiểu và trích triệu chứng từ câu nói tự do, luật tại máy làm lưới an toàn. Chỉ dùng luật thì nhận ra 56% câu cấp cứu mới. Web Flask hiện có là ứng dụng demo; minh chứng 3×7 đưa vào quyển báo cáo sau khi dự án xong.
+
 **Đợt rà toàn bộ dự án (28/12):** sửa thêm L-176 đến L-191, trong đó 4 lỗi cảnh báo mức P0. Đề xuất giai đoạn tiếp theo: `docs/phases/phase_9/DE_XUAT_GIAI_DOAN_TIEP.md`. Quyển báo cáo tạm gác.
 
 **Mốc 28/12: phần mềm vào giai đoạn đóng.** Chiều 28/12 thêm phiếu đưa dược sĩ và chạy thử trực tiếp, lộ thêm L-095 đến L-146 (đã sửa). Quyển viết ở phiên mới. Thao tác đã làm và đề xuất dọn dẹp: `docs/phases/phase_7/NHAT_KY_2026-12-28.md`.
 
-Chưa stage, commit hay push gì. Lịch sử các phase nằm ở `docs/phases/`; tệp này thay cho các checkpoint cũ khi cần biết "hiện giờ ra sao".
+Phần đến đợt rà toàn bộ đã commit (`0082afa`), chưa push. Lịch sử các phase nằm ở `docs/phases/`; tệp này thay cho các checkpoint cũ khi cần biết "hiện giờ ra sao".
 
 Ghi chú: `origin` đang trỏ tới `fmdev23/Medical_ExpertSystem`, còn `CLAUDE.md` ghi `fmdev23/y-ai` (chưa rõ bên nào đúng).
 
-## Đã xong (chưa commit)
+## Đã xong
 
 - Sửa lỗi 6.6/6.7 (xem `docs/phases/phase_6_6`, `phase_6_7`).
 - Trả lời được khi không có model: `local_nlu.py` (bộ phận × cảm giác, viết tắt, không dấu, phủ định, người thân) và `knowledge_base/complaint_guide.json` (khoa nên khám, lúc đi sớm, lúc gọi 115). Không còn câu "đang bận". Tắt bằng `YAI_LOCAL_NLU=false`.
@@ -38,6 +52,10 @@ Ghi chú: `origin` đang trỏ tới `fmdev23/Medical_ExpertSystem`, còn `CLAUD
 - Số hỗ trợ (Ngày Mai 096 306 1414, Ngôi nhà Bình Yên 1900 969 680, 111) đọc trên trang gốc ngày 28/12/2026, cần kiểm lại trước khi đưa cho người dùng thật.
 
 Toàn bộ quy tắc cảnh báo, lời khuyên mới ở trên và `complaint_guide.json` do AI soạn, chưa có người có chuyên môn y khoa duyệt.
+
+## Kết quả kiểm thử (29/12/2026)
+
+Đơn vị 525/525; kịch bản tắt model 155/157; hồi quy 19/19; Chrome 5/5; trích xuất tắt model 103/104; đọc hiểu trên bộ giữ riêng (NVIDIA) 52/56; ngữ cảnh nhiều lượt giữ riêng 96/100; cấp cứu lô 4 mới nhận hoặc hỏi lại 94/130 (chỉ luật 60/130).
 
 ## Kết quả kiểm thử (28/12/2026)
 

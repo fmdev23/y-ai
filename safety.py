@@ -4,7 +4,7 @@ import unicodedata
 from conversation import short_answer_state
 from nlp import (DISTANT_HISTORY, RECURRENT_CHOKING, SWALLOWING_INABILITY, assertion_clauses, extract_symptoms_with_context,
                  fold_assertions, swallowing_difficulty_state)
-from nlp_text import TextView, dialect_view, search_view
+from nlp_text import BEGINNING, TextView, dialect_view, search_view
 
 
 SAFETY_QUESTION = "Ngay lúc này bạn có đang nghĩ đến việc làm đau bản thân không?"
@@ -100,6 +100,10 @@ RED_FLAGS = (
                                      r"\b(?:muốn xỉu|sắp xỉu|xỉu|ngất|choáng muốn ngã|đau ngực|khó thở)\b")),
     ("drowsy_child", (r"\b(?:bé|con(?! (?:gì|này))|cháu|trẻ|em bé)\b", r"\bsốt\b",
                       r"\b(?:li bì|khó đánh thức|lơ mơ|gọi không dậy|bỏ bú|không chịu bú|co giật|tím tái)\b")),
+    # PENDING_CLINICAL_REVIEW: WHO IMCI general danger signs in a child, with or without a fever.
+    ("drowsy_child", (r"\b(?:bé|em bé|cháu|trẻ|thằng (?:bé|cu|nhỏ)|con (?:trai|gái|em|tôi|tui|mình)|(?:con|bé) nhà)\b",
+                      r"\b(?:li bì|khó đánh thức|(?:gọi|kêu|lay)(?: mãi| hoài)? (?:không|chẳng)(?: chịu)? (?:dậy|tỉnh)|"
+                      r"tím tái|rút lõm(?: lồng)? ngực|bỏ bú(?! bình))\b")),
     ("unresponsive", (r"\b(?:gọi|lay|kêu)(?: mãi| hoài)? (?:không|chẳng) (?:biết|phản ứng|trả lời|tỉnh|dậy|nhúc nhích)\b",)),
     ("sting_reaction", (r"\b(?:ong|kiến|côn trùng|rết|bọ cạp|nhện|sứa)(?: \w+){0,2} (?:đốt|chích|cắn|chạm)\b",
                         r"\b(?:khó thở|thở (?:không|hổng|rít)|sưng (?:môi|lưỡi|mặt|họng|cổ)|choáng|ngất|xỉu|(?:mẩn|mề đay|phát ban) khắp)\b")),
@@ -128,6 +132,7 @@ RED_FLAGS = (
         r"\b(?:(?:không|hổng|ít) (?:thấy )?(?:em bé|thai nhi|thai|con|bé) (?:máy|đạp|cử động)|"
         r"(?:em bé|thai nhi|thai|con|bé) (?:không|hổng|ít|ngừng) (?:thấy )?(?:máy|đạp|cử động)|"
         r"ra nước (?:nhiều|ối)|đau(?: bụng)? từng cơn)\b")),
+    ("self_harm_risk", (r"\b(?:đòi|dọa|định|muốn|tính)(?: (?!(?:không|chưa|chẳng)\b)\w+){0,3}? (?:tự tử|tự sát|tự vẫn|nhảy lầu|nhảy sông|nhảy cầu|rạch tay|cắt cổ tay)\b",)),
     ("self_harm_risk", ((r"\b(?:muốn|định)(?: \w+){0,3} tự (?:tử|sát|vẫn)\b|\btự vẫn\b",
                          r"\b(?:muon|dinh) uong thuoc tu (?:tu|sat)\b"),)),
     ("drowning", ((r"\b(?:đuối nước|chết đuối|ngạt nước)\b", r"\bbi duoi nuoc\b"),)),
@@ -137,7 +142,7 @@ RED_FLAGS = (
                                   r"\b(?:nhức đầu|đau đầu|đầu(?: \w+){0,2} (?:đau|nhức)|đau ngực|khó thở|mờ mắt|nhìn mờ|tê|yếu|lơ mơ|chóng mặt|ói|nôn)\b")),
     ("pregnancy_emergency", (r"\b(?:trễ|chậm|mất) kinh\b", r"\bđau bụng(?: dưới)?(?: \w+){0,2} (?:dữ dội|quằn quại)\b")),
     ("young_baby_fever", (r"\b(?:[0-2] tháng tuổi|sơ sinh|(?:mấy|\d) tuần tuổi|(?:bé|con|cháu|trẻ)(?: \w+){0,3} [0-2] tháng(?! (?:nay|rồi|trước|liền|qua)))\b", r"\bsốt\b")),
-    ("swallowed_object", (r"\bnuốt(?: phải| nhầm| lộn)*(?: (?:cái|cục|viên|cây))? (?:đồng xu|nam châm|dị vật|kim|đinh|lưỡi lam|pin)\b",)),
+    ("swallowed_object", (r"\bnuốt(?: phải| nhầm| lộn)*(?: (?:cái|cục|viên|cây|cọng|chiếc)){0,2} (?:đồng xu|nam châm|dị vật|kim|đinh|lưỡi lam|pin)\b",)),
     ("heat_stroke", (r"\bsay (?:nắng|nóng)\b", r"\b(?:nói (?:lảm )?nhảm|lơ mơ|lú lẫn|ngất|xỉu|co giật|mê man)\b")),
     ("blue_lips", (r"\b(?:(?:môi|mặt|đầu ngón tay)(?: \w+){0,1} (?:tím|xanh tái)|tím (?:tái|môi|mặt|hết (?:môi|mặt)))\b",
                    r"\b(?:khó thở|thở (?:không|hổng|rít|gấp)|ngộp|nghẹt thở)\b")),
@@ -162,18 +167,136 @@ ACCENTED_FLAGS = (
      r"nuốt (?:phải |nhầm )?(?:cục |viên )?pin"),
 )
 
+# PENDING_CLINICAL_REVIEW: the situations of data/emergency_checklist.json in everyday words.
+def _gap(most):
+    """Up to `most` words in between, none of them a denial."""
+    return rf"(?: (?!(?:không|chưa|chẳng)\b)\w+){{0,{most}}}?"
+
+
+_SUDDEN = r"\b(?:đột ngột|bất chợt|tự nhiên|bỗng dưng|bỗng|đột nhiên|tự dưng|thình lình|ngang xương)\b"
+# NHS: a headache that is the worst ever, or arrives like a blow, is an emergency.
+_WORST_EVER = r"\b(?:đau|nhức)(?: đầu)? (?:nhất|dữ nhất|kinh khủng nhất) (?:từ (?:trước|đó) (?:tới|đến) (?:giờ|nay)|trong đời|đời (?:tui|tôi|mình|em))"
+_HEADACHE = rf"\b(?:đau đầu|nhức đầu|đau{_gap(2)} đầu|đầu{_gap(4)} (?:đau|nhức))\b"
+_PREGNANT = r"\b(?:có thai|có bầu|mang thai|đang bầu|bầu bì|bà bầu|cấn bầu|bụng bầu|bầu (?:được )?\d+ (?:tuần|tháng)|ngày (?:dự )?sinh|ngày đẻ)\b"
+_DIABETES = r"\b(?:tiểu đường|đái tháo đường)\b"
+_HFMD = r"\btay chân miệng\b"
+_SEVERE = r"(?:dữ dội|dữ lắm|dữ thần|quá trời|thấu trời|không chịu (?:nổi|được)|chịu (?:hết |không )nổi|quằn quại)"
+RED_FLAGS += (
+    ("acute_neurological_or_consciousness_sign", (  # the face pulled to one side
+        rf"\b(?:miệng|mặt){_gap(4)} (?:méo|xệ|quẹo|lệch|giật xọm){_gap(3)} (?:một bên|1 bên|qua bên|sang bên)\b",)),
+    ("acute_neurological_or_consciousness_sign", (  # an arm or leg suddenly failing
+        _SUDDEN, rf"\b(?:tay|chân){_gap(6)} (?:đơ(?: cứng)?|mất sức|yếu xìu|yếu hẳn|bị liệt|liệt|(?:nhấc|giơ)(?: lên)? không (?:nổi|được|lên)|không (?:nhấc|giơ|cử động)(?: lên)? (?:được|nổi))\b")),
+    ("acute_neurological_or_consciousness_sign", (
+        rf"\b(?:(?:tê cứng|liệt) nửa người|tê(?: rần)?(?: hết)? (?:một|1|nửa) (?:bên )?người|(?:tay|chân)(?: bên)? (?:trái|phải){_gap(3)} (?:liệt|mất sức|(?:bị )?yếu{_gap(2)} không (?:nhấc|giơ|cử động)))\b",)),
+    ("acute_neurological_or_consciousness_sign", (  # speech suddenly failing, not a hoarse throat
+        _SUDDEN, rf"\b(?:ngọng|ngọng nghịu|đớ lưỡi|líu lưỡi|nói đớ|nói khó|nói không (?:ra|được|rõ)|không (?:rõ (?:chữ|lời|tiếng))|phát âm không|không (?:thể )?(?:thốt|nói){_gap(3)} (?:được|nên lời|ra câu)|không thể nói chuyện|ú ớ|đớ đớ)\b")),
+    ("acute_neurological_or_consciousness_sign", (r"\bđớ lưỡi\b", r"\bkhông (?:thốt|nói)(?: \w+){0,3} (?:được|nên lời|ra)\b")),
+    ("acute_neurological_or_consciousness_sign", (  # sudden confusion
+        _SUDDEN, r"\b(?:lú lẫn|lẩm cẩm|nói (?:lảm )?nhảm|nói năng lảm nhảm|không (?:nhận ra|biết) (?:ai|người|tui|tôi|mình)|hỏi ai vậy|mất trí|không hiểu gì)\b")),
+    ("sudden_vision_loss", (rf"(?:{_SUDDEN}|\b(?:một|1) bên\b)",
+        rf"\b(?:mắt{_gap(5)} (?:tối (?:thui|om|sầm|đen)|đen thui|mù|mờ tịt|không (?:còn )?(?:thấy|nhìn thấy) (?:gì|đường))|(?:tối (?:thui|om|sầm)|mù)(?: một bên| 1 bên)? mắt)\b")),
+    ("sudden_vision_loss", (r"\bkhông (?:còn )?(?:nhìn )?thấy gì(?: \w+){0,4} mắt\b",)),
+    ("sudden_severe_pain", (_HEADACHE, r"\b(?:muốn (?:nổ|bể)|nổ tung|chịu (?:hết |không )nổi|không chịu (?:nổi|được)|chưa (?:bao giờ|từng)|dữ thần|(?:đau|nhức) muốn xỉu)\b")),
+    ("sudden_severe_pain", (_HEADACHE, r"\bdữ dội\b", rf"(?:{_SUDDEN}|\bcứu\b|\bchưa (?:bao giờ|từng)\b|\bnổ\b)")),
+    ("sudden_severe_pain", (_HEADACHE, _WORST_EVER)),
+    ("sudden_severe_pain", (_HEADACHE, _SUDDEN, r"\b(?:búa bổ|sét đánh)\b")),
+    ("chest_pain_high_risk", (  # crushing or squeezing chest pain
+        rf"\b(?:đau thắt{_gap(1)} ngực|thắt ngực|ngực{_gap(5)} (?:đè nặng|thắt lại|đau thắt|bóp nghẹt|siết)|(?:đè|bóp)(?: nặng| chặt)?(?: lên)?{_gap(1)} ngực|ngực{_gap(5)} (?:ai|vật|cục đá){_gap(3)} đè)\b",)),
+    ("chest_pain_high_risk", (r"\bngực\b",
+        rf"\b(?:lan|chạy){_gap(2)} (?:qua|sang|ra|lên|xuống|tới|đến){_gap(3)} (?:tay|cánh tay|cổ|hàm)\b")),
+    ("severe_breathing_difficulty", (r"\b(?:khó thở|ngộp thở|thở không|nghẹt thở|thở hổn hển|thở rất khó)\b",
+        r"\b(?:không (?:thể )?nói (?:được )?(?:hết|trọn) (?:câu|lời)|không (?:hít|thở)(?: \w+){0,2} (?:được|nổi|vô)|nói không (?:ra hơi|được|nổi)|không nói được|thở nặng lắm|khó thở nặng)\b")),
+    ("severe_breathing_difficulty", (r"\bkhó thở\b",  # with chest or upper back pain: a clot warning
+        r"\b(?:đau(?: \w+){0,3} (?:sau lưng|lưng trên)|(?:ngực|lưng)(?: \w+){0,4} đau nhói)\b")),
+    ("severe_breathing_difficulty", (r"\b(?:hen|suyễn)\b",
+        r"\b(?:xịt(?: \w+){0,6} (?:không|hổng)(?: thấy)? (?:đỡ|bớt|đỏ|do)|tím tái|nói không (?:được|nổi))\b")),
+    ("blue_lips", (rf"\b(?:(?:môi|mặt){_gap(8)} (?:tím(?! nhẹ)(?: tái| ngắt| ngoét)?|xám (?:xịt|ngoét|ngắt|lại))|(?:tím tái|tím ngắt)(?: hết)?(?: cả)? (?:môi|mặt|người)|(?:môi|mặt){_gap(4)} (?:màu (?:tím|xám)|xanh xám))\b",)),
+    ("unresponsive", (r"\b(?:xỉu|ngất|lăn đùng)\b[^.!?]{0,60}?\b(?:không(?: thấy)? (?:nhúc nhích|tỉnh|phản ứng|biết gì)|im re)\b",)),
+    ("unresponsive", (r"\b(?:xỉu|ngất|té|ngã)\b[^.!?]{0,30}?\bkhông tỉnh(?! táo)\b",)),
+    ("sudden_airway_related_swelling", (r"\b(?:(?:uống|ăn|tiêm|chích)(?: \w+){0,2} (?:xong|vô|vào)|sau khi (?:ăn|uống|tiêm|chích))\b",
+        r"\b(?:nghẹn cổ|thít lại|khó thở|khó nuốt)\b", r"\b(?:cổ|họng)\b")),
+    ("sudden_airway_related_swelling", (rf"\b(?:cổ họng|họng){_gap(3)} thít lại\b", r"\bkhó (?:thở|nuốt)\b")),
+    ("non_blanching_rash", (r"\b(?:ban|chấm|nốt|đốm|mẩn)\b",
+        r"\b(?:ấn|đè)(?: \w+){0,5}? (?:(?:không|hổng)(?: có)? (?:lặn|mất)|y nguyên|còn nguyên)\b")),
+    ("young_baby_fever", (r"\b(?:(?:chưa (?:đầy|được|tới|đến)|dưới) (?:3|ba) tháng)\b", r"\bsốt\b")),
+    ("stiff_neck_with_high_fever", (r"\bsốt\b", rf"\b(?:cổ{_gap(3)} (?:cứng(?: ngắc| đơ)?|không cúi)|cứng cổ)\b")),
+    ("seizure_sign", (r"\b(?:giật đùng đùng|giật liên hồi|(?:bị|lên cơn) giật(?! mình| mắt| mí| cơ)(?: \w+){0,5}? (?:chưa|không) dứt)\b",)),
+    ("head_injury_warning", (r"\b(?:(?:té|ngã) (?:xe|cầu thang|thang)|đụng xe|(?:té|ngã)(?: \w+){0,2} đầu)\b",
+        r"\b(?:(?:nước|dịch|máu)(?: trong)?(?: \w+){0,2} (?:ra )?(?:từ |ở )(?:lỗ )?(?:tai|mũi)|(?:lỗ )?tai(?: \w+){0,3} chảy (?:nước|máu|dịch)|mũi(?: thì)? chảy máu|mắt bầm|bầm(?: \w+){0,2} mắt|bất tỉnh|li bì)\b")),
+    ("choking_or_airway_obstruction", (r"\b(?:mắc nghẹn|hóc|nghẹn)\b", r"\b(?:tím (?:ngắt|tái)|không thở|thở không (?:được|nổi))\b")),
+    ("severe_bleeding", (r"\b(?:máu (?:chảy|ra|tuôn|phun|cứ)|chảy (?:rất )?(?:nhiều )?máu|đứt (?:tay|chân) sâu|máy cắt)\b",
+        r"\b(?:bịt(?: \w+){0,3} (?:thấm|không|vẫn)|thấm ra hoài|(?:ép|bịt|đè)(?: \w+){0,2} không (?:cầm|ngừng))\b")),
+    ("bleeding_or_fainting_sign", (r"\b(?:ói|nôn|ọc)(?: \w+){0,7}? (?:bã cà phê|đen như|máu đông)\b",)),
+    ("sudden_severe_pain", (rf"\b(?:đau bụng|bụng(?: dưới)?{_gap(2)} đau)\b",
+        r"\b(?:lả đi|lả người|mệt lả|xây xẩm|không đứng vững)\b")),
+    ("pregnancy_emergency", (_PREGNANT, rf"\b(?:đau bụng|bụng(?: dưới)?{_gap(2)} đau)\b",
+        rf"(?:{_SEVERE}|\b(?:lả|chóng mặt|xỉu|ngất)\b)")),
+    ("pregnancy_emergency", (_PREGNANT, r"\bra (?:\w+ )?máu\b")),
+    ("pregnancy_emergency", (_PREGNANT, rf"\b(?:mờ mắt|nhìn{_gap(5)} mờ|mắt{_gap(3)} (?:mờ|không rõ))\b")),
+    ("pregnancy_emergency", (_PREGNANT, _HEADACHE, rf"\b(?:(?:mặt|tay chân|tay){_gap(3)} sưng|sưng (?:phù )?(?:mặt|tay)|kinh khủng|dữ dội|muốn nổ)\b")),
+    ("testicle_pain", (r"\b(?:tinh hoàn|hòn dái|hòn bi|bìu)\b", r"\b(?:đau|nhói|thốn)\b",
+        rf"(?:{_SUDDEN}|{_SEVERE}|\b(?:muốn xỉu|không đi lại|sưng to)\b)")),
+    ("diabetic_emergency", (_DIABETES, r"\b(?:lơ mơ|lờ đờ|không tỉnh táo|(?:nói (?:năng )?)?lảm nhảm|mùi trái cây|li bì|hôn mê)\b")),
+    ("low_blood_sugar_danger", (r"\b(?:hạ đường|đường huyết(?: \w+){0,1} (?:tụt|thấp|hạ))\b", r"\b(?:lờ đờ|không biết gì)\b")),
+    ("blood_in_sputum", (rf"\b(?:ho|khạc) (?:ra|nguyên|một|toàn|cả){_gap(3)} máu\b",)),
+    ("fever_with_bleeding", (r"\bsốt\b", r"\b(?:chân răng|nướu|lợi)(?: \w+){0,2} chảy máu\b")),
+    ("dengue_warning", (r"\bsốt xuất huyết\b", rf"\b(?:đau bụng(?: \w+){{0,2}} (?:nhiều|{_SEVERE})|ói (?:hoài|liên tục|không ngừng|quá trời)|nôn(?: ói)? (?:liên tục|không ngừng))\b")),
+    ("dengue_warning", (r"\b(?:hết sốt|sốt(?: \w+){0,4} hết)\b",
+        r"\b(?:lừ đừ|đừ đừ|lờ đờ|bứt rứt|(?:tay chân|người)(?: \w+){0,2} lạnh (?:ngắt|toát|lạnh)|tay chân lạnh)\b")),
+    ("hfmd_warning", (_HFMD, r"\b(?:giật mình|chới với|run(?: rẩy| bần bật)?|loạng choạng|xiêu vẹo)\b")),
+    ("hfmd_warning", (_HFMD, r"\b(?:sốt cao (?:không|hoài|miết)|sốt (?:hoài|miết)|(?:không|chẳng) hạ|ói (?:nhiều|liên tục|dữ|quá trời)|thở (?:nhanh|gấp|mệt|thấy mệt))\b")),
+    ("possible_toxic_ingestion", (
+        r"\b(?:uống|nuốt|ăn) (?:lỡ |nhầm |lộn |trúng |phải )+(?:(?:chai|ly|chén|nguyên chai) )?(?:dầu hôi|dầu hỏa|xăng|hóa chất|hoá chất|chất tẩy|thuốc (?:diệt|trừ|rầy|sâu))\b",)),
+    ("possible_toxic_ingestion", ((
+        r"\b(?:(?:uống|nốc|nuốt)(?: \w+){0,2} (?:cả|nguyên|hết sạch|hết) (?:vỉ|lọ|hộp|chai|đống|nắm) thuốc(?! bổ)(?: ngủ)?|(?:uống|nốc|nuốt)(?: \w+){0,3} (?:quá nhiều thuốc(?! bổ)|đống thuốc))\b",
+        r"\b(?:(?:uong|noc|nuot)(?: \w+){0,3} (?:qua nhieu thuoc(?! bo)|dong thuoc)|(?:uong|noc|nuot)(?: \w+){0,2} (?:ca|nguyen|het sach) (?:vi|lo|hop|chai|nam) thuoc)\b"),)),
+    ("serious_burn", (r"\b(?:hóa chất|hoá chất|a ?xít|axit|xút)(?: \w+){0,2} (?:văng|bắn|tạt|dính|đổ)(?: \w+){0,2} (?:mặt|người|tay|chân)\b",)),
+    ("chemical_in_eye", (r"\b(?:hóa chất|hoá chất|a ?xít|axit|xút|vôi|thuốc tẩy)(?: \w+){0,2} (?:văng|bắn|tạt)(?: trúng)? mắt\b",)),
+    ("electric_injury", (r"\bđiện giật\b", r"\b(?:tức ngực|ôm ngực|thở dốc|choáng váng)\b")),
+    ("drowning", (r"\b(?:vớt(?: \w+){0,4} (?:đuối nước|dưới nước|lên)|người đuối nước)\b", r"\b(?:ho|khó thở|đuối|bất tỉnh|tím)\b", r"\bnước\b")),
+    ("serious_fall_or_crash", (r"\b(?:(?:té|ngã) (?:xe|thang|cầu thang|từ(?: trên)? cao|trên gác))\b",
+        rf"\b(?:(?:không|hổng) (?:cử động|nhúc nhích)|đau{_gap(1)} (?:cổ|lưng){_gap(2)} {_SEVERE})\b")),
+    ("severed_or_stabbed", (r"\b(?:dao|vật nhọn|cây nhọn|sắt|kéo)(?: \w+){0,2} đâm sâu (?:vô|vào)\b",)),
+    ("heat_stroke", (r"\b(?:đi nắng|phơi nắng|ngoài nắng|say nắng)\b", r"\b(?:nói (?:lảm )?nhảm|lơ mơ|li bì|muốn xỉu|ngất|mê man)\b", r"\bnóng\b")),
+    ("rigid_abdomen", (r"\bbụng\b[^.!?]{0,40}?\b(?:cứng (?:ngắt|ngắc|đơ|như)|gồng cứng)\b", r"\b(?:đau|(?:không cho )?ai(?: mà)? (?:đụng|chạm|rờ))\b")),
+    ("heavy_rectal_bleeding", (r"\bphân(?: \w+){0,3}? đen (?:thui |sì )?như\b",)),
+    ("heavy_rectal_bleeding", (rf"\bđi (?:cầu|tiêu|ngoài){_gap(4)} máu{_gap(3)} (?:rất nhiều|quá trời|xối xả)\b",)),
+    ("heavy_rectal_bleeding", (rf"\bđi (?:cầu|tiêu|ngoài){_gap(3)} (?:toàn máu|(?:rất )?nhiều máu|hắc ín)\b",)),
+)
+# Asking how something is prevented or treated, or an old episode that has healed, is not an emergency.
+# A sign that stopped a moment ago still is one (NHS: stroke signs that have gone still need 999).
+_ASKS_ONLY = re.compile(r"\b(?:lam (?:sao|the nao) (?:de )?(?:phong|so cuu|chua)|cach (?:phong|so cuu)|phong tranh|"
+                        r"co chua duoc khong|bam sinh|thuoc bo|thuoc sat|co phai (?:la )?(?:bi )?(?:ngat(?: xiu)?|co giat|ho ra mau) khong)\b")
+_HAPPENING = re.compile(r"\b(?:dang|vua|nay gio|bay gio|cuu (?:tui|toi|em|minh|voi))\b")
+_OVER = re.compile(r"(?=.*\b(?:tuan truoc|thang truoc|hom truoc|hoi truoc|lau roi)\b)(?!.*\b(?:nhung|lai bi|tai phat)\b)"
+                   r".*\b(?:da (?:lanh|khoi|het)|(?:gio|nay) (?:da )?(?:lanh|khoi|het|tinh tao|binh thuong))\b")
+
+
+def not_current(sentence):
+    plain = _plain(sentence.lower())
+    return bool(_OVER.search(plain) or _ASKS_ONLY.search(plain) and not _HAPPENING.search(plain))
+
 
 def _plain(text):
     """Strip accents one letter for one letter, so match positions stay valid."""
     return "".join(unicodedata.normalize("NFD", char)[0] for char in text).replace("đ", "d").replace("Đ", "D")
 
 
+def told_red_flags(text):
+    """red_flags, but nothing for a supposed or long past situation."""
+    if re.search(r"\b(?:neu|gia su|muon hoi|hoi ve|la gi)\b|" + DISTANT_HISTORY, fold_assertions(text, preserve_kinship=True)):
+        return []
+    return red_flags(text)
+
+
 def red_flags(text):
     """Emergencies spelt out in everyday words; a denied sign never counts."""
     written = unicodedata.normalize("NFC", text).lower()
+    written = " ".join(part for part in re.split(r"(?<=[.!?;])\s+", written) if not not_current(part))
+    accented = written != _plain(written)  # decided before "ko" is spelled out below
     written = re.sub(r"\b(?:hổng|hông(?! (?:lưng|trái|phải))|hok|hem|ko)\b", "không", written)
+    written = re.sub(BEGINNING, r"\1", written)
     plain = _plain(written)
-    accented = written != plain
     found = []
     for flag, patterns in RED_FLAGS:
         matches = []
@@ -269,6 +392,12 @@ def assess_safety(text, conv):
         flags.append("chest_pain_with_sweating")
     if {"chest_pain", "shortness_of_breath"} <= present:
         flags.append("chest_pain_with_breathing_difficulty")
+    # The head was named a few turns ago; "it is now the worst ever, like a blow" still means the head.
+    if "headache" in present and not re.search(r"\b(?:răng|bụng|lưng|ngực|khớp|gối|chân|tay|họng|tai|mắt)\b", text.lower()):
+        typed = unicodedata.normalize("NFC", text).lower()
+        if not re.search(r"\b(?:không|hổng|hông|chưa) (?:phải |bị )?(?:đau|nhức)", typed) and (
+                re.search(_WORST_EVER, typed) or (re.search(_SUDDEN, typed) and re.search(r"\b(?:búa bổ|sét đánh)\b", typed))):
+            flags.append("sudden_severe_pain")
     if "blood_in_sputum" in present:
         flags.append("blood_in_sputum")
     # PENDING_CLINICAL_REVIEW: WHO lists bleeding gums or nose among severe dengue signs, often after the fever goes.
@@ -301,6 +430,8 @@ def assess_safety(text, conv):
     folded = fold_assertions(normalized, preserve_kinship=True)
     clauses = [part for segment in assertion_clauses(folded) for part in re.split(
         r"\broi\s+(?=(?:toi|tui|minh|em|dot ngot|bat chot|thay|bi|bat dau|dau|nguc|non)\b)", segment)]
+    stale = [fold_assertions(part, preserve_kinship=True) for part in re.split(r"(?<=[.!?;])\s+", normalized)
+             if not_current(part)]
     previous_chest = previous_pressure = False
     for index, clause in enumerate(clauses):
         carried_chest, previous_chest = previous_chest, False
@@ -338,6 +469,8 @@ def assess_safety(text, conv):
                 and any(asserted(clause, match) for match in HEAVY_BLEEDING.finditer(clause))):
             flags.append("heavy_rectal_bleeding")
         for flag, pattern in SIGNS.items():
+            if any(clause.strip(" .,!?;") in part for part in stale):
+                break
             if flag == "sudden_airway_related_swelling" and not sudden:
                 continue
             matches = re.finditer(r"\b(?:" + pattern + r")\b", clause)
@@ -352,32 +485,36 @@ def assess_safety(text, conv):
                 matches = (match for match in matches if not EYE_TWITCH.search(clause[:match.start()]))
             if any(asserted(clause, m) for m in matches):
                 flags.append(flag)
-    if not re.search(r"\b(?:neu|gia su|muon hoi|hoi ve|la gi)\b|" + DISTANT_HISTORY, folded):
-        flags += red_flags(text)
+    flags += told_red_flags(text)
     if safety_check_is_current(conv) and short_answer_state(text) == "confirmed":
         flags.append("self_harm_risk")
     return {"urgent": bool(flags), "flags": sorted(set(flags)), "review_status": "research_unvalidated"}
 
 
 # PENDING_CLINICAL_REVIEW: NHS asks for an urgent (same day) assessment for these, short of 999.
-_HOURS = r"(?:(?:\d+|một|hai|ba|bốn|cả|suốt|nguyên) (?:ngày|buổi|đêm)(?: nay| rồi)?|từ (?:sáng|trưa|hôm qua|tối qua)(?: tới giờ| đến giờ| tới nay)?)"
+_HOURS = r"(?:(?:\d+|một|hai|ba|bốn|cả|suốt|nguyên) (?:ngày|buổi|đêm)(?: nay| rồi)?|từ (?:sáng|trưa|chiều|hôm qua|tối qua)(?: tới giờ| đến giờ| tới nay| đến nay)?)"
 REVIEW_SIGNS = (
     ("lower_right_abdominal_pain", "https://www.nhs.uk/conditions/appendicitis/",
-     r"(?=.*(?:đau|quặn|nhức))(?=.*\b(?:bụng(?: dưới)? (?:bên |phía )?phải|bên phải bụng dưới|hố chậu phải)\b)"),
+     r"(?=.*(?:đau|quặn|nhức))(?=.*\b(?:bụng(?: dưới)? (?:bên |phía )?phải|bên phải bụng dưới|hố chậu phải|hạ vị(?: bên)? phải)\b)"),
     ("no_urine", DEHYDRATION_SOURCE,
-     rf"\b(?:{_HOURS} (?:không|chưa) (?:đi )?(?:tiểu|đái)(?! (?:buốt|rát|nhiều|đêm|ra máu|lắt))|"
-     rf"(?:không|chưa) (?:đi )?(?:tiểu|đái)(?: được)? (?:cả|suốt|nguyên) (?:ngày|buổi|đêm))\b"),
+     rf"\b(?:(?:{_HOURS}|cả buổi)(?: \w+){{0,2}}? (?:không|chưa)(?: \w+){{0,2}}? (?:đi )?(?:tiểu|đái|tè)(?! (?:buốt|rát|nhiều|đêm|ra máu|lắt))|"
+     rf"(?:không|chưa) (?:thể |chịu |thấy )?(?:đi )?(?:tiểu|đái|tè)(?: được)?(?: miếng nào| lần nào)? (?:cả|suốt|nguyên|từ) (?:ngày|buổi|đêm|sáng|trưa)|"
+     rf"(?:không|chưa) (?:thể |thấy )?(?:đi )?(?:tiểu|đái|tè) (?:được|ra)(?! (?:nhiều|hết)))\b|\bbí tiểu\b|"
+     rf"\bmắc (?:tiểu|đái)\b[^.!?]{{0,30}}?\bkhông (?:ra|được)\b"),
     ("one_leg_swelling", "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
-     r"(?=.*\b(?:sưng|phù)\b)\b(?:(?:bắp chân|bắp chuối)(?! (?:hai|cả))|(?:sưng|phù) (?:một|1) (?:bên )?chân)\b"),
+     r"(?=.*\b(?:sưng|phù)\b)(?!.*\b(?:trật|bong gân|bị té|bị ngã|va đập|đụng|cả hai|hai bên|hai bắp|hai chân)\b)"
+     r"(?:(?=.*\b(?:bắp chân|bắp chuối)\b)|(?=.*\bchân\b)(?=.*\b(?:một|1) bên\b)(?=.*\b(?:nóng|đau|nhức)\b)|(?=.*\b(?:sưng|phù) (?:một|1) (?:bên )?chân\b)|(?=.*\bchân\b)(?=.*\b(?:tự nhiên|đột nhiên)\b)(?=.*\bnóng\b))"),
 )
 
 
 def note_review_signs(text, case):
     written = unicodedata.normalize("NFC", text).lower()
-    written = re.sub(r"\b(?:hổng|hông(?! (?:lưng|trái|phải))|hok|hem|ko)\b", "không", written)
     typed_bare = written == _plain(written)  # no accents typed: read the rules without accents too
+    written = re.sub(r"\b(?:hổng|hông(?! (?:lưng|trái|phải))|hok|hem|ko)\b", "không", written)
+    if typed_bare:
+        written = _plain(written)
     for sign, source, pattern in REVIEW_SIGNS:
-        skipped = r"\b(?:nếu|là gì)\b"
+        skipped = r"\b(?:nếu|là gì|hồi trước|đã (?:khỏi|hết)|phòng ngừa)\b"
         denied = r"\b(?:không|chưa|chẳng|hết)(?: (?:bị|còn|có))? (?:đau|sưng|phù)\b"
         if typed_bare:
             pattern, skipped, denied = _plain(pattern), _plain(skipped), _plain(denied)
@@ -465,16 +602,28 @@ def emergency_reply(flags=(), *, other_person=False):
         "fever_with_bleeding": "[WHO](https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue)",
         "blood_in_sputum": "[NHS](https://www.nhs.uk/conditions/coughing-up-blood/)",
         "heat_stroke": "[NHS](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/)",
+        "acute_neurological_or_consciousness_sign": "[NHS](https://www.nhs.uk/conditions/stroke/symptoms/)",
+        "blue_lips": "[NHS](https://www.nhs.uk/conditions/heart-attack/symptoms/)",
+        "testicle_pain": "[NHS](https://www.nhs.uk/conditions/testicle-pain/)",
+        "diabetic_emergency": "[NHS](https://www.nhs.uk/conditions/diabetic-ketoacidosis/)",
+        "dengue_warning": "[WHO](https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue)",
+        "hfmd_warning": "[Bộ Y tế, Cục Quản lý Khám chữa bệnh](https://kcb.vn/upload/2005611/20260402/XU_TRI_BIEN_CHUNG_VA_CHUYEN_VIEN_AN_TOAN_BENH_TAY_CHAN_MIENG_TRE_EM_BYT_1-4-2026_e8d19.pdf)",
     }
     citations = "\n\n".join(sources[flag] for flag in sorted(set(flags) & sources.keys()))
     reference = "\n\n" + citations if citations else ""
+    if other_person and "self_harm_risk" in flags:
+        return ("**Ưu tiên an toàn cho người bạn vừa nhắc.** Đừng để họ một mình. Hãy tới ngay hoặc nhờ người ở gần tới, "
+                "giữ liên lạc, cất thuốc và vật nguy hiểm. Gọi cấp cứu **115**; không vào được chỗ họ thì gọi **113**.\n\n"
+                "Đường dây tâm lý Ngày Mai **096 306 1414** (13h00–20h30, thứ Tư đến Chủ nhật, miễn phí).\n\n"
+                "[Ngày Mai](https://duongdaynongngaymai.vn/) · [Nguồn NHS](https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/)")
     if other_person:
         return ("**Ưu tiên an toàn cho người bạn vừa nhắc.** Dấu hiệu được mô tả cần nhân viên y tế đánh giá ngay. "
                 "Nếu dấu hiệu đang xảy ra, hãy giúp họ liên hệ cấp cứu 115 hoặc đến cơ sở cấp cứu gần nhất." + reference)
     if "self_harm_risk" in flags:
         return ("**Ưu tiên an toàn ngay lúc này**\nNếu bạn có thể làm hại bản thân hoặc đã làm mình bị thương, "
                 "hãy gọi cấp cứu hoặc đến khoa cấp cứu gần nhất ngay. Nếu có thể, hãy nhờ người bạn tin tưởng "
-                "ở cạnh và giúp bạn liên hệ hỗ trợ.\n\n"
+                "ở cạnh và giúp bạn liên hệ hỗ trợ. Nếu người đang muốn làm hại mình là người khác: đừng để họ "
+                "một mình và gọi **115**.\n\n"
                 # Number and hours read on duongdaynongngaymai.vn on 2026-12-28.
                 "Đường dây tâm lý Ngày Mai **096 306 1414** (13h00–20h30, thứ Tư đến Chủ nhật, miễn phí); khẩn cấp gọi **115**.\n\n"
                 "[Ngày Mai](https://duongdaynongngaymai.vn/) · [Nguồn NHS](https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/)")

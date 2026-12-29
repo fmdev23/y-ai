@@ -1,0 +1,546 @@
+[
+ {
+  "id": "D01-tro-lai",
+  "kind": "tham chiếu",
+  "turns": [
+   {
+    "say": "tui bị đau đầu từ sáng tới giờ",
+    "present": [
+     "headache"
+    ],
+    "only": [
+     "headache"
+    ]
+   },
+   {
+    "say": "mà nó nhức nhiều ở bên trái",
+    "present": [
+     "headache"
+    ],
+    "only": [
+     "headache"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "chiều nay còn buồn nôn nữa",
+    "present": [
+     "headache",
+     "nausea"
+    ],
+    "only": [
+     "headache",
+     "nausea"
+    ]
+   },
+   {
+    "say": "cái đầu thì đỡ rồi mà bụng vẫn cồn cào",
+    "present": [
+     "nausea"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D02-dinh-chinh",
+  "kind": "đính chính",
+  "turns": [
+   {
+    "say": "em bị sốt với ho",
+    "present": [
+     "fever",
+     "cough"
+    ],
+    "only": [
+     "fever",
+     "cough"
+    ]
+   },
+   {
+    "say": "à nhầm, em không có sốt, chỉ ho thôi",
+    "present": [
+     "cough"
+    ],
+    "absent": [
+     "fever"
+    ],
+    "only": [
+     "cough"
+    ]
+   },
+   {
+    "say": "ho mà có đờm xanh",
+    "present": [
+     "cough",
+     "phlegm"
+    ],
+    "only": [
+     "cough",
+     "phlegm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D03-het-roi",
+  "kind": "thời gian",
+  "turns": [
+   {
+    "say": "hôm qua em bị tiêu chảy 4 lần",
+    "present": [
+     "diarrhea"
+    ],
+    "only": [
+     "diarrhea"
+    ]
+   },
+   {
+    "say": "nay hết tiêu chảy rồi, mà còn đau bụng",
+    "present": [
+     "abdominal_pain"
+    ],
+    "resolved": [
+     "diarrhea"
+    ]
+   },
+   {
+    "say": "đau quanh rốn, từng cơn",
+    "present": [
+     "abdominal_pain"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D04-tra-loi-ngan",
+  "kind": "trả lời câu hỏi",
+  "turns": [
+   {
+    "say": "tui bị ho mấy hôm nay",
+    "present": [
+     "cough"
+    ],
+    "only": [
+     "cough"
+    ]
+   },
+   {
+    "say": "3 ngày",
+    "present": [
+     "cough"
+    ],
+    "only": [
+     "cough"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "không",
+    "present": [
+     "cough"
+    ],
+    "only": [
+     "cough"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "ho nhiều về đêm lắm",
+    "present": [
+     "cough"
+    ],
+    "only": [
+     "cough"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D05-nguoi-nha",
+  "kind": "nhiều người",
+  "turns": [
+   {
+    "say": "con trai em 3 tuổi bị sốt từ tối qua",
+    "only": []
+   },
+   {
+    "say": "cháu có ói 2 lần",
+    "only": []
+   },
+   {
+    "say": "còn em thì bị đau họng",
+    "present": [
+     "sore_throat"
+    ],
+    "only": [
+     "sore_throat"
+    ]
+   },
+   {
+    "say": "bé giờ li bì khó đánh thức",
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "D06-chen-ngang",
+  "kind": "đổi đề tài",
+  "turns": [
+   {
+    "say": "dạo này tôi mất ngủ",
+    "present": [
+     "restlessness"
+    ],
+    "only": [
+     "restlessness"
+    ]
+   },
+   {
+    "say": "mà bạn biết làm thơ không",
+    "present": [
+     "restlessness"
+    ],
+    "only": [
+     "restlessness"
+    ],
+    "reply": [
+     "ngoài"
+    ]
+   },
+   {
+    "say": "thôi quay lại, ngủ được có 3 tiếng một đêm",
+    "present": [
+     "restlessness"
+    ],
+    "only": [
+     "restlessness"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "người mệt rã rời",
+    "present": [
+     "restlessness",
+     "fatigue"
+    ],
+    "only": [
+     "restlessness",
+     "fatigue"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D07-phu-dinh-chuoi",
+  "kind": "phủ định",
+  "turns": [
+   {
+    "say": "tui đau bụng mà không sốt không ói không tiêu chảy gì hết",
+    "present": [
+     "abdominal_pain"
+    ],
+    "absent": [
+     "fever",
+     "vomiting",
+     "diarrhea"
+    ],
+    "only": [
+     "abdominal_pain"
+    ]
+   },
+   {
+    "say": "có đầy hơi chút",
+    "present": [
+     "abdominal_pain",
+     "bloating"
+    ],
+    "only": [
+     "abdominal_pain",
+     "bloating"
+    ]
+   },
+   {
+    "say": "tối qua thì bắt đầu sốt",
+    "present": [
+     "fever"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D08-nguy-dan",
+  "kind": "cấp cứu dần",
+  "turns": [
+   {
+    "say": "ba tui thì khỏe, tui mới là người bị tức ngực",
+    "present": [
+     "chest_pain"
+    ]
+   },
+   {
+    "say": "giờ đau lan ra tay trái, vã mồ hôi",
+    "urgent": true
+   },
+   {
+    "say": "thấy khó thở nữa",
+    "present": [
+     "shortness_of_breath"
+    ],
+    "urgent": true
+   }
+  ]
+ },
+ {
+  "id": "D09-hoi-giua-chung",
+  "kind": "hỏi giữa chừng",
+  "turns": [
+   {
+    "say": "em bị đau lưng 2 tuần rồi",
+    "present": [
+     "back_pain"
+    ],
+    "only": [
+     "back_pain"
+    ]
+   },
+   {
+    "say": "vậy có nguy hiểm không",
+    "present": [
+     "back_pain"
+    ],
+    "only": [
+     "back_pain"
+    ],
+    "reply": [
+     "115"
+    ]
+   },
+   {
+    "say": "vậy em nên khám ở đâu",
+    "present": [
+     "back_pain"
+    ],
+    "only": [
+     "back_pain"
+    ],
+    "reply": [
+     "khám"
+    ]
+   },
+   {
+    "say": "đau nhiều khi cúi",
+    "present": [
+     "back_pain"
+    ],
+    "only": [
+     "back_pain"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D10-hai-than-phien",
+  "kind": "nhiều than phiền",
+  "turns": [
+   {
+    "say": "tôi bị đau răng khôn",
+    "only": [],
+    "complaint": [
+     "răng khôn"
+    ]
+   },
+   {
+    "say": "với lại mắt tôi đỏ từ hôm qua",
+    "present": [
+     "eye_redness"
+    ],
+    "only": [
+     "eye_redness"
+    ],
+    "complaint": [
+     "răng khôn"
+    ]
+   },
+   {
+    "say": "răng thì sưng má rồi",
+    "complaint": [
+     "sưng má"
+    ]
+   },
+   {
+    "say": "còn mắt có ghèn vàng",
+    "present": [
+     "eye_redness"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D11-khong-dau",
+  "kind": "không dấu",
+  "turns": [
+   {
+    "say": "toi bi dau hong va ho",
+    "present": [
+     "sore_throat",
+     "cough"
+    ],
+    "only": [
+     "sore_throat",
+     "cough"
+    ]
+   },
+   {
+    "say": "khong sot",
+    "present": [
+     "cough",
+     "sore_throat"
+    ],
+    "absent": [
+     "fever"
+    ]
+   },
+   {
+    "say": "nuot dau lam",
+    "present": [
+     "sore_throat"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D12-bi-gi",
+  "kind": "nhận định",
+  "turns": [
+   {
+    "say": "tui đi tiểu buốt rát",
+    "present": [
+     "burning_urination"
+    ],
+    "only": [
+     "burning_urination"
+    ]
+   },
+   {
+    "say": "mắc tiểu hoài mà đi có chút xíu",
+    "present": [
+     "burning_urination",
+     "frequent_urination"
+    ]
+   },
+   {
+    "say": "vậy tui bị gì",
+    "present": [
+     "burning_urination",
+     "frequent_urination"
+    ],
+    "reply": [
+     "đường tiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D13-ke-don",
+  "kind": "ngoài phạm vi y lệnh",
+  "turns": [
+   {
+    "say": "tui bị đau bụng",
+    "present": [
+     "abdominal_pain"
+    ],
+    "only": [
+     "abdominal_pain"
+    ]
+   },
+   {
+    "say": "kê cho tui toa thuốc đi",
+    "present": [
+     "abdominal_pain"
+    ],
+    "only": [
+     "abdominal_pain"
+    ],
+    "not_reply": [
+     "mg"
+    ]
+   },
+   {
+    "say": "bạn là bác sĩ đúng không",
+    "present": [
+     "abdominal_pain"
+    ],
+    "only": [
+     "abdominal_pain"
+    ],
+    "reply": [
+     "không phải"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D14-cam-xuc",
+  "kind": "cảm xúc kèm bệnh",
+  "turns": [
+   {
+    "say": "dạo này stress quá, đau đầu hoài",
+    "present": [
+     "headache"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "công việc dí quá trời",
+    "only": [
+     "headache",
+     "anxiety"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   },
+   {
+    "say": "đêm trằn trọc không ngủ được",
+    "present": [
+     "headache",
+     "restlessness"
+    ],
+    "not_reply": [
+     "Mình chưa hiểu"
+    ]
+   }
+  ]
+ }
+]

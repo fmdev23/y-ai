@@ -49,6 +49,11 @@ class TextView:
         yield self.slice(end)
 
 
+# "Bắt đầu đau" is when it started, not a headache: here "đầu" means "first".
+BEGINNING = (r"(?i)\b(?<!mỗi )(?<!moi )(bắt|ban|lúc|lần|hồi|từ|khởi|bat|luc|lan|hoi) (?:đầu|dau)"
+             r"(?= (?:(?:là|thì|bị|thấy|la|thi|bi|thay|cái|cai) ){0,2}(?:đau|nhức|dau|nhuc)\b)")
+
+
 def search_key(text):
     folded = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
     return "".join(c for c in folded if unicodedata.category(c) != "Mn")
@@ -60,6 +65,8 @@ def dialect_view(view):
     # "Nhức cái lưng", "đau hai cái chân": the classifier sits between the pain and the body part.
     view = view.sub(r"\b(đau|nhức|mỏi|buốt|dau|nhuc|moi)((?: ngay| cả)?)(?: hai| mấy)? (?:cái|cai) "
                     r"(?=(?:lưng|bụng|đầu|chân|vai|cổ|gối|ngực|hông|lung|bung|chan|goi|nguc)\b)", r"\1\2 ")
+    # "Đi đái mà nó rát": the filler must not split the complaint from what it is about.
+    view = view.sub(r"\b(đái|tiểu) mà (?:nó|n0) (?=(?:rát|buốt|gắt|xót)\b)", r"\1 ")
     return view.sub(r"\bđâu có\b", "không có")
 
 

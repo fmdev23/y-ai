@@ -97,7 +97,9 @@ function tags(id,items,prefix=''){
 }
 function updateFacts(meta){
   const present=meta.symptoms||[],denied=meta.denied||[],resolved=meta.resolved||[],unknown=meta.unknown||[];
-  const other=meta.complaints||[];
+  const cards=meta.complaint_cards||[];
+  // A chip holds only the name; what was told about it goes in the list below.
+  const other=cards.filter(card=>card.state==='present'||card.state==='unsure').map(card=>card.name+(card.state==='unsure'?' (chưa chắc)':''));
   tags('symptom-tags',present.concat(other),'Có: ');tags('denied-tags',denied,'Không: ');tags('resolved-tags',resolved,'Đã hết: ');tags('unknown-tags',unknown,'Chưa rõ: ');
   const details=byId('symptom-details');
   details.replaceChildren();
@@ -112,6 +114,22 @@ function updateFacts(meta){
     }
     const section=document.createElement('section');
     section.dataset.symptom=group.code;
+    section.append(heading,list);
+    details.appendChild(section);
+  }
+  for(const card of cards){
+    if(!card.details.length&&card.state!=='resolved')continue;
+    const heading=document.createElement('strong');
+    heading.textContent=card.name+(card.state==='resolved'?' · Đã hết':'');
+    const list=document.createElement('ul');
+    for(const item of card.details){
+      const line=document.createElement('li');
+      const label=document.createElement('span');
+      label.textContent=item.label+': ';
+      line.append(label,item.value);
+      list.appendChild(line);
+    }
+    const section=document.createElement('section');
     section.append(heading,list);
     details.appendChild(section);
   }
@@ -308,6 +326,12 @@ async function copyPharmacy(){
 byId('pharmacyBtn')?.addEventListener('click',openPharmacy);
 byId('pharmacyCopy')?.addEventListener('click',copyPharmacy);
 byId('pharmacyClose')?.addEventListener('click',()=>byId('pharmacyDialog').close());
+// A click on the dimmed backdrop closes the slip; a click inside it, padding included, does not.
+byId('pharmacyDialog')?.addEventListener('click',event=>{
+  const box=event.currentTarget.getBoundingClientRect();
+  const outside=event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom;
+  if(event.target===event.currentTarget&&outside)event.currentTarget.close();
+});
 if(typeof document.querySelectorAll==='function')document.querySelectorAll('[data-answer]').forEach(button=>button.addEventListener('click',()=>insertAnswer(button.dataset.answer)));
 function insertAnswer(answer){byId('userInput').value=answer;sendMessage();}
 caseReady=restoreCase();

@@ -1,0 +1,402 @@
+[
+ {
+  "id": "N01",
+  "turns": [
+   {
+    "say": "em 25 tuổi, em bị sốt cao, đau đầu với đau nhức cơ từ hôm qua"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~sốt xuất huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N02",
+  "turns": [
+   {
+    "say": "tui 30 tuổi, sốt với đau khớp, nhức đầu quá"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~sốt xuất huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N03",
+  "turns": [
+   {
+    "say": "mình 22 tuổi bị mất mùi với ho mấy hôm nay"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~covid"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N04",
+  "turns": [
+   {
+    "say": "em 27 tuổi, ăn gì cũng không thấy vị, có sốt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~covid"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N05",
+  "turns": [
+   {
+    "say": "tui 35 tuổi, sổ mũi, đau đầu, ngửi không ra mùi gì cả tuần nay"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~xoang"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N06",
+  "turns": [
+   {
+    "say": "em 24 tuổi bị đau tai với sốt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~nhiễm trùng tai"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N07",
+  "turns": [
+   {
+    "say": "tui 52 tuổi, dạo này đi tiểu hoài, sụt cân, người mệt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~đường huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N08",
+  "turns": [
+   {
+    "say": "em 45 tuổi, tiểu nhiều, mau đói, mắt nhìn mờ"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~đường huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N09",
+  "turns": [
+   {
+    "say": "anh 40 tuổi đau hông lưng, đi tiểu ra máu"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~sỏi|máu trong nước tiểu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N10",
+  "turns": [
+   {
+    "say": "tui 38 tuổi, đau một bên hông lưng dữ lắm, buồn nôn"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~sỏi"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N11",
+  "turns": [
+   {
+    "say": "em 20 tuổi bị đỏ mắt với ngứa mắt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~đau mắt đỏ|kết mạc"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N12",
+  "turns": [
+   {
+    "say": "tui 60 tuổi, chóng mặt quay cuồng, buồn ói"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~tiền đình|chóng mặt kiểu quay"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N13",
+  "turns": [
+   {
+    "say": "em 28 tuổi, mệt, tim đập nhanh, hồi hộp, da xanh"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~thiếu máu|lo âu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N14",
+  "turns": [
+   {
+    "say": "em 26 tuổi hay lo lắng, bồn chồn, tim đập nhanh"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~lo âu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N15",
+  "turns": [
+   {
+    "say": "tui 33 tuổi bị táo bón cả tuần, đầy bụng"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~táo bón"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N16",
+  "turns": [
+   {
+    "say": "em 29 tuổi đi cầu ra máu tươi, bị táo bón"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~kiểm tra máu trong phân|đi khám"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N17",
+  "turns": [
+   {
+    "say": "em 23 tuổi sổ mũi, hắt hơi, đau họng"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~cảm lạnh"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N18",
+  "turns": [
+   {
+    "say": "tui 41 tuổi ho, sốt, ớn lạnh, đau nhức người"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~cúm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N19",
+  "turns": [
+   {
+    "say": "em 31 tuổi bị ợ chua, đầy hơi"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~trào ngược"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N20",
+  "turns": [
+   {
+    "say": "em 34 tuổi tiêu chảy với ói từ tối qua"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "reply": [
+     "~dạ dày"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K01",
+  "turns": [
+   {
+    "say": "em 25 tuổi bị đau đầu"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sốt xuất huyết",
+     "~xoang",
+     "~migraine",
+     "~Đau nửa đầu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K02",
+  "turns": [
+   {
+    "say": "em 25 tuổi bị sốt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sốt xuất huyết",
+     "~covid",
+     "~cúm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K03",
+  "turns": [
+   {
+    "say": "em 25 tuổi sốt, ho, sổ mũi"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sốt xuất huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K04",
+  "turns": [
+   {
+    "say": "tui 50 tuổi người mệt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~đường huyết",
+     "~thiếu máu"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K05",
+  "turns": [
+   {
+    "say": "tui 50 tuổi đi tiểu nhiều"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~đường huyết",
+     "~sỏi"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K06",
+  "turns": [
+   {
+    "say": "em 22 tuổi bị đau bụng"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sỏi",
+     "~trĩ"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K07",
+  "turns": [
+   {
+    "say": "em 22 tuổi đỏ mắt"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sốt xuất huyết"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "K08",
+  "turns": [
+   {
+    "say": "em 30 tuổi đau lưng do ngồi nhiều"
+   },
+   {
+    "say": "vậy tui bị gì",
+    "not_reply": [
+     "~sỏi"
+    ]
+   }
+  ]
+ }
+]

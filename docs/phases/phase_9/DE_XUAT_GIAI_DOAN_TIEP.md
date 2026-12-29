@@ -63,3 +63,10 @@ Thêm vào bước đọc hiểu một trường "dấu hiệu nguy hiểm" vớ
 **Chỉ đọc rút gọn hoặc kiểm bằng script:** 52 luật trong `rules_vie.py` (đọc chữ 10 luật đầu, kiểm trùng mã cho cả 52), ba tệp tri thức (đọc đầu mỗi mục), tệp dữ liệu (cấu trúc và mã băm), khoảng 100 báo cáo lịch sử kể cả phase 6.5 (lọc các dòng về việc còn dở và giới hạn), phần quy định của Quyết định 309 (không đọc các trang mẫu).
 
 **Chưa đọc trong lượt này:** hai tệp CSS, nội dung các tệp kịch bản và fixture (được chạy qua test), ảnh minh chứng.
+
+## Cập nhật tối 28/12: đã làm và còn lại
+
+- Đã làm mục 1 (commit, chưa push), mục 2 (đo độ phủ) và mục 3 (model được thêm cảnh báo).
+- Kết quả đo đổi hướng ưu tiên: thêm mẫu chữ không theo kịp cách nói tự do (56% trên câu mới). Nên đầu tư cho model đọc hiểu; luật tại máy giữ vai trò lưới an toàn khi model hỏng.
+- Nút thắt hiện tại là hạn mức miễn phí: khi mọi nhà cung cấp trả 429 hoặc quá thời gian, chất lượng đọc hiểu giảm rõ. Cần đo lại khi còn hạn mức.
+- Mục 4 (bác sĩ xem và thử với người dùng thật) chưa làm được.

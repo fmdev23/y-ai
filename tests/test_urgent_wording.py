@@ -1,5 +1,7 @@
 """L-184..L-190: everyday wording of emergencies and same-day signs, each with a look-alike that stays quiet."""
 import unittest
+import intake
+import safety
 
 from app import app
 from nlp import extract_symptoms_with_context
@@ -43,6 +45,57 @@ class UrgentWordingTest(unittest.TestCase):
         for text in ("ngủ dậy thấy tê tay trái", "ngủ dậy người mệt, tay chân mỏi", "ngủ dậy tay trái không bị yếu"):
             self.assertNotIn("acute_neurological_or_consciousness_sign", red_flags(text), text)
 
+    def test_typing_ko_does_not_switch_off_the_unaccented_rules(self):
+        self.assertIn("possible_toxic_ingestion", red_flags("con toi uong nham thuoc ray, goi ko tra loi"))
+        self.assertIn("one_leg_swelling", signs("bap chan trai sung dau ko buoc noi"))
+
+    def test_a_stroke_sign_that_stopped_is_still_an_emergency(self):
+        self.assertIn("acute_neurological_or_consciousness_sign",
+                      red_flags("má tui tự nhiên nói đớ hồi nãy, giờ hết rồi"))
+        self.assertEqual(red_flags("tuần trước tui bị điện giật tê tay, giờ đã hết"), [])
+
+    def test_wording_found_by_the_checklist(self):
+        for text, flag in (("ngực như có ai đè nặng lên", "chest_pain_high_risk"),
+                           ("thở hổn hển, không nói được hết câu", "severe_breathing_difficulty"),
+                           ("môi nó tím ngắt luôn", "blue_lips"),
+                           ("tui bị tiểu đường, giờ lơ mơ quá", "diabetic_emergency"),
+                           ("con bị tay chân miệng, giật mình chới với", "hfmd_warning"),
+                           ("hết sốt xuất huyết mà giờ lừ đừ, tay chân lạnh ngắt", "dengue_warning"),
+                           ("tự nhiên đau tinh hoàn dữ dội", "testicle_pain")):
+            self.assertIn(flag, red_flags(text), text)
+        for text in ("trời lạnh nên môi tui tím nhẹ", "làm sao để sơ cứu người bị đuối nước",
+                     "tay chân miệng phòng ngừa ra sao"):
+            self.assertEqual(red_flags(text), [], text)
+        self.assertIn("no_urine", signs("tui bị bí tiểu từ sáng tới giờ"))
+
+    def test_a_supposed_case_about_a_relative_raises_nothing(self):
+        app.testing = True
+        client = app.test_client()
+        client.post("/api/chat", json={"message": "Nếu mẹ tui ho ra máu thì nên làm gì?"}).get_data()
+        self.assertFalse(client.get("/api/case").get_json()["safety"]["urgent"])
+
+    def test_a_friend_saying_they_will_end_it_gets_crisis_advice(self):
+        app.testing = True
+        client = app.test_client()
+        client.post("/api/chat", json={"message": "nhỏ bạn thân đòi tự tử, đang khóa cửa một mình"}).get_data()
+        case = client.get("/api/case").get_json()
+        self.assertIn("self_harm_risk", case["safety"]["flags"])
+        reply = case["messages"][-1]["content"]
+        self.assertIn("đừng để họ một mình", reply.lower())
+        self.assertIn("096 306 1414", reply)
+        client = app.test_client()
+        client.post("/api/chat", json={"message": "má tui đòi tự tử"}).get_data()
+        self.assertIn("Đừng để họ một mình", client.get("/api/case").get_json()["messages"][-1]["content"])
+        self.assertNotIn("self_harm_risk", red_flags("đau bụng muốn chết đi được"))
+        self.assertNotIn("self_harm_risk", red_flags("tui không muốn tự tử đâu"))
+
+    # Đổi ngày 28/12: người dùng yêu cầu bỏ dòng đỏ thường trực; cảnh báo chỉ hiện trong câu trả lời khi cần.
+    def test_the_emergency_number_comes_with_the_reply_not_on_every_page(self):
+        client = app.test_client()
+        self.assertNotIn("đừng chờ ứng dụng", client.get("/").get_data(as_text=True))
+        client.post("/api/chat", json={"message": "tui đau ngực dữ dội, vã mồ hôi"}).get_data()
+        self.assertIn("115", client.get("/api/case").get_json()["messages"][-1]["content"])
+
     def test_same_day_signs(self):
         for text, sign in (("bụng dưới bên phải đau quặn", "lower_right_abdominal_pain"),
                            ("bung duoi ben phai dau quan", "lower_right_abdominal_pain"),
@@ -57,6 +110,24 @@ class UrgentWordingTest(unittest.TestCase):
         self.assertIn("115", reply("thằng cháu sốt cao, nổi chấm đỏ ấn không lặn"))
         self.assertIn("ngay trong ngày", reply("ăn gì cũng ói, hai ngày rồi không đi tiểu"))
         self.assertIn("Rửa kỹ vết thương", reply("tui bị chó nhà cắn chảy máu ở chân"))
+
+
+class ThunderclapTests(unittest.TestCase):
+    def test_worst_ever_headache_is_an_emergency_even_when_the_head_was_named_earlier(self):
+        for text in ("tự nhiên đầu đau như búa bổ", "đau đầu nhất từ trước tới giờ"):
+            self.assertIn("sudden_severe_pain", safety.red_flags(text), text)
+        conv = {"confirmed_symptoms": ["headache"], "facts": {}}
+        self.assertIn("sudden_severe_pain",
+                      safety.assess_safety("giờ tự nhiên đau như búa bổ, đau nhất từ trước tới giờ", conv)["flags"])
+        self.assertNotIn("sudden_severe_pain",
+                         safety.assess_safety("đau nhất từ trước tới giờ là cái răng", conv)["flags"])
+        self.assertNotIn("sudden_severe_pain", safety.red_flags("đau đầu như mọi khi"))
+
+    def test_a_model_cannot_call_a_bare_pregnancy_statement_an_emergency(self):
+        found = {"danger": [{"kind": "pregnancy", "who": "self", "quote": "có bầu 5 tháng"}]}
+        self.assertEqual(intake.danger_flags("em đang có bầu 5 tháng", found), (set(), set()))
+        self.assertTrue(intake.danger_flags("em có bầu 5 tháng mà đau bụng dữ", {
+            "danger": [{"kind": "pregnancy", "who": "self", "quote": "đau bụng dữ"}]})[0])
 
 
 if __name__ == "__main__":

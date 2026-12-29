@@ -11,6 +11,7 @@ from functools import lru_cache
 from typing import NamedTuple
 
 from nlp import OTHER_PERSON, fold_text, subject_text
+from nlp_text import BEGINNING
 
 
 class Token(NamedTuple):
@@ -36,6 +37,8 @@ _SHORTHAND = {
 
 
 def tokenize(message):
+    # "Bắt đầu đau" names no head; blanking it keeps every other word where it was.
+    message = re.sub(BEGINNING, lambda found: found[1] + " " * (len(found[0]) - len(found[1])), message)
     words = [(match.group().lower(), match.start(), match.end()) for match in _WORD.finditer(message)]
     tokens = []
     for index, (raw, start, end) in enumerate(words):
@@ -126,7 +129,7 @@ BODY = _compile({
 })
 
 SENSE = _compile({
-    "ache": "đau|đau nhức|nhức|đau nhói|nhói|đau âm ỉ|âm ỉ|ê ẩm|đau quặn|quặn|buốt|ê buốt|đau buốt|đau rát|ê|nhức nhối|thốn",
+    "ache": "đau|đau nhức|nhức|đau nhói|nhói|đau âm ỉ|âm ỉ|ê ẩm|kêu lụp cụp|kêu lục cục|kêu rắc|kêu lạo xạo|kêu lắc rắc|đau quặn|quặn|buốt|ê buốt|đau buốt|đau rát|ê|nhức nhối|thốn",
     "sore": "mỏi|nhức mỏi|đau mỏi|rã rời",
     "numb": "tê|tê rần|tê bì|tê tê|châm chích|kiến bò|mất cảm giác",
     "itch": "ngứa|ngứa ngáy",
@@ -177,7 +180,7 @@ _FIXED = (
     ("tiểu són", "bladder", None, "tiểu són|són tiểu|không nhịn tiểu được|tiểu không tự chủ"),
     ("dị ứng", "allergy", None, "dị ứng"),
     ("bỏng", "burn", None, "bị bỏng|bị phỏng|bỏng nước sôi|phỏng nước sôi|bỏng lửa|phỏng lửa|bỏng dầu|phỏng dầu"),
-    ("bị cắn, đốt", "bite", None, "chó cắn|chó nhà cắn|chó hàng xóm cắn|chó lạ cắn|mèo nhà cắn|mèo cắn|mèo cào|chuột cắn|bị cắn|ong đốt|ong chích|côn trùng cắn|côn trùng đốt|"
+    ("bị cắn, đốt", "bite", None, "chó táp|chó nó táp|đường nó táp|chó nó cắn|chó dại nó cắn|chó cắn|chó nhà cắn|chó hàng xóm cắn|chó lạ cắn|mèo nhà cắn|mèo cắn|mèo cào|chuột cắn|bị cắn|ong đốt|ong chích|côn trùng cắn|côn trùng đốt|"
                                    "kiến cắn|rết cắn|rắn cắn|sứa đốt"),
     ("đứt tay, chân", "injury", None, "đứt tay|đứt chân"),
     ("bong gân, trật khớp", "injury", None, "bong gân|trật khớp|trật chân|trật tay|lật cổ chân"),
@@ -295,10 +298,14 @@ def _pair(tokens, sense, bodies, senses):
     taken = {i for other in senses for i in range(other.first, other.last)}
     for body in bodies:
         if body.first >= sense.last:
-            gap = tokens[sense.last:body.first]
+            # "Sưng nhẹ ở bên má": how bad it is does not separate the sensation from the place.
+            gap = [t for t in tokens[sense.last:body.first] if t.raw not in {"nhẹ", "nhiều", "lắm", "lên", "to"}]
             allowed = len(gap) <= 2 and all(t.raw in _AFTER_SENSE or t.bare in {"cai", "o", "vung", "hai", "ben"} for t in gap)
         elif body.last <= sense.first:
             gap = tokens[body.last:sense.first]
+            # "Khó há miệng và bị sưng ở má": after "và bị" a new thing is being said.
+            if any(a.raw in {"và", "với"} and b.raw == "bị" for a, b in zip(gap, gap[1:])):
+                continue
             allowed = len(gap) <= 6 and all(
                 t.raw in _BEFORE_SENSE or body.last + i in taken or t.raw == t.bare and t.bare in _FOLDED_BEFORE
                 for i, t in enumerate(gap))
@@ -561,7 +568,9 @@ def read(message):
     act = next((name for name, pattern in _ACTS if re.search(pattern, norm)), None)
     if act in {None, "thanks"} and found:
         act = "health_report"
-    elif act is None and re.search(r"\b(?:lo(?: lang)?|so qua|so lam|so minh|hoang mang|buon|stress|chan nan|met moi trong long|khoc|khong muon lam gi)\b", norm):
+    elif act is None and re.search(r"\b(?:lo(?: lang)?|so qua|so lam|so minh|hoang mang|buon|stress|chan nan|met moi trong long|khoc|khong muon lam gi)\b",
+                                   # A child crying is something to look into, not the writer's feeling.
+                                   re.sub(r"\bkhoc\b", " ", norm) if CHILD.search(norm) else norm):
         act = "emotion"
     elif act is None and extra:
         act = "answer"
@@ -569,6 +578,20 @@ def read(message):
         act = "smalltalk"
     act = {"greeting": "smalltalk", "about": "smalltalk", "thanks": "smalltalk"}.get(act, act) or "other"
     return {"act": act, "findings": found, "details": extra, "offline": True, "topics": topics(tokens)}
+
+
+def body_word(message):
+    """The first body part the turn names, as the patient wrote it; "" if none."""
+    text = unicodedata.normalize("NFC", message)
+    tokens = tokenize(text)
+    # "người", "mình" name no place to ask about.
+    hits = [hit for hit in _find(tokens, BODY)
+            if tokens[hit.first].raw != tokens[hit.first].bare and (hit.key != "skin" or tokens[hit.first].bare == "da")]
+    return text[tokens[hits[0].first].start:tokens[hits[0].last - 1].end].lower() if hits else ""
+
+
+# A baby or small child, however the parent says it; matched on text without accents.
+CHILD = re.compile(r"\b(?:em be|so sinh|thang (?:be|nho|cu)|con (?:be|nho)|be nha|be (?:khoc|bi|no|khong|cu)|chau be)\b")
 
 
 def topics(tokens):
@@ -603,6 +626,8 @@ def combine(model, local):
         # "Đau cái vai" is a shoulder complaint; a general muscle ache would lose where it hurts.
         if twin and row["code"] == "muscle_pain" and twin["code"] == "other" and twin.get("part"):
             merged.append(twin)
+        elif twin and row["code"] == "joint_pain" and twin["code"] == "other" and twin.get("kind") in {"knee", "shoulder"}:
+            merged += [row, twin]  # the listed sign, and which joint it is
         else:
             merged.append({**row, "kind": twin["kind"]} if twin and row["code"] == "other" else row)
     fields = {row["field"] for row in model["details"]}

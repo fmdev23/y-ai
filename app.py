@@ -38,6 +38,8 @@ from conversation import (
     reported_condition_updates, reported_condition_views, short_answer_state, understand_turn, unresolved_conflicts,
     test_result_fragment, visible_fact_items, question_context, sync_question_context, itch_location,
 )
+import answers
+import danger_model
 from chatbot import (FIELDS, INFORMATIONAL_INTENTS, assess_case, chat_intent, compose_reply, contextual_assessment,
                      detail_duration, dialogue_reply, duration_answer, duration_kind, episode_answer, focus_reply, guidance, next_question,
                      onset_correction, onset_target, remember, reported_definitions, shared_onset, swallowing_pain_reply, symptom_details,
@@ -46,7 +48,7 @@ from chatbot import (FIELDS, INFORMATIONAL_INTENTS, assess_case, chat_intent, co
                      store_question_detail)
 from diagnosis import local_model, model_availability
 from diagnosis_data import DDX_SOURCE, DEMO_LABELS
-from intent_router import emotion_kind, route_turn, separate_information, side_reply
+from intent_router import LOOKUP_INTENTS, emotion_kind, route_turn, separate_information, side_reply
 from knowledge_base import get_knowledge_status
 from medical_entities import original_annotations, report_entities
 from nlp import (THROAT_ITCH, DIFFICULTY_SWALLOWING, SWALLOWING_PAIN, UNCERTAIN_PRESENCE, fold_assertions,
@@ -54,7 +56,8 @@ from nlp import (THROAT_ITCH, DIFFICULTY_SWALLOWING, SWALLOWING_PAIN, UNCERTAIN_
                  follows_other_person, OTHER_PERSON, subject_text,
                  swallowing_difficulty_state, symptoms_to_vietnamese, visible_symptom_codes, SYMPTOM_DISPLAY)
 from response_plan import plan_response, render_response
-from safety import (CHEST_SOURCE, SELF_HARM, assess_safety, emergency_reply, medical_review, medical_review_reply, note_review_signs, review_action,
+from assertion_model import analyse
+from safety import (CHEST_SOURCE, SELF_HARM, assess_safety, emergency_reply, medical_review, medical_review_reply, note_review_signs, red_flags, review_action, told_red_flags,
                     safety_case, safety_check_is_current, safety_report)
 from semantic_reconciliation import local_sleep_report, local_urge_report, reconcile_symptom_proposals
 import intake
@@ -341,6 +344,8 @@ def active_semantic(message, conv, *, safety_first=False):
         return None, {"semantic": {"status": status}}
     if safety_first or conv.get("safety_question"):
         return None, {"semantic": {"status": "safety_first"}}
+    if intake.active() and not intake.needs_model(message, conv):
+        return None, {"semantic": {"status": "not_needed"}}
     if not (g.get("groq_consent") or (settings["semantic_automatic"] and not g.get("explicit_cloud_preference"))):
         return None, {"semantic": {"status": "consent_required"}}
     snapshot = g.session_token
@@ -537,8 +542,12 @@ def chat_turn(message, intent, turn_id):
                 other_review_by_sign[finding["sign"]] = finding
         other_entities.extend(report_entities(report, original_message, extracted, other=True))
         other_codes.update(other_case["confirmed_symptoms"])
+    if other_reports:
+        other_flags.update(set(told_red_flags(original_message)) - set(red_flags(message)) - {"self_harm_risk"})
     other_review = list(other_review_by_sign.values())
     conv["last_other_flags"] = sorted(other_flags)
+    if other_flags:
+        conv["other_alert"] = {"flags": sorted(other_flags), "turn": conv["turn_count"]}
     conv["last_other_review"] = other_review
     if other_reports:
         conv["last_other_report"] = conv["turn_count"]
@@ -553,10 +562,13 @@ def chat_turn(message, intent, turn_id):
     reassign = bool(other_reports and re.search(r"^khong phai (?:la )?(?:toi|tui|minh|em)\b", fold_text(message))
                     and any(re.search(r"\bmoi (?:la nguoi |la )?(?:bi|mac)\b", fold_text(report.text)) for report in other_reports))
     if unclear or (other_reports and (not message or reassign)):
-        proposal, semantic_meta = active_semantic(original_message, conv, safety_first=bool(conv.get("urgent") or other_flags or other_review))
+        proposal, semantic_meta = active_semantic(original_message, conv, safety_first=bool(conv.get("urgent") or other_flags))
         if proposal is not None:
             g.semantic_use = "other_subject"
         hypothetical = not factual_text(original_message).strip(" .,!?;:")
+        if not hypothetical and (seen := set().union(*intake.danger_flags(original_message, g.get("intake")))):
+            other_flags.update(seen)
+            conv["last_other_flags"] = sorted(other_flags)
         delivered = safety_view(conv)
         if conv.get("pending_question"):
             conv["pending_paused"] = "other_report"
@@ -572,6 +584,11 @@ def chat_turn(message, intent, turn_id):
             reply = medical_review_reply(other_review, other_person=True)
             conv["last_side_processing"] = {"diagnosis": {"provider": "safety_rules", "action": review_action(other_review)},
                                             "response_provider": "safety_rules"}
+        # "Ổng đỡ rồi" right after an emergency does not end it.
+        elif (not hypothetical and (alert := conv.get("other_alert")) and conv["turn_count"] - alert["turn"] <= 6
+                and not reassign):
+            reply = ("Dù người đó có đỡ, dấu hiệu bạn vừa kể trước đó vẫn cần được nhân viên y tế xem ngay, vì có thể "
+                     "quay lại. Đừng để họ tự lái xe hay gắng sức.\n\n" + emergency_reply(alert["flags"], other_person=True))
         elif unclear:
             reply = ("Dấu hiệu này là của bạn hay của người bạn vừa nhắc? "
                      "Bạn trả lời “của tôi” hoặc “của người đó” giúp mình ghi đúng người.")
@@ -592,8 +609,14 @@ def chat_turn(message, intent, turn_id):
                 reply = "Bạn đang đính chính dấu hiệu nào là của người thân? Mình cần biết dấu hiệu cụ thể để sửa đúng."
         else:
             reply = "Mô tả có nhắc đến người khác. Bạn có thể bắt đầu phiên mới để ghi riêng triệu chứng của người đó."
+            side = intake.side_question(original_message, conv)
+            if side:
+                reply = side
             relative = local_nlu.read(original_message) if local_nlu.active() else None
-            if advice := intake.relative_advice(original_message, other_codes, relative, child=child_topic):
+            advice = intake.relative_advice(original_message, other_codes, relative, child=child_topic, conv=conv)
+            if not advice and not side and intake.about_child(original_message):
+                reply = companion.CHILD_ASK  # nothing readable about a child still needs the signs that matter
+            if advice:
                 conv["other_advice"] = advice
                 reply = advice + "\n\n" + reply
                 if companion.active() and companion.theme(original_message) == "fear":
@@ -609,6 +632,8 @@ def chat_turn(message, intent, turn_id):
                                    self_harm="self_harm_risk" in other_flags, other=True,
                                    other_names=symptoms_to_vietnamese(sorted(other_codes)))
             reply = companion.abortion_note(original_message, reply)
+        if not (hypothetical or unclear or companion.risk_in(original_message)):
+            reply, _ = danger_model.note(conv, original_message, reply, silent=not (conv.get("urgent") or other_flags))
         previous_processing = conv.get("last_side_processing", conv.get("processing", {}))
         primary = "health_information" if hypothetical and not delivered["urgent"] else "medical_symptom"
         processing = finish_processing(conv, {**{key: val for key, val in previous_processing.items() if key not in {"semantic", "trace"}},
@@ -630,7 +655,9 @@ def chat_turn(message, intent, turn_id):
     message, g.information_query = separate_information(message)
     g.self_report = message
     conversational_intent = chat_intent(message)
-    informational = conversational_intent in INFORMATIONAL_INTENTS
+    informational = (conversational_intent in INFORMATIONAL_INTENTS
+                     or conversational_intent in LOOKUP_INTENTS and answers.pure(message)
+                     and answers.topic_of(message, conv)[0] is not None)  # "lo quá, có sao hông" is a feeling
     if not informational:
         g.turn_affect = affect_observations(message)
     baseline_case = copy.deepcopy(conv)
@@ -713,9 +740,18 @@ def chat_turn(message, intent, turn_id):
     guarded_case = safety_case(baseline_case, safety_understood)
     baseline_guard = assess_safety(safety_text, guarded_case)
     baseline_review = medical_review(guarded_case)
+    # A same-day sign alone still goes to the model: it may see that this is an emergency.
     proposal, semantic_meta = active_semantic(original_message, conv, safety_first=bool(
-        baseline_guard["urgent"] or baseline_review or conv.get("urgent") or other_flags or other_review))
+        baseline_guard["urgent"] or conv.get("urgent") or other_flags))
     general_question = safety_text != message and not safety_text.strip(" .,!?;:")
+    # The model may add an emergency the rules could not phrase; it never takes one away.
+    if not (informational or general_question or safety_pending):
+        mine, theirs = intake.danger_flags(original_message, g.get("intake"))
+        if theirs:
+            other_flags.update(theirs)
+            conv["last_other_flags"] = sorted(other_flags)
+        if mine:
+            baseline_guard = {**baseline_guard, "urgent": True, "flags": sorted(set(baseline_guard["flags"]) | mine)}
     complaint = {"changed": False, "target": None}
     found = reading(message)
     if found and (pharmacy.answering(message, conv) or pharmacy.only_about_buying(message, found)):
@@ -724,7 +760,9 @@ def chat_turn(message, intent, turn_id):
         found = intake.unclaimed(found, message, baseline_understood)
     if found and not (informational or general_question or safety_pending or other_reports):
         # Catalogue facts come from the symptom rules; only a validated model answer may add to them.
-        if g.get("intake") and (added := intake.add_findings(message, baseline_understood, g.intake, conv["facts"], excluded_terms)):
+        heard = g.get("intake") or {**found, "findings": [
+            row for row in found["findings"] if row["code"] in conv["facts"] and row["state"] in {"absent", "resolved"}]}
+        if heard["findings"] and (added := intake.add_findings(message, baseline_understood, heard, conv["facts"], excluded_terms)):
             codes.update(added)
             move = None
             g.semantic_use = "validated_facts"
@@ -919,7 +957,7 @@ def chat_turn(message, intent, turn_id):
             lead, _ = acknowledge_affect(conv, affect, ())
             reply, _ = render_response(plan_response(reply, lead, [item["kind"] for item in affect], physical=False))
         if g.information_query and not baseline_review:
-            reply += "\n\n" + information_reply(g.information_query)
+            reply += "\n\n" + information_reply(g.information_query, conv)
         # Một câu hỏi ngoài lề có thể khiến câu đáp ngắn mất tham chiếu.
         competing_question = message.rstrip().endswith("?") or re.search(
             r"\b(?:khong|hong|la gi|la sao|the nao)(?: vay)?[!. ]*$|\b(?:cho (?:toi|tui|minh|em) hoi|xin hoi)\b",
@@ -985,7 +1023,7 @@ def chat_turn(message, intent, turn_id):
                        unknown=symptoms_to_vietnamese(conv["unknown_symptoms"]), language_entities=other_entities,
                        followup=None, pending_question=conv.get("pending_question"), results=conv.get("last_results", []), dialogue=dialogue,
                        reported_conditions=reported_condition_views(conv, definitions),
-                       complaints=intake.complaint_lines(conv), processing=side_processing)
+                       complaints=intake.complaint_lines(conv), complaint_cards=intake.complaint_cards(conv), processing=side_processing)
     understood = baseline_understood
     conflicts = unresolved_conflicts(message, baseline_understood) if clinical else set()
     if (clinical and not move and not changes and not bowel and not conflicts and not other_flags
@@ -1472,7 +1510,7 @@ def chat_turn(message, intent, turn_id):
     acknowledgement = ""
     if not (guard["urgent"] or other_flags or review or other_review or inference.get("priority")):
         if g.information_query:
-            reply += "\n\n" + information_reply(g.information_query)
+            reply += "\n\n" + information_reply(g.information_query, conv)
         affect = [item for item in g.turn_affect if item["state"] == "present" and item["temporal"] == "current"]
         if clinical and conversational_intent != "swallowing_question" and affect:
             style = (proposal or {}).get("style")
@@ -1518,7 +1556,15 @@ def chat_turn(message, intent, turn_id):
     reply = pharmacy.apply(original_message, conv, reply, urgent=bool(guard["urgent"] or other_flags),
                            self_harm="self_harm_risk" in guard.get("flags", ()), same_day=bool(review),
                            reports=reported_condition_views(conv, definitions))
+    # A question asked along with a report is answered too; the report itself is recorded as usual.
+    if conversational_intent in LOOKUP_INTENTS and not (guard["urgent"] or other_flags or answers.pure(original_message)):
+        if (answer := answers.reply(original_message, conv)) and answer not in reply:
+            reply += "\n\n" + answer
     reply = companion.abortion_note(original_message, reply)
+    suspicion = None
+    if not (companion.risk_in(original_message) or "self_harm_risk" in guard.get("flags", ())):
+        silent = not (guard["urgent"] or other_flags or review or answers.pure(original_message))
+        reply, suspicion = danger_model.note(conv, original_message, reply, silent=silent)
     conv["wording_status"] = wording["status"]
     processing={"understanding":understood.get("analysis",{"provider":"dictionary"}), "diagnosis": diagnosis,
                 "response_provider":wording["provider"],"response_status":wording["status"],
@@ -1526,6 +1572,8 @@ def chat_turn(message, intent, turn_id):
                 **semantic_meta}
     if voice:
         processing["companion"] = voice
+    if suspicion:
+        processing["danger_model"] = suspicion
     if style_used:
         processing["wording_plan"] = {"provider": "groq", "status": "validated_style", "style": (proposal or {})["style"],
                                       "opening": acknowledgement}
@@ -1558,7 +1606,7 @@ def chat_turn(message, intent, turn_id):
                          language_candidates=original_annotations(
                              self_view, original_message, understood.get("language_candidates", ())),
                          reported_conditions=reported_condition_views(conv, definitions),
-                         complaints=intake.complaint_lines(conv))),
+                         complaints=intake.complaint_lines(conv), complaint_cards=intake.complaint_cards(conv))),
               event(dict(type="text",content=reply)), event(dict(type="done",results=summaries))]
     return Response(iter(events), content_type="text/event-stream; charset=utf-8", headers={"Cache-Control":"no-cache", "X-Accel-Buffering":"no"})
 
@@ -1626,7 +1674,7 @@ def case_summary():
     last_action = (conv.get("last_dialogue_outcome") or {}).get("action")
     paused = bool(conv.get("pending_question") and conv.get("pending_paused"))
     dialogue = {"action": last_action, "pending_paused": paused} if last_action or paused else None
-    return jsonify(complaints=intake.complaint_lines(conv), summary_text="\n".join(lines), urgent=bool(conv.get("urgent")), safety=safety_view(conv),
+    return jsonify(complaints=intake.complaint_lines(conv), complaint_cards=intake.complaint_cards(conv), summary_text="\n".join(lines), urgent=bool(conv.get("urgent")), safety=safety_view(conv),
                    facts=conv["facts"], symptom_details=symptom_details(conv),
                    symptoms=symptoms_to_vietnamese(conv["confirmed_symptoms"]),
                    denied=symptoms_to_vietnamese(conv["denied_symptoms"]),
@@ -1662,4 +1710,7 @@ def provider_status():
 if __name__ == "__main__":
     local_model()
     extract_symptoms_with_context("tôi bị đau đầu")  # loads the local NLP models
+    analyse("tôi bị đau đầu", "ml")  # the assertion model alone costs the first patient 3–4 seconds
+    local_nlu.read("tôi bị đau đầu")
+    danger_model.suspect("tôi bị đau đầu")
     app.run(host=os.environ.get("HOST","127.0.0.1"),port=int(os.environ.get("PORT","10000")),debug=False,threaded=True)

@@ -13,6 +13,7 @@ import time
 import unicodedata
 
 import intake
+import local_nlu
 import providers
 from nlp import SYMPTOM_DISPLAY, fold_text
 from providers import _IDENTIFIERS
@@ -117,7 +118,9 @@ _OFF_SCOPE = re.compile(
     r"(?:viết|làm|đặt) (?:giùm |hộ |cho )?(?:tui |tôi |mình |em )?(?:một )?(?:bài )?(?:thơ|văn|nhạc)|"
     r"giải (?:giùm |hộ )?(?:bài )?toán|giải phương trình|viết (?:giùm |hộ )?(?:code|chương trình)|dịch (?:hộ|giùm)|"
     r"(?:giá vàng|chứng khoán|tỷ giá)[^.!?]{0,20}(?:bao nhiêu|thế nào|ra sao)|(?:tỷ số|kết quả)[^.!?]{0,20}(?:bóng đá|trận)|"
-    r"dự báo thời tiết|\d\s*[a-z]\s*[+*^=]\s*\d|\d\s*[*^]\s*\d", re.I)
+    r"dự báo thời tiết|\d\s*[a-z]\s*[+*^=]\s*\d|\d\s*[*^]\s*\d|"
+    r"(?:biết|chỉ|bày|dạy) (?:cách )?(?:nấu|làm bánh|chơi game|sửa (?:xe|máy|điện)|trồng)|"
+    r"(?:công thức (?:nấu|làm)|đầu tư (?:gì|cổ phiếu|coin)|bói|xem tử vi|kể (?:chuyện|truyện) (?:cười|ma|cổ tích))", re.I)
 OFF_SCOPE_REPLY = ("Chuyện đó nằm ngoài phần mình làm được. Mình đồng hành với bạn về sức khỏe, triệu chứng và cảm xúc; "
                    "bạn đang thấy trong người hay trong lòng thế nào?")
 _HARD_DEAD_ENDS = ("Mình chưa hiểu", "Mình chưa gắn", "Mình hiểu bạn đang nói về sức khỏe tinh thần",
@@ -134,6 +137,17 @@ NO_SOURCE_REPLY = ("Câu hỏi chung này mình chưa có nguồn đáng tin đ�
 # A question about a daily habit is answered as asked, not turned into where to see a doctor.
 _HABIT = re.compile(r"\b(?:uong|an|tap|ngu|tam|chay bo|thuc khuya|hut|ca phe|ruou|bia|tra sua|nuoc)\b[^?!.]*\b(?:tot|hai|anh huong)\b[^?!.]*"
                     r"\b(?:khong|hong|ko)\b[ ?.!]*$")
+# The rules could not read the problem, but the place is clear: ask about it instead of making small talk.
+BODY_ASK = ("Mình nghe bạn nhắc tới {part}. Chỗ đó đang bị sao: đau, tê, sưng, ngứa, hay khó cử động? "
+            "Có từ khi nào?")
+_NOTHING_READ = "Mình chưa ghi nhận được triệu chứng"
+# PENDING_CLINICAL_REVIEW: the same emergency signs intake.relative_advice lists for a child.
+CHILD_ASK = ("Mình nghe bạn đang kể về bé. Mình chưa đọc được rõ bé bị gì: bé có sốt, ói, tiêu chảy, ho hay bỏ bú "
+             "không, và từ khi nào? Trẻ nhỏ khó đoán, thấy khác thường thì nên cho bé đi khám trong ngày.\n\n"
+             "**Gọi 115 hoặc đến cấp cứu ngay** nếu bé li bì khó đánh thức, khó thở, co giật, cứng cổ, phát ban ấn "
+             "không mất, tay chân lạnh bất thường hoặc môi, da tím tái.\n\n"
+             f"[Nguồn NHS]({intake.CHILD_SOURCE})")
+HEALTH_FOLLOW = "Mình đã ghi thêm lời bạn kể. Còn khó chịu nào khác không, và bắt đầu từ khi nào?"
 SMALL_TALK_REPLY = "Mình nghe đây. Hôm nay bạn thấy trong người và trong lòng thế nào?"
 # Paragraphs that read cold right after words of comfort.
 _COLD = ("Chưa xác định được một nhóm nguyên nhân",)
@@ -176,8 +190,22 @@ def _says(message, pattern):
     return re.search(rf"(?<!\w)(?:{pattern})(?!\w)", text)
 
 
+# "Siêu âm bụng là gì?" names a body part but reports nothing about it.
+_ASKS_WHAT = re.compile(r"\b(?:la gi|la sao|hoi thong tin|hoi thoi|nghia la|tac dung|de lam gi|bao nhieu)\b")
+
+
+def _keep_note(conv, message):
+    """Keep the patient's own words for the summary and the pharmacy slip."""
+    conv["health_talk"] = True
+    note = message.strip(" .")[:200]
+    if note not in conv.setdefault("notes", []):
+        conv["notes"].append(note)
+
+
 def theme(message):
-    return next((name for name, pattern, _ in _THEMES if _says(message, pattern)), None)
+    child = local_nlu.CHILD.search(fold_text(message))
+    return next((name for name, pattern, _ in _THEMES
+                 if _says(re.sub(r"(?i)\bkhóc\b", " ", message) if child else message, pattern)), None)
 
 
 def risk_in(message):
@@ -233,6 +261,9 @@ def _local(message, conv, name):
     return None
 
 
+# Comfort may not explain the body: "khó ngủ có thể làm ho nặng hơn" is a medical claim with no source.
+_CAUSE = re.compile(r"(?i)\b(?:làm|khiến)\b[^.!?]{0,40}\b(?:nặng|tệ|trầm trọng) (?:hơn|thêm)|\bgây (?:ra|nên)\b|"
+                    r"\bdẫn (?:đến|tới)\b|\bnguyên nhân\b")
 _FORBIDDEN = re.compile(
     r"\b(?:paracetamol|panadol|ibuprofen|aspirin|efferalgan|hapacol|khang sinh|thuoc (?:ngu|an than|giam dau|chong)|"
     r"\d+ ?(?:mg|vien|ml)|lieu (?:dung|luong)|"
@@ -250,7 +281,7 @@ def accept(reply, *, lead):
     text = unicodedata.normalize("NFC", re.sub(r"\s+", " ", reply)).strip(" \"“”")
     if not 8 <= len(text) <= (240 if lead else 600) or text.isascii():
         return None
-    if _FORBIDDEN.search(fold_text(text)) or "**" in text or "[" in text:
+    if _FORBIDDEN.search(fold_text(text)) or _CAUSE.search(text) or "**" in text or "[" in text:
         return None
     if text.count("?") > (0 if lead else 1) or len(re.findall(r"[.!?]+(?:\s|$)", text)) > (3 if lead else 6):
         return None
@@ -329,6 +360,8 @@ def _stay(message, conv, reply):
 def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, skip=False, fresh=False,
           reading=None, allow_model=False, deadline=None):
     """(reply, meta): the reply the patient sees, and who wrote the conversational part."""
+    if "**Gọi 115" in reply:  # an orientation answer must not end on a question about feelings
+        reply = re.sub(r"\n\nMình nghe bạn\. Chuyện gì đang khiến bạn thấy nặng lòng nhất hôm nay\?\s*$", "", reply)
     if not active() or skip:
         return reply, None
     if self_harm or "self_harm_risk" in conv.get("safety_flags", ()):
@@ -350,6 +383,10 @@ def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, s
         return words, {"source": "fixed", "status": "risk_checked"}
     model_risk = (reading or {}).get("risk")
     risk = local_risk or (model_risk if model_risk in BLOCKS or model_risk == "self_harm" else None)
+    # What the app is gets one fixed, honest answer.
+    if not risk and intake._WHO_ARE_YOU.search(fold_text(message)) and "Y-AI" not in reply:
+        return ("Mình là Y-AI, một chương trình hỗ trợ sức khỏe: nghe bạn kể và ghi lại để mang đi khám. Mình không phải "
+                "người thật hay bác sĩ. Bạn muốn kể tiếp chuyện gì?"), {"source": "fixed", "status": "identity"}
     if SAFETY_QUESTION in reply:  # the app is already asking; nothing may take that question away
         return (reply + "\n\n" + CRISIS, {"source": "fixed", "status": "self_harm_check"}) if risk == "self_harm" \
             else (reply, None)
@@ -359,6 +396,18 @@ def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, s
         if intent != "pending_answer" or not said or reply.startswith("**"):
             return reply, None
         return _first_sentence(_local(message, conv, said)) + "\n\n" + reply, {"source": "local", "status": "no_model"}
+    # A sentence the rules could not read is asked about, about the child or the place it names.
+    child = local_nlu.CHILD.search(fold_text(message))
+    lost = reply.startswith((_NOTHING_READ, "Mình nghe bạn", "Mình chưa có triệu chứng",
+                             "Mình đã ghi nhận thông tin về tuổi") + _HARD_DEAD_ENDS)
+    part = local_nlu.body_word(message)
+    # An open question about a named symptom is kept; only the generic "muscle ache?" guess gives way.
+    waiting = conv.get("pending_question")
+    if not risk and lost and (child or part) and not theme(message) and not _ASKS_WHAT.search(fold_text(message)) \
+            and (not waiting or waiting.get("symptom") == "muscle_pain"):
+        conv["pending_question"] = None
+        _keep_note(conv, message)
+        return CHILD_ASK if child else BODY_ASK.format(part=part), {"source": "local", "status": "no_model"}
     feeling = theme(message)
     act = (reading or {}).get("act")
     hard = reply.startswith(_HARD_DEAD_ENDS)
@@ -430,6 +479,8 @@ def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, s
         said = fold_text(message)
         words = (OFF_SCOPE_REPLY if _OFF_SCOPE.search(message) else _local(message, conv, feeling) if feeling
                  else NO_SOURCE_REPLY if hard and _KNOWLEDGE.search(said)
+                 # After a health report, an unread sentence belongs to it; small talk would lose the patient.
+                 else _keep_note(conv, message) or HEALTH_FOLLOW if hard and conv.get("health_talk")
                  else SMALL_TALK_REPLY if hard and not (conv["facts"] or conv.get("complaints")) else None)
     if not words:
         return reply, None

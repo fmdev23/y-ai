@@ -2,6 +2,7 @@
 import re
 import unicodedata
 
+import answers
 from chatbot import (CIRCUMSTANCE, FIELDS, IMPACT_STATEMENT, INFORMATIONAL_INTENTS, MENTAL_CONTEXT_SIGNS, chat_intent, detail_duration, duration_answer, episode_answer,
                      mentioned_topics, mental_health_concern, onset_target, recent_onset,
                      symptom_question_target)
@@ -30,6 +31,9 @@ def emotion_kind(phrase):
     return None
 
 
+LOOKUP_INTENTS = {"symptoms", "information"}
+
+
 def separate_information(text):
     """Mask standalone knowledge questions so nearby reports keep their original spans."""
     inquiries = [segment for segment in re.finditer(r"[^.!?;]+[.!?;]?", text)
@@ -46,13 +50,17 @@ def separate_information(text):
 def route_turn(text, conv, understood, detail, move, changes, *, general_question=False, affect=()):
     phrase = dialogue_phrase(text)
     pending = conv.get("pending_question") or {}
+    # Only a question no other rule claimed goes to the sourced lookup.
+    if detail in LOOKUP_INTENTS and answers.pure(text) and answers.topic_of(text, conv)[0]:
+        return "health_information", "information"
     queried_symptom = symptom_question_target(text)
     if queried_symptom and (conv.get("facts") or pending):
         return "health_information", "symptom_certainty"
     codes = {code for field in FIELDS.values() for code in understood.get(field, ())}
     feeling = emotion_kind(phrase) or any(item["state"] == "present" and item["temporal"] == "current" for item in affect)
     measured = measured_temperature(factual_text(text))
-    bodily_frame = (re.search(r"\b(?:trong nguoi|met ra roi|met la|kiet suc)\b", phrase)
+    # Tiredness said together with not being able to eat is the body, not a mood.
+    bodily_frame = (re.search(r"\b(?:trong nguoi|met ra roi|met la|kiet suc|an (?:khong|hong|ko) (?:vo|duoc|noi)|chan an)\b", phrase)
                     or "cơ thể" in unicodedata.normalize("NFC", text.lower()))
     explicit_fatigue = any(m["code"] == "fatigue" and m.get("match_text") not in {None, "met"}
                            for m in understood.get("mentions", ()))
@@ -418,7 +426,8 @@ def side_reply(conv, text, detail):
     if detail == "thanks":
         return "Ừ, mình rất vui vì giúp được bạn."
     if detail == "about":
-        return "Mình là Y-AI. Mình có thể lắng nghe, giải thích thông tin sức khỏe và giúp bạn ghi lại những điều muốn trao đổi khi đi khám."
+        return ("Mình là Y-AI, một chương trình chứ không phải người thật hay bác sĩ. Mình có thể lắng nghe, giải thích thông tin "
+                "sức khỏe và giúp bạn ghi lại những điều muốn trao đổi khi đi khám.")
     if detail == "chat":
         if re.search(r"\b(?:duoc|nho|vi)\b", phrase):  # they already said why
             return "Nghe vui quá, mình mừng cho bạn! Dạo này trong người bạn thấy ổn chứ?"

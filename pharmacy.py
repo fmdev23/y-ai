@@ -62,6 +62,24 @@ _REPORTED = (("reported", "Tôi nói mình bị"), ("suspected", "Tôi nghi mìn
              ("test_negative", "Xét nghiệm âm tính"), ("past", "Từng mắc hoặc đã khỏi"))
 
 
+_CAN_I = re.compile(r"\b(?:duoc (?:khong|hong|ko|k)|duoc chang|co sao (?:khong|hong)|co nen|nen (?:uong|dung) (?:khong|hong))\b")
+_ANTI_INFLAMMATORY = re.compile(r"\b(?:ibuprofen|aspirin|diclofenac|meloxicam|alaxan|naproxen|khang viem)\b")
+_TAKEN = re.compile(r"\b(?:da|moi|vua|roi|lo uong|uong nham|lo dung)\b")
+FEVER_CAUTION = ("**Đang sốt thì đừng tự uống ibuprofen, aspirin hay thuốc kháng viêm khác**: nếu là sốt xuất huyết, các thuốc "
+                 "này có thể gây chảy máu. Nguồn: [NHS](https://www.nhs.uk/conditions/dengue/)")
+
+
+def _feverish(conv):
+    facts = conv.get("facts", {})
+    return any(facts.get(code, {}).get("state") == "present" for code in ("fever", "high_fever"))
+
+
+def _asks_to_take(said):
+    """"Uống ibuprofen được không": a question before taking, not a report of what was taken."""
+    return bool(_CAN_I.search(said) and re.search(rf"\b(?:{_DRUG}|thuoc)\b", said) and not _TAKEN.search(said)
+                and re.search(r"\b(?:uong|dung|xai)\b", said))
+
+
 def wants(message):
     said = fold_text(message)
     if _DONE.search(said):
@@ -112,11 +130,13 @@ def read_details(message, *, awaiting=False, described=False):
         # The whole clause is kept, so the time and the amount reach the pharmacist too.
         named = (rf"\b(?:uong|dung|xai|xit|boi|nho|ngam|chich|tiem)\b[^.;!?,]{{0,25}}?\b(?:{_DRUG})\b|"
                  r"\b(?:dang|da|moi|co|vua) (?:(?:uong|dung|xai) thuoc|(?:xit|boi|ngam|chich|tiem) (?!ngua\b)\w+)\b|"
-                 r"\b(?:uong|dung|xai) (?:\d+|mot|hai|ba|nua|vai|may) (?:vien|goi|lieu)\b")
-        for part in re.finditer(r"[^.;!?,]+", text):
-            if re.search(named, fold_text(part[0])) and not wants(part[0]):
-                found["medicines"] = re.sub(r"^(?:mà|rồi|còn|với|nhưng) +", "", part[0].strip())
-                break
+                 r"\b(?:uong|dung|xai) (?:\d+|mot|hai|ba|nua|vai|may) (?:vien|goi|lieu)\b|"
+                 r"\btong cong (?:la )?\d+ (?:vien|goi|lieu)\b")
+        told = [re.sub(r"^(?:mà|rồi|còn|với|nhưng) +", "", part[0].strip())
+                for part in re.finditer(r"[^.;!?,]+", text)
+                if re.search(named, fold_text(part[0])) and not wants(part[0]) and not _asks_to_take(fold_text(part[0]))]
+        if told:
+            found["medicines"] = ", ".join(told)
     if re.search(r"\b(?:khong|hong|ko|chua)(?: (?:co|bi|mac))? (?:benh nen|benh gi|benh man tinh|benh ly gi)\b|"
                  rf"\bbenh nen{_SAID_NO}", said):
         found["conditions"] = "không"
@@ -164,12 +184,14 @@ def _sick_lines(conv, reports, message=""):
             absent.append(name)
         elif fact["state"] == "resolved":
             resolved.append(name)
-    present += [line for entry, line in zip(conv.get("complaints", ()), intake.complaint_lines(conv))
+    # Medicines have a line of their own on the note.
+    present += [line for entry, line in zip(conv.get("complaints", ()), intake.complaint_lines(conv, skip=("medicine",)))
                 if entry["state"] in {"present", "unsure"}]
     lines = []
     if present:
         lines.append("• Đang bị: " + "; ".join(present))
-        timed = any(item["field"] in {"duration", "elapsed_duration"} for rows in details.values() for item in rows)
+        timed = (any(item["field"] in {"duration", "elapsed_duration"} for rows in details.values() for item in rows)
+                 or any("onset" in entry["details"] for entry in conv.get("complaints", ())))
         since = _since({"messages": [*conv.get("messages", ()), {"role": "user", "content": message}]})
         if since and not timed and since not in present[0] and not any(since in line for line in present):
             lines.append("• Bắt đầu: " + since)
@@ -304,6 +326,8 @@ def card(conv, reports=(), *, same_day=False, message=""):
         parts.append("**Đang trễ kinh: thử thai trước khi uống bất kỳ thuốc gì** và đi khám sớm. Đau dữ dội một bên bụng "
                      f"dưới, ra máu hoặc choáng váng thì đi cấp cứu. Nguồn: {ECTOPIC}")
     parts.append("**Đọc hoặc đưa đoạn này cho dược sĩ:**\n\n---\n" + text + "\n---")
+    if _feverish(conv):
+        parts.append(FEVER_CAUTION)
     if "khang sinh" in fold_text(message):
         parts.append("**Kháng sinh là thuốc kê đơn:** dược sĩ chỉ bán khi có đơn của bác sĩ.")
     if wanted := missing(conv, message):
@@ -352,6 +376,12 @@ def apply(message, conv, reply, *, urgent=False, self_harm=False, same_day=False
             return reply
         return _relative_card(message, other_names, reply.rsplit("\n\n", 1)[0] if "\n\n" in reply else "")
     said = fold_text(message)
+    if _asks_to_take(said) and not wants(message):
+        if awaiting:  # the pharmacy note is still open for the next answer
+            state["asked"] = conv["turn_count"]
+        if _feverish(conv) and _ANTI_INFLAMMATORY.search(said):
+            return reply + "\n\n" + FEVER_CAUTION
+        return reply
     if _WHERE.search(said) and not urgent:
         return ("Mình không biết vị trí của bạn nên không chỉ được nhà thuốc gần nhất; bạn tìm trên bản đồ giúp mình. "
                 "Trong lúc đó mình soạn sẵn đoạn cần nói: bạn nhắn “soạn phiếu cho dược sĩ”.")

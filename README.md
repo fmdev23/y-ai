@@ -64,14 +64,25 @@ py -m venv .venv
 ```
 
 ## Model đọc hiểu câu (khi được bật)
-Khi `.env` có `CHAT_PROVIDER=semantic`, `ALLOW_CLOUD_CHAT=true` và `YAI_INTAKE=true`, mỗi câu được gửi tới model ngoài để đọc hiểu ([intake.py](intake.py)). Thứ tự thử: Gemini → Groq → TokenRouter → OpenRouter (đổi bằng `YAI_INTAKE_ORDER`); model nào thiếu key thì bỏ qua. Model chỉ được trích đúng lời người dùng; luật cảnh báo chạy độc lập với model. Kiểm tra key bằng `python -B -m scripts.check_providers`.
+Khi `.env` có `CHAT_PROVIDER=semantic`, `ALLOW_CLOUD_CHAT=true` và `YAI_INTAKE=true`, mỗi câu được gửi tới model ngoài để đọc hiểu ([intake.py](intake.py)). Thứ tự thử: Gemini → Groq → Mistral → NVIDIA → TokenRouter → OpenRouter (đổi bằng `YAI_INTAKE_ORDER`); model nào thiếu key thì bỏ qua. Để giữ hạn mức miễn phí, câu chào, cảm ơn, “có/không” cụt và câu hỏi đã trả lời được từ tài liệu thì không gọi model. Model chỉ được trích đúng lời người dùng; luật cảnh báo chạy độc lập với model. Kiểm tra key bằng `python -B -m scripts.check_providers`.
 
 **Dữ liệu rời khỏi máy:** câu người dùng gõ tới nhà cung cấp đã cấu hình; gói miễn phí có thể dùng nội dung đó để cải thiện sản phẩm. Chỉ dùng dữ liệu giả lập. Muốn chạy hoàn toàn tại máy thì đặt `ALLOW_CLOUD_CHAT=false`.
 
 Chạy `python -m unittest` không đọc `.env`, không gọi dịch vụ ngoài và không ghi vào `.runtime`.
+Khóa cần thì điền vào `.env` (không ghi vào mã hay tài liệu): `MISTRAL_API_KEY` và `NVIDIA_API_KEY` là hai nguồn miễn
+phí thêm. Cả hai có thể dùng câu gửi đi để cải thiện sản phẩm của họ, nên chỉ thử bằng dữ liệu giả lập. Sau khi điền,
+kiểm tra bằng `python -B -m scripts.check_providers`.
+
 ## Hiểu câu khi không có model
 
 Ứng dụng không phụ thuộc API: khi mọi model tắt, lỗi hoặc hết hạn mức, [local_nlu.py](local_nlu.py) tự đọc câu (bộ phận × cảm giác, viết tắt, không dấu, phủ định, người thân) và trả lời theo [knowledge_base/complaint_guide.json](knowledge_base/complaint_guide.json): khoa nên khám, lúc nào đi sớm, lúc nào gọi 115. Nội dung hướng dẫn diễn giải từ NHS/WHO, chưa được nhân viên y tế duyệt (`PENDING_CLINICAL_REVIEW`). Tắt lớp này bằng `YAI_LOCAL_NLU=false`. Lỗi đã tìm và sửa được đánh mã trong [sổ lỗi](docs/phases/phase_7/SO_LOI.md).
+
+## Hỏi đáp trong phạm vi
+
+Câu hỏi về bệnh thường gặp (dấu hiệu, có lây không, bao lâu, chăm sóc, khi nào đi khám) được [answers.py](answers.py) trả lời từ
+[knowledge_base/self_care.json](knowledge_base/self_care.json): 18 thẻ diễn giải từ trang NHS, không nêu tên thuốc hay liều,
+**chưa có bác sĩ thẩm định** (`PENDING_CLINICAL_REVIEW`). Câu cụt như “chườm nóng được không” lấy chủ đề từ điều đang kể.
+Nguồn không nói tới thì trả lời là không nói tới. Câu kèm dấu hiệu nặng vẫn đi qua luật cảnh báo, câu hỏi thuốc vẫn theo luật thuốc.
 
 ## Phiếu đưa dược sĩ
 
@@ -98,7 +109,36 @@ Tắt bằng `YAI_COMPANION=false`. Đây không phải trị liệu tâm lý; n
 
 ## Thời gian chờ
 
-Người dùng không phải đợi model chậm. Mọi lần gọi model của một lượt dùng chung một hạn: 5 giây, câu dài hơn 160 ký tự được 7 giây, không bao giờ quá 8 (`YAI_REPLY_SECONDS`). Model đầu quá 2 giây chưa trả lời thì gọi thêm model kế tiếp và lấy câu nào về trước. Model lỗi hoặc hết hạn mức bị bỏ qua một lúc; hết giờ thì câu trả lời do phần xử lý tại máy lập. Phần xử lý tại máy chỉ vài chục mili giây (model ML được nạp sẵn khi mở server).
+Người dùng không phải đợi model chậm. Mọi lần gọi model của một lượt dùng chung một hạn: 5 giây, câu dài hơn 160 ký tự được 7 giây, không bao giờ quá 8 (`YAI_REPLY_SECONDS`). Model đầu quá 3 giây chưa trả lời thì gọi thêm model kế tiếp và lấy câu nào về trước. Model lỗi hoặc hết hạn mức bị bỏ qua một lúc; hết giờ thì câu trả lời do phần xử lý tại máy lập. Phần xử lý tại máy chỉ vài chục mili giây (model ML được nạp sẵn khi mở server).
+
+## Hướng nhận định
+
+Luật trong `knowledge_base/patient_guidance.json` nêu **một hướng để hỏi bác sĩ**, không chẩn đoán. Mỗi luật có địa chỉ trang
+NHS đã đối chiếu, chỉ áp dụng cho người lớn, và chưa được bác sĩ thẩm định. Kiểm tra bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.run_intake_scenarios artifacts/<thư mục mới> --offline --file tests/scenarios/assessment_checks.json
+```
+
+## Cảnh báo cấp cứu và cách đo
+
+Hai lớp tại máy. Luật trong `safety.py` là lớp báo cấp cứu. Khi luật im lặng, [danger_model.py](danger_model.py) (TF-IDF theo
+ký tự và từ, hồi quy logistic, học lúc mở máy chủ từ `data/emergency_sentences.jsonl`) có thể **hỏi lại**: “lời bạn kể nghe gần
+với tình huống …, nếu đúng hãy gọi 115”. Nó không tự báo cấp cứu; người dùng trả lời “đúng” thì mới thành lời dặn gọi. Tắt bằng
+`YAI_DANGER_MODEL=false`. Dữ liệu học là câu giả lập (lô 1, 2, 3 và hội thoại để chỉnh), nên chưa biết kết quả với người dùng thật.
+Đo: chạy `scripts/measure_emergency.py run` rồi `python -B -m scripts.measure_danger_model <lô.jsonl> <kết quả luật.json>
+--output <mới.json>`. Trên lô 4 (168 câu, 22 tình huống, chủ yếu do model khác sinh, không dùng để học hay chỉnh): luật 60/130,
+luật hoặc câu hỏi lại 94/130, hỏi thừa 1/38. Lô 3 từng cho 91% nhưng cùng loại model sinh với lô học nên cao hơn thực tế.
+
+
+Luật trong `safety.py` là lớp cảnh báo chính. Khi có model, model được **thêm** cảnh báo từ đúng lời người dùng, không được gỡ.
+Cảnh báo gọi 115 chỉ hiện trong câu trả lời khi lời kể cần đến. Ứng dụng không nhận ra hết mọi cách nói (đo trên câu mới, chỉ dùng luật: 56%).
+
+- Danh sách 54 tình huống theo nguồn công bố: `data/emergency_checklist.json`; biên bản đối chiếu:
+  `docs/phases/phase_9/BIEN_BAN_RA_SOAT.md`. Chưa có bác sĩ thẩm định.
+- Đo lại: `python -B -m scripts.measure_emergency run <câu.jsonl> --output <kết quả mới.json>` (thêm `--models` để bật model).
+- Đo việc trích triệu chứng (50 ca có nhãn): `python -B -m scripts.measure_extraction <thư mục mới> --offline` (bỏ `--offline` để đo với model thật). Ca tự viết và được dùng để sửa lỗi, nên không phải bộ kiểm tra độc lập.
+- Đo một model đọc hiểu ngữ cảnh: `python -B -m scripts.measure_understanding <thư mục mới> --model <nhà cung cấp>:<tên model> --file tests/scenarios/understanding_holdout.json` (gọi dịch vụ thật, tốn hạn mức). `understanding_dev.json` dùng để chỉnh; `understanding_holdout.json` chỉ xem tổng số, không chỉnh theo từng câu.
 
 ## Chế độ cục bộ mặc định
 

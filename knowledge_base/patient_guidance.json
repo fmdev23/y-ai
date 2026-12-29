@@ -472,6 +472,335 @@
       "sources": [
         "https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/"
       ]
+    },
+    {
+      "id": "dengue_pattern",
+      "family": "systemic",
+      "disease": "dengue_concern",
+      "name": "Sốt cần loại trừ sốt xuất huyết",
+      "required": [
+        "fever",
+        "headache"
+      ],
+      "any": [
+        "muscle_pain",
+        "joint_pain",
+        "rash"
+      ],
+      "exclude": [
+        "cough",
+        "runny_nose",
+        "sneezing"
+      ],
+      "priority": true,
+      "no_prompt": true,
+      "assessment": "Sốt kèm đau đầu và đau nhức hoặc phát ban có thể gặp trong **sốt xuất huyết**, bệnh lây qua muỗi đốt. Cúm và các bệnh nhiễm siêu vi khác cũng gây như vậy, nên cần khám để phân biệt.",
+      "next_step": "Bạn nên đi khám trong ngày. Trong lúc đó không tự uống thuốc giảm đau loại kháng viêm vì có thể gây chảy máu. Đi cấp cứu ngay nếu đau bụng dữ dội, ói nhiều lần, thở nhanh, chảy máu chân răng hoặc mũi, mệt lả hoặc bứt rứt, ói ra máu hay đi cầu ra máu; các dấu hiệu này có thể xuất hiện đúng lúc đang hạ sốt.",
+      "sources": [
+        "https://www.nhs.uk/conditions/dengue/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "dengue_high_fever_pattern",
+      "family": "systemic",
+      "disease": "dengue_concern",
+      "name": "Sốt cần loại trừ sốt xuất huyết",
+      "required": [
+        "high_fever",
+        "headache"
+      ],
+      "any": [
+        "muscle_pain",
+        "joint_pain",
+        "rash"
+      ],
+      "exclude": [
+        "cough",
+        "runny_nose",
+        "sneezing"
+      ],
+      "priority": true,
+      "no_prompt": true,
+      "assessment": "Sốt kèm đau đầu và đau nhức hoặc phát ban có thể gặp trong **sốt xuất huyết**, bệnh lây qua muỗi đốt. Cúm và các bệnh nhiễm siêu vi khác cũng gây như vậy, nên cần khám để phân biệt.",
+      "next_step": "Bạn nên đi khám trong ngày. Trong lúc đó không tự uống thuốc giảm đau loại kháng viêm vì có thể gây chảy máu. Đi cấp cứu ngay nếu đau bụng dữ dội, ói nhiều lần, thở nhanh, chảy máu chân răng hoặc mũi, mệt lả hoặc bứt rứt, ói ra máu hay đi cầu ra máu; các dấu hiệu này có thể xuất hiện đúng lúc đang hạ sốt.",
+      "sources": [
+        "https://www.nhs.uk/conditions/dengue/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "smell_loss_pattern",
+      "family": "respiratory",
+      "disease": "covid19_concern",
+      "name": "Mất mùi do nhiễm hô hấp, có thể là COVID-19",
+      "required": [
+        "loss_of_smell"
+      ],
+      "any": [
+        "fever",
+        "high_fever",
+        "cough",
+        "sore_throat"
+      ],
+      "no_prompt": true,
+      "assessment": "Mất hoặc đổi mùi, vị đi cùng sốt, ho hay đau họng có thể gặp trong **COVID-19**; cảm cúm và viêm xoang cũng có thể làm giảm mùi, nên triệu chứng không đủ để xác định.",
+      "next_step": "Nghỉ ngơi, hạn chế tiếp xúc gần. Đi khám nếu nặng lên, không đỡ hoặc sốt từ 5 ngày; gọi 115 nếu khó thở đến mức không nói trọn câu, đau ngực đột ngột, ho ra máu hoặc ngất.",
+      "sources": [
+        "https://www.nhs.uk/conditions/covid-19/covid-19-symptoms-and-what-to-do/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "taste_loss_pattern",
+      "family": "respiratory",
+      "disease": "covid19_concern",
+      "name": "Mất vị do nhiễm hô hấp, có thể là COVID-19",
+      "required": [
+        "loss_of_taste"
+      ],
+      "any": [
+        "fever",
+        "high_fever",
+        "cough",
+        "sore_throat"
+      ],
+      "no_prompt": true,
+      "assessment": "Mất hoặc đổi mùi, vị đi cùng sốt, ho hay đau họng có thể gặp trong **COVID-19**; cảm cúm và viêm xoang cũng có thể làm giảm mùi, nên triệu chứng không đủ để xác định.",
+      "next_step": "Nghỉ ngơi, hạn chế tiếp xúc gần. Đi khám nếu nặng lên, không đỡ hoặc sốt từ 5 ngày; gọi 115 nếu khó thở đến mức không nói trọn câu, đau ngực đột ngột, ho ra máu hoặc ngất.",
+      "sources": [
+        "https://www.nhs.uk/conditions/covid-19/covid-19-symptoms-and-what-to-do/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "sinus_pattern",
+      "family": "respiratory",
+      "disease": "sinusitis",
+      "name": "Viêm xoang",
+      "required": [
+        "runny_nose",
+        "headache",
+        "loss_of_smell"
+      ],
+      "exclude": [
+        "high_fever"
+      ],
+      "no_prompt": true,
+      "assessment": "Nghẹt hoặc sổ mũi kèm đau đầu và giảm ngửi mùi có thể phù hợp với **viêm xoang**. Đau, căng quanh má, mắt hoặc trán và dịch mũi xanh vàng làm hướng này rõ hơn.",
+      "next_step": "Có thể hỏi dược sĩ. Đi khám nếu sau 7 ngày dùng thuốc theo hướng dẫn hoặc 3 tuần tự chăm sóc vẫn không đỡ, hay tái đi tái lại; đi khám sớm nếu rất mệt hoặc triệu chứng nặng lên.",
+      "sources": [
+        "https://www.nhs.uk/conditions/sinusitis-sinus-infection/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "ear_infection_pattern",
+      "family": "ear",
+      "disease": "ear_infection",
+      "name": "Nhiễm trùng tai",
+      "required": [
+        "ear_pain"
+      ],
+      "any": [
+        "fever",
+        "high_fever"
+      ],
+      "no_prompt": true,
+      "assessment": "Đau tai kèm sốt có thể phù hợp với **nhiễm trùng tai**. Cần soi tai mới xác định được.",
+      "next_step": "Đi khám nếu đau tai quá 3 ngày. Đi khám ngay trong ngày nếu sốt rất cao hoặc rét run, sưng quanh tai, chảy dịch từ tai, nghe kém đi, chóng mặt, hoặc đang có bệnh nền.",
+      "sources": [
+        "https://www.nhs.uk/conditions/ear-infections/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "diabetes_check_pattern",
+      "family": "metabolic",
+      "disease": "diabetes_concern",
+      "name": "Dấu hiệu nên xét nghiệm đường huyết",
+      "required": [
+        "frequent_urination"
+      ],
+      "any": [
+        "weight_loss",
+        "fatigue",
+        "blurred_vision"
+      ],
+      "exclude": [
+        "burning_urination",
+        "fever",
+        "high_fever"
+      ],
+      "no_prompt": true,
+      "assessment": "Tiểu nhiều đi cùng mệt, sụt cân không chủ ý hoặc nhìn mờ là những dấu hiệu nên được **xét nghiệm đường huyết** để kiểm tra đái tháo đường típ 2. Chỉ xét nghiệm máu mới kết luận được.",
+      "next_step": "Đặt lịch khám để xét nghiệm đường huyết; ghi lại mức khát nước, cân nặng và thời điểm bắt đầu.",
+      "sources": [
+        "https://www.nhs.uk/conditions/type-2-diabetes/symptoms/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "kidney_stone_pattern",
+      "family": "urinary",
+      "disease": "kidney_stone_concern",
+      "name": "Đau hông lưng cần kiểm tra sỏi thận",
+      "required": [
+        "flank_pain"
+      ],
+      "any": [
+        "blood_in_urine",
+        "nausea",
+        "vomiting"
+      ],
+      "exclude": [
+        "burning_urination"
+      ],
+      "priority": true,
+      "no_prompt": true,
+      "assessment": "Đau vùng hông lưng kèm buồn nôn hoặc tiểu ra máu có thể gặp trong **sỏi thận**; nhiễm trùng thận và nguyên nhân khác cũng gây đau ở đó, nên cần siêu âm, xét nghiệm.",
+      "next_step": "Bạn nên đi khám trong ngày. Đi cấp cứu nếu đau dữ dội không chịu nổi; báo ngay nếu có sốt hoặc rét run.",
+      "sources": [
+        "https://www.nhs.uk/conditions/kidney-stones/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "conjunctivitis_pattern",
+      "family": "eye",
+      "disease": "conjunctivitis",
+      "name": "Đỏ mắt, có thể do viêm kết mạc",
+      "required": [
+        "eye_redness"
+      ],
+      "exclude": [
+        "blurred_vision",
+        "headache",
+        "rash",
+        "fever",
+        "high_fever"
+      ],
+      "no_prompt": true,
+      "assessment": "Đỏ mắt có thể gặp trong **viêm kết mạc (đau mắt đỏ)** hoặc do nguyên nhân khác. Ngứa, cộm, chảy nước mắt hay ghèn dính mi là những dấu hiệu thường đi cùng viêm kết mạc.",
+      "next_step": "Rửa tay thường xuyên, không dùng chung khăn. Đi khám ngay trong ngày nếu đau mắt, sợ ánh sáng, nhìn thay đổi hoặc mắt đỏ nhiều; đi khám nếu sau 7 ngày chưa hết.",
+      "sources": [
+        "https://www.nhs.uk/conditions/conjunctivitis/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "vertigo_sick_pattern",
+      "family": "balance",
+      "disease": "vertigo_concern",
+      "name": "Chóng mặt kiểu quay kèm nôn hoặc đau đầu",
+      "required": [
+        "spinning_movements"
+      ],
+      "any": [
+        "nausea",
+        "vomiting",
+        "headache",
+        "fever",
+        "high_fever"
+      ],
+      "priority": true,
+      "no_prompt": true,
+      "assessment": "Cảm giác mọi thứ quay (**chóng mặt xoay**) thường liên quan đến cơ quan thăng bằng, nhưng cần khám để tìm nguyên nhân.",
+      "next_step": "Bạn nên đi khám trong ngày. Gọi 115 nếu kèm nhìn đôi hoặc mất thị lực, giảm nghe, nói khó, hoặc yếu, tê tay chân.",
+      "sources": [
+        "https://www.nhs.uk/conditions/vertigo/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "vertigo_pattern",
+      "family": "balance",
+      "disease": "vertigo_concern",
+      "name": "Chóng mặt kiểu quay",
+      "required": [
+        "spinning_movements"
+      ],
+      "no_prompt": true,
+      "assessment": "Cảm giác mọi thứ quay (**chóng mặt xoay**) khác với choáng váng thông thường và thường liên quan đến cơ quan thăng bằng.",
+      "next_step": "Ngồi hoặc nằm xuống khi cơn đến, không lái xe. Đi khám nếu tái diễn, không hết hoặc ảnh hưởng sinh hoạt; gọi 115 nếu kèm nhìn đôi, giảm nghe, nói khó, yếu hoặc tê tay chân.",
+      "sources": [
+        "https://www.nhs.uk/conditions/vertigo/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "anaemia_check_pattern",
+      "family": "systemic",
+      "disease": "anaemia_concern",
+      "name": "Dấu hiệu nên xét nghiệm thiếu máu",
+      "required": [
+        "fatigue",
+        "palpitations"
+      ],
+      "exclude": [
+        "anxiety",
+        "fever",
+        "high_fever",
+        "shortness_of_breath",
+        "chest_pain"
+      ],
+      "no_prompt": true,
+      "assessment": "Mệt kéo dài kèm hồi hộp, tim đập nhanh là một lý do nên **xét nghiệm máu** xem có thiếu máu do thiếu sắt không. Lo âu, mất ngủ hoặc bệnh tim, tuyến giáp cũng gây cảm giác tương tự.",
+      "next_step": "Đặt lịch khám và xét nghiệm máu. Không tự uống sắt khi chưa có kết quả.",
+      "sources": [
+        "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "anxiety_pattern",
+      "family": "mental",
+      "disease": "anxiety_concern",
+      "name": "Lo âu kéo dài",
+      "required": [
+        "anxiety"
+      ],
+      "any": [
+        "palpitations",
+        "restlessness",
+        "fatigue",
+        "dizziness"
+      ],
+      "exclude": [
+        "chest_pain",
+        "shortness_of_breath"
+      ],
+      "no_prompt": true,
+      "assessment": "Lo lắng khó kiểm soát kèm bồn chồn, mệt, hồi hộp hoặc chóng mặt có thể phù hợp với **rối loạn lo âu**, khi nó kéo dài và ảnh hưởng sinh hoạt. Bệnh thể chất cũng có thể gây cảm giác tương tự.",
+      "next_step": "Nên nói chuyện với bác sĩ hoặc chuyên viên tâm lý, nhất là khi kéo dài nhiều tuần. Nếu có ý nghĩ tự làm hại bản thân, hãy gọi 115 hoặc nhờ người thân ở cạnh ngay.",
+      "sources": [
+        "https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/"
+      ],
+      "checked_on": "2026-12-29"
+    },
+    {
+      "id": "constipation_pattern",
+      "family": "digestive",
+      "disease": "constipation",
+      "name": "Táo bón",
+      "required": [
+        "constipation"
+      ],
+      "exclude": [
+        "bloody_stool",
+        "diarrhea"
+      ],
+      "supporting": [
+        "bloating",
+        "abdominal_pain"
+      ],
+      "no_prompt": true,
+      "assessment": "Các dấu hiệu bạn kể phù hợp với **táo bón**, tình trạng thường gặp và hay kèm đầy bụng.",
+      "next_step": "Uống đủ nước, ăn thêm rau và chất xơ, vận động đều. Đi khám nếu không đỡ, lặp lại thường xuyên, có máu trong phân, sụt cân, đau bụng hoặc thói quen đi ngoài đổi đột ngột.",
+      "sources": [
+        "https://www.nhs.uk/conditions/constipation/"
+      ],
+      "checked_on": "2026-12-29"
     }
   ],
   "assessment_paths": {

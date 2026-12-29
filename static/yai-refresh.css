@@ -44,6 +44,7 @@
 .section-label { color: var(--text-secondary); font-size: 11px; margin-bottom: 9px; }
 
 .sym-tag {
+  border-radius: 10px;
   border-color: #b9dcd0;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -214,3 +215,6 @@
 .pharmacy-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 .pharmacy-actions button { min-height: 44px; padding: 10px 18px; border-radius: var(--r-md); border: 1px solid var(--border);
   background: var(--surface-3); color: var(--text-primary); font: inherit; cursor: pointer; }
+
+.symptom-details li { margin-top: 3px; }
+.symptom-details li span { color: var(--text-muted); }

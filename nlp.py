@@ -144,7 +144,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     ],
     "constipation": [
         "không đi ngoài được", "khó đi ngoài",
-        "táo bón", "phân cứng",
+        "táo bón", "phân cứng", "chưa đi cầu được", "chưa đi ngoài được", "không đi cầu được",
         "constipation", "hard stool",
     ],
     "loss_of_appetite": [
@@ -337,7 +337,7 @@ SYMPTOM_KEYWORDS_RAW: Dict[str, List[str]] = {
     ],
     "loss_of_smell": [
         "mất khứu giác hoàn toàn", "không ngửi được mùi gì",
-        "mất khứu giác", "không ngửi được", "ngửi không ra mùi",
+        "mất khứu giác", "không ngửi được", "ngửi không ra mùi", "mất mùi",
         "loss of smell", "anosmia",
     ],
 
@@ -476,7 +476,7 @@ SYMPTOM_DISPLAY: Dict[str, str] = {
 }
 
 
-from nlp_text import SHORT_NEGATION, TextView, dialect_view, search_key, search_view
+from nlp_text import BEGINNING, SHORT_NEGATION, TextView, dialect_view, search_key, search_view
 
 
 def normalize_text(text: str) -> str:
@@ -517,21 +517,38 @@ def fold_assertions(text: str, *, preserve_kinship=False) -> str:
     return SHORT_NEGATION.sub("khong", folded)
 
 
+# Both the accented and the folded spelling are listed: callers pass either.
+_MINE = r"(?:(?:của|cua) )?(?:(?:nhà|nha) )?(?:tôi|toi|tui|mình|minh|em|anh|chị|chi)\b"
+_KINSHIP = (
+    # "con trai em", "chị gái tui", "cháu nội tôi", "anh hai em"
+    r"(?:con|em|anh|chị|chi|cháu|chau|ông|ong|bà|ba|má|me|mẹ|bố|bo|cha) "
+    r"(?:trai|gái|gai|ruột|ruot|họ|nội|noi|ngoại|ngoai|chồng|chong|vợ|vo|út|ut|cả|hai|dâu|rể|yêu) " + _MINE + "|"
+    # friends and people around: the owner must be named, "bị sếp la" is still the speaker's own story
+    r"(?:bạn trai|ban trai|bạn gái|ban gai|bạn thân|ban than|bạn cùng (?:phòng|lớp|nhà)|ban cung (?:phong|lop|nha)|"
+    r"bạn học|ban hoc|đồng nghiệp|dong nghiep|hàng xóm|hang xom|người yêu|nguoi yeu|ghệ|ghe|bồ|sếp|sep) " + _MINE +
+    # …and only when what follows is about their body: "đồng nghiệp em ồn quá" is the speaker's own headache
+    r"(?=(?: (?!(?:xong|nên|nen|rồi|roi|tôi|toi|tui|mình|minh|em)\b)\w+){0,2}? (?:bị|bi|đang|dang|đau|dau|nhức|nhuc|sốt|sot|ho|ói|oi|mệt|met|chóng|chong|khó|kho|nóng|nong|"
+    r"ngất|xỉu|thì|cũng)\b)|"
+    # children called by nickname or age: "cu Bi nhà em", "bé 2 tuổi nhà em", "thằng nhỏ 5 tuổi"
+    r"(?:thằng|thang|đứa|dua|cu|bé|be|cháu|chau)(?: (?!không|khong|chưa|chua)\w+){0,2}?(?: \d+ (?:tuổi|tuoi|tháng|thang))? "
+    r"(?:nhà|nha) (?:tôi|toi|tui|mình|minh|em|anh|chị|chi)\b|"
+    r"(?:thằng|thang|đứa|dua) (?:nhỏ|nho|lớn|lon|út|ut|con|bé|cu)\b"
+)
 OTHER_PERSON = re.compile(
     r"\b(?:(?:me|ma|cha|bo|ba|bà|con|ban|anh|chi|em|vo|chong|ong|chu|bac|cô|anh nha|chi nha|"
     r"ong noi|ong ngoai|bà noi|bà ngoai|em gai|anh trai) (?:cua )?(?:toi|tui|minh|em)|"
-    r"(?:bé|be|cháu|chau|thằng (?:bé|cu|nhỏ)) (?:nhà|nha) (?:tôi|toi|tui|mình|minh|em)|"
-    r"(?:ong|ba|bà|chong|vo) (?:xa|nha) (?:toi|tui|minh|em)|(?:con|thang|chau) be|nguoi nha|anh ay|(?:co|cô) ay|ong ay|ba ay|bà ay|benh nhan|bả|ổng|ảnh(?! huong\b))\b"
+    r"(?:bé|be|cháu|chau|thằng (?:bé|cu|nhỏ)) (?:nhà|nha) (?:tôi|toi|tui|mình|minh|em)|" + _KINSHIP + "|"
+    r"(?:ong|ba|bà|chong|vo) (?:xa|nha) (?:toi|tui|minh|em)|(?:con|thang|chau) be|nguoi nha|anh ay|(?:co|cô) ay|ong ay|ba ay|bà ay|benh nhan|bả(?! vai)|ổng|ảnh(?! huong\b))\b"
 )
 DISTANT_HISTORY = r"\b(?:truoc day|truoc kia|hoi (?:truoc|do)|nam ngoai|da tung)\b"
 CURRENT_SHIFT = r"(?<!bao )(?<!toi )(?<!den )(?<!bay )(?<!nay )(?<!moi )(?<!\d )\bgio(?=\s+\w)"
 SELF_AT_START = re.compile(
-    r"^\s*(?:(?:con|rieng|nhung|ma|roi|cho|chu|hien tai|bay gio|gio|ve phan|thuc ra|that ra|thuc te)\s+)*"
+    r"^\s*(?:(?:con|rieng|nhung|ma|roi|cho|chu|hien tai|bay gio|gio|ve phan|thuc ra|that ra|thuc te|nen|xong|lam|khien)\s+)*"
     r"(?:(?:(?:nguc|mui|hong|lung|mat|tai|co|bung|dau) (?:cua )?)?(?:toi|tui|minh|em))\b"
 )
 ASSISTANT_ADDRESS = re.compile(
     r"^(?:(?:vậy|vay|thế|the|rồi|roi)[ ,]+)?theo (?:ý |y )?(?:bạn|ban)\s+"
-    r"(?=(?:em|tôi|toi|tui|mình|minh)\s+(?:có thể|co the|nên|nen)\b)"
+    r"(?=(?:em|tôi|toi|tui|mình|minh)\s+(?:có thể|co the|nên|nen|bị gì|bi gi|bị sao|bi sao|bị bệnh|bi benh|mắc bệnh|mac benh)\b)"
 )
 
 
@@ -540,14 +557,16 @@ def subject_text(text):
     clean = re.sub(r"\b(?:mà|bộ|còn|chứ)\b", ", ", " ".join(unicodedata.normalize("NFC", text).lower().split()))
     clean = ASSISTANT_ADDRESS.sub("", clean)
     clean = re.sub(r"\b(bạn|ban)\s+ch(?:ỉ|i)\s+(?=(?:tôi|toi|tui|mình|minh|em)\b)", r"\1 chi_verb ", clean)
-    names = {"bà", "bả", "cô", "ổng", "ảnh"}
-    return "".join(part if part in names else fold_text(part) for part in re.split(r"(\b(?:bà|bả|cô|ổng|ảnh)\b)", clean))
+    # "tối", "tới", "tội" must not fold into "tôi": "mắt em tối sầm" is not "em tôi", nor is "em tối qua".
+    kept = r"\b(?:bà|bả|cô|ổng|ảnh|tối|tới|tội|tỏi|tơi|tồi)\b"
+    clean = re.sub(r"\btoi(?= (?:qua|hom qua|sam)\b)", "tối", clean)  # the same, typed without marks
+    return "".join(part if re.fullmatch(kept, part) else fold_text(part) for part in re.split(f"({kept})", clean))
 
 
 # Đại từ đầu câu chỉ người vừa nhắc ở lượt trước; chỉ dùng khi lượt đó nói về người khác.
 OTHER_ANAPHOR = re.compile(
     r"^\s*(?:(?:giờ|gio|rồi|roi|mà|còn|nay|hôm nay|tối qua)[ ,]+)*"
-    r"(?:nó|bé|thằng (?:bé|nhỏ)|con (?:bé|nhỏ)|em bé|cháu|bà|ông|ổng|bả|cụ|chị ấy|"
+    r"(?:nó|bé|thằng (?:bé|nhỏ)|con (?:bé|nhỏ)|em bé|cháu|bà|ông|ổng|bả(?! vai)|cụ|chị ấy|"
     r"no(?= (?:bị|bi|lại|lai|còn|cũng|cung)\b))(?!\w)"
 )
 
@@ -567,7 +586,10 @@ def split_subject_views(text, *, follow_up=False):
     others = {}
     active = own
     source = TextView(scoped, tuple((i, i + 1) for i in range(len(text))))
-    boundary = (r"(?<=[.!?;])\s+|(?<=,)(?!\d)\s*|\s+(?=(?:vì|vi|do|bởi vì)\s+(?:má|mẹ|me|ba|bà|vợ|chồng|anh|chị|con)\b)|"
+    boundary = (r"(?<=[.!?;])\s+|(?<=,)(?!\d)\s*|\s+(?=(?:vì|vi|do|bởi vì)\s+(?:má|mẹ|me|ba|bà|vợ|chồng|anh|chị|con|"
+                r"đồng nghiệp|hàng xóm|sếp|bạn|thằng|đứa|bé)\b)|"
+                # "…sếp em la nên em đau đầu": what follows is the speaker again
+                r"\s+(?=(?:nên|làm|khiến|xong)\s+(?:cho\s+)?(?:em|tôi|toi|tui|mình|minh)\b)|"
                 r"\s+(?=(?:còn|riêng|ri[eê]ng|nh[uư]ng|mà|chớ|con rieng)\s+)|"
                 r"\s+(?=(?:v[àa]|trong khi)\s+(?:(?:(?:ngực|mũi|họng|lưng|mắt|tai|cổ|bụng|đầu) (?:của )?)?"
                 r"(?:tôi|toi|tui|mình|minh|em)|má|mẹ|me|ba|bà|vợ|vo|chồng|chong|"
@@ -703,8 +725,15 @@ _PARAPHRASES = (
     ("sore_throat", rf"\bco hong{_ECHO} dau\b"),
     ("chest_pain", rf"\bnguc{_ECHO} (?:dau|tuc|nhoi|that)\b"),
     ("fatigue", r"(?:nguoi|co the|toan than|tay chan)(?: (?:luc nao cung|cu|n0|bi|thay|met))+ ra roi\b"),
+    ("fatigue", r"\b(?:nguoi|toan than|tay chan) ra roi(?= het\b| qua\b| luon\b)"),
+    ("diarrhea", r"\bdi (?:ngoai|cau|ia)\b[^,.;!?]{0,25}\b(?:toan nuoc|nhu nuoc|long bong)\b"),
+    ("diarrhea", r"\bdi (?:ngoai|cau|ia) (?:\d+|mot|hai|ba|bon|nam|may|chuc)(?: (?:hai|ba|bon|nam|may))? (?:lan|ban|cu)\b"),
+    ("abdominal_pain", r"\bbung\b[^,.;!?]{0,25}\bquan (?:tung (?:hoi|con)|len)\b"),
     ("sore_throat", r"\bco hong(?: (?:em|toi|tui|minh|con|cu|n0|thi))* rat (?:nhu|qua)\b"),
-    ("burning_urination", r"\b(?:di|khi|luc|moi lan) (?:tieu|dai)(?! chay)\b[^,.;!?]{0,20}\b(?:xot|buot|nhu kim cham)\b"),
+    ("burning_urination", r"\b(?:di|khi|luc|moi lan) (?:tieu|dai)(?! chay| tien)\b[^,.;!?]{0,20}\b(?:xot|buot|rat|gat|nhu kim cham)\b"),
+    ("nausea", r"\bthay lom lom\b|\blom lom (?:trong |o )?(?:cuong |co )?(?:hong|mieng|nguoi|bung)\b"),
+    ("chills", r"\bon on gai gai\b|\bgai gai lanh\b|\bnguoi (?:cu )?on (?:on|lanh)\b"),
+    ("shortness_of_breath", r"\b(?:tho|nguc)\b[^,.;!?]{0,20}\bkho khe\b"),
     ("frequent_urination", r"\bmac (?:di )?(?:tieu|dai) (?:hoai|lien tuc)\b"),
 )
 
@@ -775,6 +804,9 @@ def _reason_links(view, source):
         surface = original_text(source, view.span(*match.span("connector"))) if source else link
         if surface not in (link, "vì", "tại", "bởi vì", "tại vì"):
             continue
+        # Typed without marks, "thấy vị" / "có vị" is taste, not "because".
+        if surface == link == "vi" and re.search(r"\b(?:thay|co|mat) $", view.text[:match.start()]):
+            continue
         if surface == link:
             # Không cắt qua một cụm trong danh mục khi chữ không dấu có nhiều nghĩa.
             if any(m.start() <= match.start() < m.end()
@@ -802,6 +834,8 @@ _STANDING_LEAD = re.compile(
 _STANDING_TRIGGER = re.compile(rf"\b(?P<motion>(?:khi|luc|moi) {_STANDING_MOTION})\b")
 _HEAD_REPORT = re.compile(r"\bdau(?: (?:cua )?(?:toi|tui|minh|em))?"
                           r"(?: (?:cu|hoi|van|dang|bi|khong|chua|chang)){0,4}\s*$")
+_URINATING = re.compile(r"\b(?:di tieu|di dai|mac tieu|mac dai|tieu (?:lien tuc|nhieu|hoai|lat nhat))\b")
+_EVERY_TIME_STINGS = re.compile(r"\b(?:moi lan|lan nao)(?: di)?(?: la| cung| deu)*(?: bi)? (?:buot|rat)\b")
 _ABDOMINAL_DISCOMFORT = re.compile(r"\bbung(?: (?:toi|tui|minh|em))?"
                                    r"(?: (?:n0|cu|van|hoi|thay|cam thay|lam ram)){0,4} (?:con cao|am ach|kho chiu|tuc)\b|"
                                    r"\b(?:con cao|am ach|kho chiu|tuc) (?:o |trong |vung )?bung\b")
@@ -1070,7 +1104,7 @@ def before_unverified_cause(text):
 
 def _normalize_for_extraction(text: str):
     original = TextView.from_text(text)
-    norm = original.sub(r"\s+", " ").sub(r"([,;.!?])", r" \1 ")
+    norm = original.sub(r"\s+", " ").sub(r"([,;.!?])", r" \1 ").sub(BEGINNING, r"\1")
     for pattern, replacement in _DENIED_BY_DAU:
         norm = norm.sub(pattern, replacement)
     norm = norm.sub(r"(?i)\b(bụng) còn (?=(?:hơi |cứ )?(?:khó chịu|âm ỉ|cồn cào)\b)", r"\1 vẫn ")
@@ -1241,6 +1275,10 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
         if not _UNRESOLVED_DESCRIPTION.search(folded.text):
             for match in _ABDOMINAL_DISCOMFORT.finditer(clause):
                 candidates.append((*match.span(), "abdominal_discomfort", match[0]))
+        # "Đi tiểu liên tục, mỗi lần buốt": the clause that says it stings no longer names the urine.
+        if "burning_urination" not in excluded_terms and _URINATING.search(fold_text(text)):
+            for match in _EVERY_TIME_STINGS.finditer(clause):
+                candidates.append((*match.span(), "burning_urination", match[0]))
         for code, key, pattern in _context_patterns():
             if key in excluded_terms:
                 continue
@@ -1249,8 +1287,10 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                 literal = original_text(text, span)
                 if key in _PARAPHRASE_KEYS and re.search(r"(?<!\w)đâu(?!\w)", literal.lower()):
                     continue  # "đâu" is a negation, not "đau"
-                if code == "eye_redness" and not text.isascii() and re.search(r"(?<!\w)do(?!\w)", literal.lower()):
-                    continue  # "mắt do nhìn máy tính" is a cause, not "mắt đỏ"
+                if code == "neck_pain" and re.search(r"(?<!\w)(?:dấu|cô)(?!\w)", literal.lower()):
+                    continue  # "có dấu hiệu" and "cô đau" (an aunt) fold to the same letters as "cổ đau"
+                if code == "eye_redness" and not text.isascii() and re.search(r"(?<!\w)(?:do|mặt)(?!\w)", literal.lower()):
+                    continue  # "mắt do nhìn máy tính" is a cause and "mặt đỏ" is a flushed face, not "mắt đỏ"
                 if code == "itching" and re.search(r"(?<!\w)ngừa(?!\w)", literal):
                     continue  # "chích ngừa" is a vaccination, not an itch
                 if code == "itching" and span and _itch_elsewhere(original_text(text, (0, view.span(0, len(clause))[1]))):
@@ -1317,7 +1357,12 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             ("blood_in_urine", r"\b(?:tieu|dai) ra (?:mot chut|mot it|chut|it|ti|nhieu) mau\b"),
             ("bloody_stool", r"\b(?:di ngoai|di cau|dai tien)(?: (?:toi|tui|minh|em))? "
                              r"(?:bi |thay )?ra (?:(?:mot chut|mot it|chut|it|ti|nhieu) )?mau\b"),
-            ("flank_pain", r"\b(?:dau|nhuc|nhoi) (?:o |vung )?hong lung\b"),
+            ("flank_pain", r"\b(?:dau|nhuc|nhoi) (?:(?:o|vung|mot ben|hai ben|ca hai ben|ben) ){0,3}hong lung\b"),
+            ("loss_of_taste", r"\b(?:an|uong) (?:(?:gi|cai gi|mon gi) )?(?:cung )?(?:khong|chang|chua) (?:thay|co) vi\b"),
+            ("spinning_movements", r"\b(?:troi dat|nha cua|moi thu)(?: (?:cu|nhu))?(?: dang)? (?:quay|xoay)(?: cuong| tron| mong mong| vong vong)?\b"),
+            ("spinning_movements", r"(?<=chong mat )quay cuong\b|\bxoay mong mong\b"),
+            # Unaccented "dau nhuc co" is muscle ache only when nothing makes "co" read as "có".
+            ("muscle_pain", r"\bdau nhuc co\b(?= *(?:$|[,.;]|(?:tu|va|voi|may|nua|qua|bap|khop|toan than|ca nguoi)\b))"),
             ("fatigue", r"\b(?:thay|toi|tui|minh|em|nguoi)(?: (?:thay|cam thay|cu|van|dang|rat|hoi|khong|chua)){0,4} (duoi suc)\b"),
             ("dizziness", rf"\bchoang(?=(?: nhe| mot chut)? (?:khi|luc) (?:{_STANDING_MOTION}|{WAKING})\b)"),
             ("shortness_of_breath", r"\b(?:hit )?tho khong (?:da|du hoi)\b"),
@@ -1344,6 +1389,18 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                     rf"\b{WAKING}(?: (?:thi|la|toi|tui|minh|em|thay|cam thay|bi|hoi|rat|khong|chua|chang)){{0,5}}\s*$",
                     lead))):
                 candidates.append((*match.span(), "dizziness", match[0]))
+        # "Nóng lạnh" said of a person is a fever; food, water and weather are not.
+        for match in re.finditer(r"(?:^\s*|\b(?:bi|toi|tui|minh|em|nguoi|be|tuoi|qua|nay|gio|thay|hoi|cu|len con) )(nong lanh)\b"
+                                 r"(?! (?:that thuong|dot ngot|lien tuc|khac nhau|deu duoc))", clause):
+            candidates.append((*match.span(1), "fever", match[1]))
+        for match in re.finditer(r"\b(?:minh may|ca nguoi|toan than|nguoi ngom)(?: (?:cu|thi|bi|thay))? (?:dau|nhuc)\b"
+                                 r"(?! (?:dau|bung|lung|nguc|hong|tai|mat|rang|chan|tay|khop|co|goi|vai)\b)(?: (?:ran|moi|e am|nhu))?", clause):
+            candidates.append((*match.span(), "muscle_pain", match[0]))
+        for match in re.finditer(r"\bom di (?=(?:may|vai|\d+|mot|hai|ba) ?(?:ky|kg|can)\b)", clause):
+            candidates.append((*match.span(), "weight_loss", match[0]))
+        if re.search(r"\bchong mat\b", fold_text(text)):  # "quay cuồng" alone usually means busy
+            for match in re.finditer(r"(?<!ban )(?<!oc )\bquay cuong\b", clause):
+                candidates.append((*match.span(), "spinning_movements", match[0]))
         for match in re.finditer(r"\b(?:lien tuc|thuong xuyen) di tieu\b", clause):
             candidates.append((*match.span(), "frequent_urination", match[0]))
         for match in re.finditer(r"\b(?:va_verb mo hoi|mo hoi (?:(?:cu|lai|van) )?va_verb(?: ra)?)\b", clause):
@@ -1547,7 +1604,10 @@ def _past_mention(prefix, suffix):
     history = DISTANT_HISTORY + rf"|\b(?:tung (?:bi|mac|co|thay)|{_PRIOR_TIME})\b"
     continuing = (rf"\b(?:van|moi hoi sang|tu (?:bua )?(?:{_PRIOR_TIME}|qua|kia|truoc)|"
                   rf"{_PRIOR_TIME} (?:toi|den) (?:bay )?(?:gio|nay)|"
-                  r"(?:hoi sang|hom qua|dem qua|toi qua)\b.*\b(?:lai [a-z ]{0,20}nua|bi lai|tai phat))\b")
+                  r"(?:hoi sang|hom qua|dem qua|toi qua)\b.*\b(?:lai [a-z ]{0,20}nua|bi lai|tai phat))\b"
+                  # "hôm qua giờ", "tối qua thì bắt đầu": said to date the start of something still going on
+                  rf"|\b{_PRIOR_TIME} (?:gio|nay)\b|\b{_PRIOR_TIME}\b[^.!?]{{0,20}}\bbat dau\b"
+                  rf"|\bbat dau\b[^.!?]{{0,20}}\b{_PRIOR_TIME}\b")
     return bool(re.search(history, prefix + " " + suffix) and not re.search(continuing, prefix + " " + suffix))
 
 

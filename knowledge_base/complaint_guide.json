@@ -3,7 +3,7 @@
  "review_status": "PENDING_CLINICAL_REVIEW",
  "checked_on": "2026-12-28",
  "publisher": "NHS, WHO",
- "notes": "Vietnamese paraphrases of the cited pages, written by AI and not reviewed by a clinician. No medication or dose advice.",
+ "notes": "Vietnamese paraphrases of the cited pages, compared with the cited pages; not reviewed by a clinician. No medication or dose advice.",
  "categories": {
   "general": {
    "label": "khó chịu này",
@@ -165,7 +165,7 @@
     "onset",
     "location"
    ],
-   "source": "https://www.nhs.uk/conditions/headaches/",
+   "source": "https://www.nhs.uk/conditions/stroke/symptoms/",
    "screen": "Yếu có xuất hiện đột ngột, ở một bên người, kèm méo miệng hoặc nói khó không?"
   },
   "tremor": {
@@ -332,8 +332,8 @@
   "fever": {
    "label": "sốt",
    "specialty": "phòng khám nội tổng quát hoặc bác sĩ gia đình",
-   "urgent": "cứng cổ, phát ban ấn không mất, sợ ánh sáng, khó đánh thức, lú lẫn, khó thở hoặc co giật",
-   "soon": "sốt không đỡ hoặc nặng lên; trẻ dưới 3 tháng từ 38°C, sốt quá 5 ngày, bỏ ăn, tiểu ít",
+   "urgent": "cứng cổ, phát ban ấn không mất, sợ ánh sáng, khó đánh thức, lú lẫn, khó thở, co giật, hoặc trẻ dưới 3 tháng sốt từ 38°C",
+   "soon": "sốt không đỡ hoặc nặng lên, sốt quá 5 ngày, bỏ ăn, tiểu ít",
    "note": "nhiệt độ đo được, sốt từ khi nào, có đi vùng sốt xuất huyết không",
    "fields": [
     "onset",

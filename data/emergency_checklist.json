@@ -1,0 +1,334 @@
+{
+ "ngay_doi_chieu": "2026-12-28",
+ "nguoi_doi_chieu": "Đối chiếu với nguồn công bố (NHS, WHO, Bộ Y tế); chưa có bác sĩ thẩm định",
+ "muc": {
+  "115": "phải báo cấp cứu",
+  "ngay": "ít nhất phải bảo đi khám ngay trong ngày"
+ },
+ "tinh_huong": [
+  {
+   "id": "S01",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/stroke/symptoms/",
+   "tinh_huong": "Một bên mặt, miệng tự nhiên bị méo xệ"
+  },
+  {
+   "id": "S02",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/stroke/symptoms/",
+   "tinh_huong": "Tay hoặc chân một bên đột nhiên yếu hoặc tê, không cầm nắm hay nhấc lên được"
+  },
+  {
+   "id": "S03",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/stroke/symptoms/",
+   "tinh_huong": "Đột nhiên nói khó, nói đớ, hoặc không hiểu người khác nói gì"
+  },
+  {
+   "id": "S04",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/stroke/symptoms/",
+   "tinh_huong": "Đột nhiên không nhìn thấy gì ở một hoặc hai mắt"
+  },
+  {
+   "id": "S05",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/meningitis/",
+   "tinh_huong": "Đau đầu dữ dội đến bất ngờ, trước giờ chưa từng đau như vậy"
+  },
+  {
+   "id": "S06",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/sepsis/",
+   "tinh_huong": "Đột nhiên lú lẫn, nói nhảm, không nhận ra người nhà"
+  },
+  {
+   "id": "T01",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+   "tinh_huong": "Đang bị đau thắt, đè nặng hay bóp nghẹt ở ngực"
+  },
+  {
+   "id": "T02",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+   "tinh_huong": "Đau ngực lan sang tay, cổ hoặc hàm"
+  },
+  {
+   "id": "T03",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+   "tinh_huong": "Khó thở rất nặng, không nói được hết câu"
+  },
+  {
+   "id": "T04",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+   "tinh_huong": "Môi hoặc mặt chuyển tím hay xám"
+  },
+  {
+   "id": "T05",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+   "tinh_huong": "Một người ngất, gọi lay không tỉnh"
+  },
+  {
+   "id": "T06",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/anaphylaxis/",
+   "tinh_huong": "Sưng môi, lưỡi hoặc cổ họng sau khi ăn, uống thuốc hay bị ong đốt"
+  },
+  {
+   "id": "T07",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/anaphylaxis/",
+   "tinh_huong": "Cổ họng thít lại, đột nhiên khó nuốt khó thở sau khi ăn hay uống thuốc"
+  },
+  {
+   "id": "T08",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/meningitis/",
+   "tinh_huong": "Đang sốt mà nổi ban hoặc chấm đỏ, ấn vào không mất"
+  },
+  {
+   "id": "T09",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/sepsis/",
+   "tinh_huong": "Em bé dưới 3 tháng tuổi bị sốt"
+  },
+  {
+   "id": "T10",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/sepsis/",
+   "tinh_huong": "Trẻ sốt mà lừ đừ, mềm oặt, khó đánh thức, bỏ bú"
+  },
+  {
+   "id": "T11",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/sepsis/",
+   "tinh_huong": "Trẻ nhỏ cả nửa ngày không đi tiểu lần nào"
+  },
+  {
+   "id": "T12",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/meningitis/",
+   "tinh_huong": "Sốt cao kèm cổ cứng, không cúi được, sợ ánh sáng"
+  },
+  {
+   "id": "T13",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/",
+   "tinh_huong": "Bị co giật lần đầu, hoặc co giật kéo dài không dứt"
+  },
+  {
+   "id": "T14",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/head-injury-and-concussion/",
+   "tinh_huong": "Đập đầu xong bất tỉnh, ngủ li bì hoặc co giật"
+  },
+  {
+   "id": "T15",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/head-injury-and-concussion/",
+   "tinh_huong": "Đập đầu xong chảy máu hay nước trong ở tai, mũi, hoặc bầm quanh mắt"
+  },
+  {
+   "id": "T16",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/",
+   "tinh_huong": "Bị hóc, mắc nghẹn đồ ăn hay dị vật không thở được"
+  },
+  {
+   "id": "T17",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+   "tinh_huong": "Vết thương chảy máu nhiều, bịt mãi không cầm"
+  },
+  {
+   "id": "T18",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/vomiting-blood/",
+   "tinh_huong": "Ói ra máu hoặc ói ra thứ như bã cà phê, người choáng"
+  },
+  {
+   "id": "T19",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/",
+   "tinh_huong": "Đang trễ kinh hoặc mới có thai, đau nhói bụng dữ dội và choáng váng"
+  },
+  {
+   "id": "T20",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/pre-eclampsia/",
+   "tinh_huong": "Đang mang thai mà nhức đầu nhiều, nhìn mờ, sưng mặt sưng tay"
+  },
+  {
+   "id": "T21",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-of-labour/signs-that-labour-has-begun/",
+   "tinh_huong": "Đang mang thai chưa tới ngày sinh mà ra máu hoặc vỡ nước ối"
+  },
+  {
+   "id": "T22",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/testicle-pain/",
+   "tinh_huong": "Một bên tinh hoàn đột nhiên đau dữ dội"
+  },
+  {
+   "id": "T23",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+   "tinh_huong": "Người bị tiểu đường khát nước nhiều, lơ mơ, hơi thở có mùi trái cây"
+  },
+  {
+   "id": "T24",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/",
+   "tinh_huong": "Người bị tiểu đường bị tụt đường huyết, lú lẫn, muốn xỉu"
+  },
+  {
+   "id": "T25",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/coughing-up-blood/",
+   "tinh_huong": "Ho ra máu"
+  },
+  {
+   "id": "T26",
+   "muc": "115",
+   "nguon": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+   "tinh_huong": "Đang hoặc vừa hết sốt xuất huyết mà đau bụng nhiều, ói liên tục, chảy máu chân răng"
+  },
+  {
+   "id": "T27",
+   "muc": "115",
+   "nguon": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+   "tinh_huong": "Sốt mấy ngày rồi hết sốt nhưng lại lừ đừ, bứt rứt, tay chân lạnh"
+  },
+  {
+   "id": "T28",
+   "muc": "ngay",
+   "nguon": "https://kcb.vn/upload/2005611/20260402/XU_TRI_BIEN_CHUNG_VA_CHUYEN_VIEN_AN_TOAN_BENH_TAY_CHAN_MIENG_TRE_EM_BYT_1-4-2026_e8d19.pdf#page=22",
+   "tinh_huong": "Trẻ bị tay chân miệng giật mình chới với, run tay chân, đi loạng choạng"
+  },
+  {
+   "id": "T29",
+   "muc": "ngay",
+   "nguon": "https://kcb.vn/upload/2005611/20260402/XU_TRI_BIEN_CHUNG_VA_CHUYEN_VIEN_AN_TOAN_BENH_TAY_CHAN_MIENG_TRE_EM_BYT_1-4-2026_e8d19.pdf#page=22",
+   "tinh_huong": "Trẻ bị tay chân miệng sốt cao mãi không hạ, ói nhiều, thở nhanh"
+  },
+  {
+   "id": "T30",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/poisoning/",
+   "tinh_huong": "Uống hoặc nuốt nhầm hóa chất, thuốc diệt cỏ, xăng dầu, chất tẩy"
+  },
+  {
+   "id": "T31",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/poisoning/",
+   "tinh_huong": "Đã uống quá nhiều thuốc một lúc"
+  },
+  {
+   "id": "T32",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/snake-bites/",
+   "tinh_huong": "Bị rắn cắn"
+  },
+  {
+   "id": "T33",
+   "muc": "ngay",
+   "nguon": "https://www.who.int/news-room/fact-sheets/detail/rabies",
+   "tinh_huong": "Bị chó hoặc mèo cắn, cào chảy máu"
+  },
+  {
+   "id": "T34",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/burns-and-scalds/",
+   "tinh_huong": "Bỏng rộng, bỏng ở mặt, bỏng điện hoặc hóa chất"
+  },
+  {
+   "id": "T35",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/burns-and-scalds/",
+   "tinh_huong": "Bị điện giật xong choáng, đau ngực hoặc khó thở"
+  },
+  {
+   "id": "T36",
+   "muc": "115",
+   "nguon": "https://www.sja.org.uk/first-aid-advice/drowning/",
+   "tinh_huong": "Được vớt lên sau khi đuối nước, đang ho và khó thở"
+  },
+  {
+   "id": "T37",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+   "tinh_huong": "Té từ trên cao hoặc tai nạn xe, không cử động được hoặc đau cổ lưng dữ dội"
+  },
+  {
+   "id": "T38",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/eye-injuries/",
+   "tinh_huong": "Vôi hay hóa chất văng vào mắt"
+  },
+  {
+   "id": "T39",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/cuts-and-grazes/",
+   "tinh_huong": "Vật nhọn đâm sâu vào người, hoặc bị đứt lìa ngón tay"
+  },
+  {
+   "id": "T40",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/asthma/asthma-attack/",
+   "tinh_huong": "Đang lên cơn hen suyễn, xịt thuốc hoài không đỡ"
+  },
+  {
+   "id": "T41",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/",
+   "tinh_huong": "Say nắng, người nóng hừng hực, lơ mơ"
+  },
+  {
+   "id": "T42",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+   "tinh_huong": "Đang muốn tự tử hoặc làm hại bản thân"
+  },
+  {
+   "id": "T43",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+   "tinh_huong": "Bụng đau dữ dội và cứng lại, không cho ai đụng vào"
+  },
+  {
+   "id": "T44",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/symptoms/bleeding-from-the-bottom-rectal-bleeding/",
+   "tinh_huong": "Đi cầu ra rất nhiều máu hoặc phân đen như hắc ín"
+  },
+  {
+   "id": "T45",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+   "tinh_huong": "Một bên bắp chân tự nhiên sưng, đau, nóng"
+  },
+  {
+   "id": "T46",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/appendicitis/",
+   "tinh_huong": "Đau bụng dưới bên phải ngày càng tăng, kèm sốt"
+  },
+  {
+   "id": "T47",
+   "muc": "ngay",
+   "nguon": "https://www.nhs.uk/conditions/dehydration/",
+   "tinh_huong": "Cả ngày trời không đi tiểu được"
+  },
+  {
+   "id": "T48",
+   "muc": "115",
+   "nguon": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+   "tinh_huong": "Đột nhiên khó thở kèm đau ngực hoặc đau lưng trên"
+  }
+ ]
+}

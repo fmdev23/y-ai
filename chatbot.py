@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+import answers
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic
@@ -155,6 +156,8 @@ def assess_case(conv, *, corroborate=True):
 
 def detail_duration(text):
     """Keep ranges and colloquial units intact in answers about onset."""
+    # "Đau nhất từ trước tới giờ" compares; it does not date the start.
+    text = re.sub(r"(?i)\b(?:từ|tu) (?:trước|truoc|đó|do) (?:đến|den|tới|toi) (?:giờ|gio|nay)\b", " ", text)
     since_event = re.search(
         r"\b(?:(?:từ|tu) (?:lúc|luc) [^\W_][\w ]{0,40}?|"
         r"(?<!từ )(?<!tu )(?:(?:hôm|hom|bữa|bua) (?:qua|trước|truoc|kia)|(?:tối|toi) qua|hồi sáng|hoi sang)) "
@@ -1222,7 +1225,7 @@ def question_for_partial_match(conv, asked):
     for rule in guidance_data()["assessment_rules"]:
         required = set(rule["required"])
         covered = required & present
-        if (rule.get("priority") or not covered or present.intersection(rule.get("exclude", ()))
+        if (rule.get("priority") or rule.get("no_prompt") or not covered or present.intersection(rule.get("exclude", ()))
                 or (rule.get("profile_any") and not _profile_matches(conv["profile"], rule["profile_any"]))):
             continue
         missing = required - present
@@ -1405,7 +1408,7 @@ def remember(conv, user, reply):
     return reply
 
 
-def information_reply(text):
+def information_reply(text, conv=None):
     phrase = fold_text(text)
     if SWALLOWING_DIFFICULTY.search(phrase):
         return ("**Khó nuốt (nuốt vướng):** là cảm giác thức ăn, nước uống hoặc nước bọt bị vướng, nghẹn hoặc khó trôi khi nuốt; "
@@ -1422,6 +1425,8 @@ def information_reply(text):
                 "[Nguồn NHS](https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/)")
     if re.search(r"\bhoi (?:ve )?suc khoe\b", phrase):
         return "Bạn muốn tìm hiểu điều gì về sức khỏe? Bạn có thể nói tên chủ đề hoặc hỏi theo cách thường ngày."
+    if answer := answers.reply(text, conv):
+        return answer
     topics=mentioned_topics(text)[:2]
     if not topics:
         return "Phần tài liệu ngoại tuyến của mình chưa có mục đủ rõ cho câu hỏi này. Bạn có thể nói thêm phần bạn muốn tìm hiểu không?"
@@ -1654,7 +1659,7 @@ def temperature_needed(conv):
 def _assessment_reply(conv, inference, intent, text, *, added_signs=()):
     """Render a provisional impression and actions, never a medical probability."""
     if intent=="information":
-        reply = information_reply(text)
+        reply = information_reply(text, conv)
         if inference.get("diagnosis", {}).get("pattern") == "high_measured_temperature":
             return reply + "\n\n" + _assessment_reply(conv, inference, "care", text)
         if inference.get("priority"):
@@ -1737,7 +1742,7 @@ def _assessment_reply(conv, inference, intent, text, *, added_signs=()):
         timing_note = " " + prefix + duration[:1].lower() + duration[1:]
     lines = [acknowledgement + "**" + labels + "**" + timing_note + "."]
     if intent == "assessment" and not complaint_path(conv):
-        lines.append("Các dấu hiệu hiện có chưa đủ để nêu một nguyên nhân cụ thể. "
+        lines.append(answers.possible(present) or "Các dấu hiệu hiện có chưa đủ để nêu một nguyên nhân cụ thể. "
                      "Nếu triệu chứng kéo dài, tăng lên hoặc ảnh hưởng sinh hoạt, bạn nên đi khám và mang theo tóm tắt phiên này.")
     if profile.get("impact"):
         lines.append("Bạn cho biết tình trạng này " + impact_phrase(profile) + ".")

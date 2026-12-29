@@ -14,6 +14,8 @@ API_ORIGINS = {
     "groq": ("api.groq.com", "/openai/v1"),
     "openrouter": ("openrouter.ai", "/api/v1"),
     "tokenrouter": ("api.tokenrouter.com", "/v1"),
+    "mistral": ("api.mistral.ai", "/v1"),
+    "nvidia": ("integrate.api.nvidia.com", "/v1"),
     "github": ("api.github.com", ""),
     "cloudflare": ("api.cloudflare.com", "/client/v4"),
 }
