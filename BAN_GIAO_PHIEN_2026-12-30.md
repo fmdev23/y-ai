@@ -11,13 +11,13 @@ Tệp này thay cho `BAN_GIAO_PHIEN_2026-12-29.md` và ưu tiên hơn `CLAUDE.md
 1. **Đóng tính năng.** Từ giờ chỉ sửa lỗi lộ ra khi tập demo, sửa lỗi nào chạy lại đủ cổng kiểm đó.
 2. **Phần mềm chưa hết lỗi.** Riêng ngày 30/12 lượt rà lại còn tìm thêm gần 30 lỗi (L-509 đến L-537), có nhiều lỗi P1. Mỗi lượt chat thử mới ngoài kịch bản vẫn lộ thêm lỗi, kể cả sau khi các cổng kiểm tự động đã đạt. Chat tự do sẽ còn chỗ hiểu sai, nhất là khi model miễn phí hết lượt. Quyển phải viết đúng như vậy.
 3. **Chưa đạt, không được viết là đạt:** bác sĩ thẩm định nội dung y khoa; thử với người dùng thật; người rà soát dữ liệu thứ hai.
-4. **Phải hỏi giảng viên hướng dẫn trước khi viết nhiều** (mục 7). Lớn nhất là số trang: kế hoạch của trường ghi khoảng **30–50 trang**, còn bạn muốn **từ 70 trang**.
+4. **Hỏi giảng viên hướng dẫn các mục ở mục 7.** Số trang đã chốt: không quy định, trên 50 hoặc trên 70 trang đều được (người dùng xác nhận 30/12).
 
 ## 2. Trạng thái kho
 
-- Nhánh `main`, HEAD `8135504`. Đi trước `origin` 3 commit (`0082afa`, `bf3c3ab`, `8135504`), **chưa push**.
-- **Đợt 24, 25, 26 chưa commit** (xem `git status`): gồm tệp mới `dialogue.py`, `data/everyday_sentences.jsonl`, `data/mood_risk_sentences.jsonl`, `tests/test_dialogue.py`, `tests/test_general_rules.py`. Muốn commit phải hỏi người dùng.
-- `origin` trỏ tới `fmdev23/Medical_ExpertSystem`, còn `CLAUDE.md` ghi `fmdev23/y-ai`. Người dùng cần xác nhận trước khi push.
+- Nhánh `main`, HEAD `2ba4b59` (“followup”): người dùng đã commit đợt 24–26 và push ngày 30/12, khớp với `origin/main`.
+- Sau đó chỉ có tài liệu này (và ghi chú trạng thái) được cập nhật, chưa commit. Muốn commit phải hỏi người dùng.
+- `origin` trỏ tới `fmdev23/Medical_ExpertSystem`, còn `CLAUDE.md` ghi `fmdev23/y-ai`.
 
 ## 3. Việc đã làm ở phiên này
 
@@ -91,7 +91,7 @@ Lô 5 đã được xem khi sửa L-528, nên **không còn là bộ chưa thấ
 
 | Ngày | Việc |
 |---|---|
-| 31/12 (T5) | Hỏi giảng viên (mục 7). Quyết commit. Chốt đề cương chương mục |
+| 31/12 (T5) | Hỏi giảng viên (mục 7). Chốt đề cương chương mục |
 | 31/12 – 01/01 | Chương 2 và 3; vẽ sơ đồ kiến trúc, CSDL, ca sử dụng; chụp ảnh giao diện mới |
 | 02/01 (T7) | Chương 1, 4, kết luận; phụ lục; xuất Word theo QĐ 309 |
 | 03/01 (CN) | Rà số liệu với bằng chứng, tập demo trên đúng máy sẽ dùng, đóng gói CD |
@@ -99,11 +99,13 @@ Lô 5 đã được xem khi sửa L-528, nên **không còn là bộ chưa thấ
 Mỗi ngày dành khoảng 30 phút chat thử như người bệnh thật, bằng câu mới; lỗi nặng thì sửa ngay, chạy lại đủ cổng kiểm.
 | 04–10/01 | Nộp |
 
+**Model miễn phí:** ngày 30/12 có Gemini, Groq, NVIDIA trả lời được; hai cổng TokenRouter và OpenRouter báo hết hạn mức. Kiểm lại trước demo bằng `.\.venv\Scripts\python.exe -B -X utf8 artifacts\phase_19\kiem_khoa.py`. Không tạo nhiều tài khoản Groq: chính sách của Groq cấm.
+
 **Tập demo:** chạy `python app.py`, mở cổng 10000. Thử trước đúng ngày (model miễn phí có hạn lượt). Cảnh báo cấp cứu được giữ suốt phiên: mỗi kịch bản demo nên mở phiên mới. Chuẩn bị sẵn phương án tắt mạng: app vẫn chạy nhưng hiểu kém hơn.
 
 ## 7. Cần người dùng cung cấp hoặc hỏi giảng viên
 
-1. **Số trang:** 30–50 (kế hoạch KH 112) hay từ 70?
+1. ~~Số trang~~: đã chốt, không quy định; viết cụ thể, trên 50 hoặc 70 trang là bình thường.
 2. **Tên đề tài** đã được duyệt. Các phương án trong tài liệu: `docs/De_cuong_dinh_huong_AI_ML_DL.docx`, `docs/KE_HOACH_C.md`. Lưu ý chữ “chẩn đoán phân biệt” mạnh hơn khả năng thật.
 3. Giảng viên có đòi **deep learning** không (lời dặn: “tập trung làm về AI, ML, DL”).
 4. Họ tên, MSSV, mã ngành, tên giảng viên hướng dẫn.
@@ -142,7 +144,7 @@ Tiếp quản dự án Y-AI tại D:\NCTU\AI\medical_expert_system để viết 
 Kiểm git status và đối chiếu với mã thật; thay đổi chưa commit phải giữ nguyên.
 Phần mềm đã đóng tính năng: không thêm chức năng, chỉ sửa lỗi khi tôi báo, và sửa xong phải chạy lại đủ cổng kiểm.
 Mọi con số trong quyển phải có tệp bằng chứng theo mục 4 của bản bàn giao; không viết điều chưa đạt thành đã đạt.
-Trước khi viết, hỏi tôi các mục còn thiếu ở mục 7 (số trang, tên đề tài, giảng viên, thông tin sinh viên).
+Trước khi viết, hỏi tôi các mục còn thiếu ở mục 7 (tên đề tài, giảng viên, thông tin sinh viên).
 Quy tắc: trả lời tiếng Việt; không tự commit hay push; không mở .env; không nhắc Mistral; không xoá dữ liệu, model, log, artifacts; không ghi rằng AI hay bác sĩ đã duyệt nội dung y khoa.
 Sau khi đọc xong, báo ngắn trạng thái và chờ tôi dán lời nhắc viết báo cáo.
 ```

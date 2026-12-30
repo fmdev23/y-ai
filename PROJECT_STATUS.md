@@ -1,7 +1,7 @@
 # Trạng thái dự án Y-AI (tệp trạng thái hiện hành)
 
 Cập nhật: 30/12/2026. Workspace `D:\NCTU\AI\medical_expert_system`, nhánh `main`, HEAD `8135504` (chưa push).
-**Đợt rà toàn bộ 30/12 (chưa commit, mới nhất):** phần mềm đóng tính năng, chuyển sang viết quyển (đọc `BAN_GIAO_PHIEN_2026-12-30.md`); sửa L-509 đến L-537; unit 743/743; hồi quy và Chrome đợt 120; lô 5 tắt model luật 73/178, luật hoặc hỏi lại 137/178 (149/178 ngày 29/12 không còn đúng). Chi tiết ở `NHAT_KY_2026-12-28.md`, đợt 26.
+**Đợt rà toàn bộ 30/12 (commit `2ba4b59`, đã push, mới nhất):** phần mềm đóng tính năng, chuyển sang viết quyển (đọc `BAN_GIAO_PHIEN_2026-12-30.md`); sửa L-509 đến L-537; unit 743/743; hồi quy và Chrome đợt 120; lô 5 tắt model luật 73/178, luật hoặc hỏi lại 137/178 (149/178 ngày 29/12 không còn đúng). Chi tiết ở `NHAT_KY_2026-12-28.md`, đợt 26.
 **Đợt hiểu cả cuộc hội thoại 30/12 (chưa commit):** thêm `dialogue.py` (model đọc câu cùng hồ sơ và câu vừa hỏi, mã kiểm lại rồi mới ghi); sửa L-479 đến L-508; unit 714/714. Bộ câu mới `hoi_thoai_4` lần đầu 23/25 (bộ chấm dễ dãi). Còn phụ thuộc model miễn phí hay hết lượt. Chi tiết ở `NHAT_KY_2026-12-28.md` mục Đợt 25.
 
 **Đợt đo câu chưa từng thấy 30/12 (chưa commit):** sửa L-463 đến L-477 bằng quy tắc chung và hai bộ phân loại học từ dữ liệu. Năm bộ câu mới, chạy lần đầu: tắt model đạt 59–79%, bật model đạt 76–81% số lượt. Đơn vị 694/694; kịch bản tắt model 155/157; trích xuất 103/104; ngữ cảnh 114/115 và 96/100; nhận định 36/36 và 55/60; hồi quy và Chrome ở `artifacts/phase_17/hoi-quy-112.txt`. Còn mở: L-462, L-478. Chi tiết ở `NHAT_KY_2026-12-28.md`, đợt 24.
