@@ -98,12 +98,13 @@ def _find(tokens, entries):
 
 
 BODY = _compile({
-    "head": "đầu|trán|thái dương|đỉnh đầu|nửa đầu",
+    "head": "đầu|đầu óc|trán|thái dương|màng tang|đỉnh đầu|nửa đầu",
     "hair": "tóc|da đầu",
     "eye": "mắt|con mắt|mí mắt|đôi mắt",
     "ear": "tai|lỗ tai|vành tai",
     "nose": "mũi|lỗ mũi",
-    "mouth": "miệng|môi|lưỡi|khoé miệng|khóe miệng",
+    "mouth": "miệng|mồm|môi|lưỡi|khoé miệng|khóe miệng",
+    "wound": "vết mổ|vết thương|vết cắt|vết khâu|vết may|vết rạch|vết trầy|vết đứt|chỗ mổ|chỗ may|chỗ khâu",
     "tooth": "răng|răng khôn|răng cấm|răng hàm|hàm răng|chân răng|răng cửa|lợi|nướu",
     "jaw": "hàm|quai hàm|má|gò má",
     "throat": "họng|cổ họng|cuống họng|amidan|amiđan",
@@ -121,7 +122,7 @@ BODY = _compile({
     "genital_f": "âm đạo|âm hộ",
     "genital_m": "tinh hoàn|bìu|dương vật",
     "arm": "tay|cánh tay|bắp tay|cẳng tay|bàn tay|ngón tay|cổ tay|khuỷu tay|cùi chỏ|đầu ngón tay",
-    "leg": "chân|đùi|bắp chân|bắp chuối|cẳng chân|bàn chân|ngón chân|gót chân|cổ chân|mắt cá chân|mắt cá|gót",
+    "leg": "chân|đùi|bắp chân|bắp chuối|cẳng chân|cẳng|giò|cặp giò|bàn chân|ngón chân|gót chân|cổ chân|mắt cá chân|mắt cá|gót",
     "knee": "đầu gối|gối|khớp gối",
     "joint": "khớp|các khớp|xương khớp|xương|khớp tay|khớp chân",
     "muscle": "cơ|bắp thịt|bắp cơ",
@@ -133,14 +134,14 @@ BODY = _compile({
 SENSE = _compile({
     "ache": "đau|đau nhức|nhức|đau nhói|nhói|đau âm ỉ|âm ỉ|ê ẩm|kêu lụp cụp|kêu lục cục|kêu rắc|kêu lạo xạo|kêu lắc rắc|đau quặn|quặn|buốt|ê buốt|đau buốt|đau rát|ê|nhức nhối|thốn",
     "sore": "mỏi|nhức mỏi|đau mỏi|rã rời",
-    "numb": "tê|tê rần|tê bì|tê tê|châm chích|kiến bò|mất cảm giác",
+    "numb": "tê|tê rần|tê rần rần|tê râm ran|tê cứng|tê bì|tê tê|châm chích|kiến bò|mất cảm giác",
     "itch": "ngứa|ngứa ngáy",
-    "swell": "sưng|sưng phù|phù|sưng to|sưng tấy",
+    "swell": "sưng|sưng phù|sưng vù|sưng húp|phù|phù nề|húp|húp híp|sưng to|sưng tấy|ấn lõm|ấn vô lõm|ấn vào lõm",
     "burn": "rát|bỏng rát|nóng rát|cay xè|cay",
     "red": "đỏ|đỏ ngầu|đỏ hoe|đỏ tấy",
     "lump": "nổi cục|cục u|nổi u|nổi hạch|hạch|nổi mụn|mọc mụn|mụn|nổi mẩn|mẩn đỏ|nổi đốm|nổi ban|phát ban|nổi hột|nổi|mọc",
     "bleed": "chảy máu|ra máu|rỉ máu",
-    "discharge": "chảy mủ|chảy nước|chảy dịch|ra mủ|ra dịch|đổ ghèn|ghèn|có mủ",
+    "discharge": "chảy mủ|chảy nước|chảy dịch|ra mủ|ra dịch|rỉ nước|rỉ dịch|rỉ mủ|rịn nước|rịn dịch|mưng mủ|đổ ghèn|ghèn|có mủ",
     "weak": "yếu|yếu đi|liệt|bủn rủn",
     "stiff": "cứng|cứng đơ|đơ",
     "tremor": "run|run rẩy|giật|co giật|máy|nháy",
@@ -153,10 +154,12 @@ SENSE = _compile({
     "block": "nghẹt|tắc",
     "smell": "hôi|có mùi",
     "cramp": "chuột rút|vọp bẻ|co rút",
-    "tight": "căng|tức|căng tức|chướng|nặng|đầy|cộm",
+    "tight": "siết|siết chặt|bó chặt|thắt|thắt lại|căng|tức|căng tức|chướng|nặng|đầy|cộm",
     "cold": "lạnh|lạnh ngắt|lạnh toát",
     "hot": "nóng|nóng ran|hâm hấp",
-    "peel": "tróc|bong tróc|bong da|nứt nẻ|nứt",
+    "taste": "đắng|đắng nghét|đắng ngắt|nhạt|nhạt nhẽo|lạt|lạt lẽo",
+    "blister": "phồng rộp|rộp|nổi bọng nước|bọng nước|phồng nước",
+    "peel": "tróc|bong tróc|bong|bong da|nứt nẻ|nứt",
 })
 
 # Unaccented, these spellings usually mean something else, so the body part must touch them.
@@ -210,6 +213,8 @@ _FIXED = (
     ("lẹo mắt", "eye", None, "lẹo mắt|mọc lẹo|nổi lẹo|mắt nổi lẹo"),
     ("nổi khối u, cục", "general", None, "khối u|cục u"),
     ("gãy xương", "injury", None, "gãy tay|gãy chân|gãy xương"),
+    ("người hâm hấp nóng", "fever", None, "hâm hấp nóng|nóng hâm hấp|hâm hấp|gây gấy|ngây ngấy|hầm hập"),
+    ("cụp lưng", "back", "back_pain", "cụp lưng|cụp xương sống|trẹo lưng|sụm lưng|trật lưng"),
     ("vẹo cổ", "neck", None, "vẹo cổ|trẹo cổ"),
     ("đàm vướng cổ", "throat", None, "đàm vướng cổ|vướng đàm"),
     ("say tàu xe", "general", None, "say xe|say tàu xe|say sóng|say tàu"),
@@ -222,8 +227,11 @@ _FIXED = (
     ("khó ngủ", "sleep", "restlessness", "khó ngủ|mất ngủ|ngủ không được|ngủ không ngon|ngủ hổng được|trằn trọc|thức trắng|trắng đêm"),
     ("khó thở", "breath", "shortness_of_breath", "khó thở|hụt hơi|thở mệt|ngộp thở"),
     ("đau bụng kinh", "menstrual", "abdominal_pain", "đau bụng kinh|đau bụng khi hành kinh|hành kinh đau"),
-    ("sút cân", "general", "weight_loss", "sụt cân|sút cân|sụt ký|sụt mấy ký|sụt mấy kg|giảm cân không rõ|ốm đi|gầy đi"),
-    ("khát nước", "general", None, "khát nước|khát hoài|uống nước hoài"),
+    ("sút cân", "general", "weight_loss", "mất ký|mất mấy ký|mất vài ký|mất hai ký|mất ba ký|mất bốn ký|mất năm ký|mất mấy kg|sụt cân|sút cân|sụt ký|sụt mấy ký|sụt mấy kg|giảm cân không rõ|ốm đi|gầy đi"),
+    ("mau no", "gi", None, "no ngang|mau no|nhanh no|ăn chút là no|ăn xíu là no|ăn vài miếng là no"),
+    ("rụng tóc", "hair", None, "tóc rụng|rụng tóc|tóc vướng|tóc ra đầy|tóc rơi"),
+    ("bật ngón tay", "joint", None, "ngón tay bật|bật ngón|ngón tay lò xo|ngón tay cò súng|kẹt ngón"),
+    ("khát nước", "general", None, "khát nước|khát hoài|uống nước hoài|lúc nào cũng khát|khi nào cũng khát|cứ khát|hay khát|khát khô|khát cháy"),
     ("đổ mồ hôi", "general", "sweating", "đổ mồ hôi|ra mồ hôi|vã mồ hôi|mồ hôi trộm"),
     ("không đi, cử động được", "injury", None,
      "đi không được|không đi được|đi hổng được|đứng không được|không đứng được|không cử động được|cử động không được"),
@@ -234,12 +242,12 @@ _FIXED = (
     ("nước tiểu đổi màu", "urine", None,
      "nước tiểu màu hồng|nước tiểu màu đỏ|nước tiểu đỏ|nước tiểu hồng|nước tiểu màu nâu|tiểu ra màu đỏ|đái ra máu"),
     ("tim đập bất thường", "chest", "palpitations",
-     "tim đập lạc nhịp|tim đập không đều|tim đập nhanh|tim đập mạnh|hồi hộp|đánh trống ngực|hụt nhịp"),
+     "tim đập muốn|tim đập thình thịch|tim đập dồn|tim đập loạn|tim đập liên hồi|tim đập bình bịch|tim đập lạc nhịp|tim đập không đều|tim đập nhanh|tim đập mạnh|hồi hộp|đánh trống ngực|hụt nhịp"),
     ("hay khóc", "mind", None, "khóc hoài|hay khóc|khóc suốt"),
     ("người rã rời", "general", None, "rã rời"),
-    ("sôi bụng", "gi", None, "sôi bụng|bụng sôi|sôi ùng ục|sôi ọc ọc"),
+    ("sôi bụng", "gi", None, "óc ách|ọc ạch|bụng kêu|sôi bụng|bụng sôi|sôi ùng ục|sôi ọc ọc"),
     ("tiểu xót", "urine", None, "tiểu là nó xót|tiểu là xót|tiểu bị xót|tiểu xót"),
-    ("tiểu đêm", "urine", "frequent_urination", "tiểu đêm|đi tiểu đêm|đái đêm"),
+    ("tiểu đêm", "urine", "frequent_urination", "tiểu đêm|đi tiểu đêm|đái đêm|dậy đi tiểu|dậy tiểu|dậy đi đái|thức dậy đi tiểu"),
     ("táo bón", "gi", "constipation", "mới đi cầu một lần|ngày mới được một lần|ngày mới đi một lần|ngày mới đi được|đi cầu khó|khó đi cầu|đi ngoài khó"),
 )
 FIXED = _compile({str(index): row[3] for index, row in enumerate(_FIXED)})
@@ -259,7 +267,7 @@ _PART_KIND = {"head": "head", "hair": "hair", "eye": "eye", "ear": "ear", "nose"
               "tooth": "tooth", "jaw": "general", "throat": "throat", "neck": "neck", "shoulder": "shoulder",
               "chest": "chest", "breast": "breast", "heart": "chest", "back": "back", "abdomen": "abdomen",
               "flank": "back", "groin": "general", "anus": "anus", "genital": "genital", "genital_f": "genital_f",
-              "genital_m": "genital_m", "arm": "joint", "leg": "joint", "knee": "knee", "joint": "joint",
+              "genital_m": "genital_m", "wound": "wound", "arm": "joint", "leg": "joint", "knee": "knee", "joint": "joint",
               "muscle": "joint", "skin": "skin", "nail": "skin", "face": "general"}
 # The sensation can matter more than the place when choosing what to advise.
 _SENSE_KIND = {"numb": "numbness", "weak": "weakness", "tremor": "tremor", "swell": "swelling", "cramp": "cramp",
@@ -280,18 +288,18 @@ CODE_KIND = {
     "ulcers_on_tongue": "mouth", "swollen_lymph": "general", "sweating": "general", "weight_loss": "general",
 }
 
-_PLACE_FIRST = {"genital", "genital_f", "genital_m", "anus", "breast", "eye", "ear", "mouth", "tooth", "throat", "chest", "knee"}
+_PLACE_FIRST = {"wound", "genital", "genital_f", "genital_m", "anus", "breast", "eye", "ear", "mouth", "tooth", "throat", "chest", "knee"}
 # What is seen or felt on the skin goes to the skin doctor even when it sits on a hand or a leg (L-327). On the neck
 # "khô cổ", "ngứa cổ", "rát cổ" speak of the throat, so only marks seen from outside count there.
-_SKIN_SENSES = {"peel", "dry", "itch", "lump", "red", "burn", "ulcer"}
+_SKIN_SENSES = {"blister", "peel", "dry", "itch", "lump", "red", "burn", "ulcer"}
 _SKIN_PARTS = {"arm", "leg", "face", "shoulder", "back", "jaw", "groin"}
 _NECK_MARKS = {"peel", "lump", "red"}
 _AFTER_SENSE = {"cái", "cai", "ở", "trong", "vùng", "chỗ", "hai", "cả", "mấy", "bên", "ngay", "phần", "nguyên", "khắp",
-                "trái", "phải", "mé", "phía", "quanh", "con", "hết", "hết cả", "luôn", "mỏi"}
+                "trái", "phải", "mé", "phía", "quanh", "sau", "trước", "trên", "dưới", "giữa", "gần", "cạnh", "con", "hết", "hết cả", "luôn", "mỏi"}
 _BEFORE_SENSE = set("""nghe bị hay cứ đang thấy cảm giác nó thì cũng hơi rất lại hai bên trái phải trên dưới của tôi tui mình em con
 cháu bác chú cô anh chị dạo này nay thường xuyên luôn bỗng nhiên tự dưng khá lắm quá không chưa chẳng hết đỡ có là sau
 trước bữa hôm giờ đó á nè và với vẫn còn mới vừa bắt đầu lúc càng ngày nhiều ít cả mấy khá nghe như ra cái chỗ vùng ngoài
-trong phía sáng tối đêm chiều trưa khi ngủ dậy hết""".split())
+trong phía ai hắn sáng tối đêm chiều trưa khi ngủ dậy hết""".split())
 _COUNTED = {"bua", "ngay", "hom", "tuan", "thang", "nam", "lan", "gio", "phut", "tieng", "dem", "nay", "cai", "cho"}
 _NEGATIONS = {"không", "chưa", "chẳng", "chả", "đâu"}
 # "Không còn đau" keeps its "còn": there it is not a contrast.
@@ -337,6 +345,8 @@ def _pair(tokens, sense, bodies, senses):
                 for i, t in enumerate(gap))
         else:
             continue
+        if tokens[sense.first].raw in {"đầy", "chướng"} and body.key not in {"abdomen", "chest", "ear"}:
+            continue  # "tóc vướng đầy tay" is a handful
         if not allowed or bare and gap or tokens[sense.first].raw == "máy" and tokens[body.first].raw == "người":
             continue
         score = (len(gap), 0 if body.first >= sense.last else 1)
@@ -466,9 +476,21 @@ def findings(message, tokens):
                  and (b.last <= sense.first or b.first >= sense.last) and not covered & set(range(b.first, b.last))]
         body = _pair(tokens, sense, local, senses)
         if body is None:
-            continue
-        first, last = min(sense.first, body.first), max(sense.last, body.last)
-        state = _state(message, tokens, clause, first, last)
+            # "Chỉ đau ít thôi, ở cổ tay": the place comes in the next clause, led by "ở".
+            after = next((span for span in clauses if span[0] >= clause[1]), None)
+            body = next((b for b in bodies if after and tokens[after[0]].raw in {"ở", "ngay", "tại", "chỗ"}
+                         and b.first - after[0] <= 3 and b.last <= after[1]), None) if not local else None
+            if body is None:
+                continue
+            state = _state(message, tokens, clause, sense.first, sense.last)
+            # "Không phải là không đau" is a pain.
+            lead = " ".join(t.bare for t in tokens[clauses[0][0]:sense.first])
+            if state == "absent" and re.search(r"\bkhong phai (?:la )?khong$", lead):
+                state = "present"
+            first, last = min(sense.first, body.first), max(sense.last, body.last)
+        else:
+            first, last = min(sense.first, body.first), max(sense.last, body.last)
+            state = _state(message, tokens, clause, first, last)
         if state is None:
             continue
         end = body.last
@@ -503,7 +525,7 @@ def findings(message, tokens):
     return list(unique.values())
 
 
-_NUMBER = r"(?:\d{1,3}|một|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa|cả|một vài|hai ba|ba bốn|đôi)"
+_NUMBER = r"(?:\d{1,3}|(?:một|hai|ba|bốn|năm|sáu|bảy|tám) (?:hai|ba|bốn|năm|sáu|bảy|tám|chín)(?= (?:phút|giờ|tiếng|ngày|hôm|bữa|tuần|tháng|năm|đêm))|một|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa|cả|một vài|hai ba|ba bốn|đôi)"
 _UNIT = r"(?:phút|giờ|tiếng|ngày|hôm|bữa|tuần|tháng|năm|đêm)"
 _MOMENT = (r"(?:hôm qua|hôm kia|hôm bữa|tối qua|tối hôm qua|đêm qua|sáng nay|sáng sớm|trưa nay|chiều nay|tối nay|hôm nay|"
            r"sáng hôm qua|chiều hôm qua|tuần trước|tuần rồi|tháng trước|tháng rồi|hồi sáng|hồi tối|hồi trưa|hồi chiều|"

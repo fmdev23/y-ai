@@ -152,7 +152,12 @@ _SHAPE = (' Trả JSON đúng dạng: {"act":"…","findings":[{"code":"…","st
           '"danger":[{"kind":"…","who":"self|other","quote":"…"}]}')
 
 
+SHAPES = {}  # short descriptions for callers whose full schema is too long to send as text
+
+
 def _shape_text(schema):
+    if id(schema) in SHAPES:
+        return SHAPES[id(schema)]
     return _SHAPE if schema is _SCHEMA else " JSON theo schema: " + json.dumps(schema, separators=(",", ":"))
 
 
@@ -162,6 +167,9 @@ def literal(message, quote):
         return None
     text = unicodedata.normalize("NFC", message)
     found = re.search(re.escape(unicodedata.normalize("NFC", quote.strip())), text, re.I)
+    # Typed without accents, the model often puts them back in its quote: those are still the patient's words.
+    if not found and text.lower() == fold_text(text):
+        found = re.search(re.escape(fold_text(unicodedata.normalize("NFC", quote.strip()))), text, re.I)
     return message[found.start():found.end()] if found and text == message else (found[0] if found else None)
 
 
@@ -314,6 +322,11 @@ def decode(content, message):
             result["findings"].append({**item, "quote": quote})
         else:
             result["rejected"] += 1
+    # "Ra mồ hôi là ngứa dữ hơn": the sweat is when it itches more, not one more complaint.
+    halves = outcome(message)
+    if halves and re.search(r"\b(?:hon|them)\b", halves[1]) and any(
+            fold_text(row["quote"]) in halves[1] for row in result["findings"]):
+        result["findings"] = [row for row in result["findings"] if fold_text(row["quote"]) not in halves[0]]
     for item in data.get("details", ())[:6]:
         quote = literal(message, item.get("quote"))
         # Repeating the complaint or the whole sentence is not a detail about it.
@@ -391,7 +404,12 @@ def danger_flags(message, found):
             before = fold_text(text[:start])
             sentence = fold_text(re.split(r"[.!?;]", text[:start])[-1] + re.split(r"[.!?;]", text[start:])[0])
             need = _DANGER_NEEDS.get(item["kind"])
-            if need and not need.search(text.lower()) or item["kind"] in {"bleeding", "injury"} and minor_cut(text):
+            # "Muốn xỉu" is still awake: only a faint that happened, or someone who does not answer, is unconsciousness.
+            faint = item["kind"] == "unconscious" and not re.search(
+                r"(?<!muốn )(?<!sắp )(?<!muon )(?<!sap )\b(?:xỉu|ngất|xiu|ngat)\b|tỉnh|tinh|gọi|lay|mê|bất động|phản ứng|biết gì",
+                re.sub(r"\b(?:muốn|sắp|muon|sap) (?:xỉu|ngất|xiu|ngat)\b", " ", text.lower()))
+            if faint and re.search(r"\b(?:muốn|sắp|muon|sap) (?:xỉu|ngất|xiu|ngat)\b", text.lower()) \
+                    or need and not need.search(text.lower()) or item["kind"] in {"bleeding", "injury"} and minor_cut(text):
                 continue
             if not re.search(r"\b(?:neu|gia su)\b", sentence) and not re.search(r"\b(?:khong|chua|chang|het|neu|gia su)(?: (?:bi|co|phai|con))?\s*$", before):
                 (mine if item["who"] == "self" else theirs).add(DANGERS[item["kind"]][0])
@@ -449,7 +467,7 @@ def _request(provider, model, messages, timeout, schema=None, temperature=0):
             return None, None, "connection_error", {}
     body = {"model": model, "temperature": temperature, "messages": messages}
     if provider == "groq":
-        body["max_completion_tokens"] = 800
+        body["max_completion_tokens"] = 800 if schema is _SCHEMA else 1400
         if model.startswith("openai/gpt-oss"):
             body.update(reasoning_effort="low", include_reasoning=False)
         else:
@@ -462,7 +480,7 @@ def _request(provider, model, messages, timeout, schema=None, temperature=0):
     elif provider == "nvidia":  # thinking off, or the answer does not arrive within a chat turn
         body.update(max_tokens=800, chat_template_kwargs={"enable_thinking": False, "thinking": False})
     else:
-        body.update(max_tokens=800)
+        body.update(max_tokens=800 if schema is _SCHEMA else 1400)
     if provider == "groq" and model.startswith("openai/gpt-oss"):
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "yai_intake", "strict": True, "schema": schema}}
     else:
@@ -773,10 +791,36 @@ _SELF_REPORT = re.compile(r"\b(?:bi|dang|toi|tui|minh|em|con|chau)\b")
 _DEGREE = re.compile(r"\bdau (?:vua|nhe|du doi|nhieu|it|am i)\b|\bmuc (?:do )?(?:nhe|vua|nang)\b")
 
 
+_CONDITION = re.compile(r"^(?P<when>(?:\w+ ){1,9}?)(?:thi|la) (?P<then>\w.*)$")
+_STARTS_WITH_TIME = re.compile(
+    r"^(?:(?:chac|cung|da|duoc|khoang|tam|chung|hinh nhu|no|bi|co|dau|tu|hoi|luc|ke|bat|gan|hon|co|moi|vua|a|da|do) )*"
+    r"(?:\d|(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|may|vai|nua|ca|dau|cuoi) (?:nam|thang|tuan|ngay|hom|bua|tieng|gio|phut)|"
+    r"hom|nay|bua|tuan|thang|nam|sang|toi|chieu|trua|dem|gio|ngay|lau|truoc|tet|khi|dot)\b")
+_BEFORE_NOW = re.compile(r"^(?:truoc|hoi truoc|truoc day|truoc kia|hoi nho|hoi xua) (?:\w+ ){0,2}(?:co|tung|da|di|kham|mo|noi soi)\b")
+
+
+def outcome(message):
+    """(what is done, what follows) in "xoa một hồi thì nhả ra"; None when the sentence starts from a time or has no such shape."""
+    text = unicodedata.normalize("NFC", message).lower()
+    if not text.isascii():
+        text = re.sub(r"\b(?:lạ|lá|lả|lã|thi)\b", "x", text)  # typed with accents, only "là" and "thì" join the two halves
+    said = re.sub(r"[^a-z0-9 ]+", " ", fold_text(text)).strip()
+    found = _CONDITION.match(re.sub(r" +", " ", said))
+    if not found or _STARTS_WITH_TIME.match(said) or re.fullmatch(
+            r"(?:(?:cai|con|cho|chuyen|phan|chac|cung|nghi|hinh nhu|co le|vay|no|do|nay|kia|toi|tui|minh|em|thuc ra|that ra) ?)+", found["when"]) \
+            or re.search(r"\bnhat\s*$", found["when"]):  # "nặng nhất là hai bên thái dương" names a place
+        return None
+    return found["when"].strip(), found["then"].strip()
+
+
 def _fits(field, message):
     said = fold_text(message)
     if yes_or_no(message) == "no":
         return False
+    if field == "onset" and re.search(r"\b(?:co|dang|mang) (?:bau|thai)\b", said):
+        return False  # "có bầu 7 tuần" dates the pregnancy
+    if field == "onset" and (outcome(message) or _BEFORE_NOW.match(said.strip())):
+        return False  # what eases it, or an older illness, does not date this one
     if field == "onset":
         # "hơi" (a little) folds to the same letters as "hồi" (back when), so that one is matched with its accent.
         return bool("hồi" in message.lower() or re.search(
@@ -877,6 +921,11 @@ _SIGN_WORDS = re.compile(r"\b(?:co|dung|bi|phai|u|uh|sung|phong|bam|tim|do|nong|
 
 def _model_yes(message, asked, own=""):
     """The model reading "yes" counts only when the sentence speaks of a sign: "leo lầu là nhói" answers nothing."""
+    if yes_or_no(message, asked) == "no" and not screen_reply(message, asked, own)[0]:
+        read = extract_symptoms_with_context(message)
+        # "Ko sốt" after a question about the eye denies something else; its "sốt" is not a yes.
+        if read.get("denied") and not read.get("confirmed"):
+            return False
     mine = set(fold_text(own).split()) - {"khong", "dau"}
     said = " ".join(word for word in fold_text(message).split() if word not in mine)
     return bool(screen_reply(message, asked, own)[0] or yes_or_no(message, asked) == "yes" or _SIGN_WORDS.search(said)
@@ -1052,6 +1101,12 @@ def update_complaints(message, conv, result, *, coded, feeling=False, present=()
             _extend(entry, "more", message.strip(" .!"))
             conv["complaint_question"] = waiting
             return {"changed": True, "target": waiting["index"], "added": {"more": message.strip(" .!")}}
+        # "Ăn vô chút thì đỡ" tells what eases it; it says nothing about the signs asked for, so it can never be a yes.
+        if not told and not denied_signs and not yes_or_no(message, asked) and re.search(
+                r"\b(?:thi|la) (?:(?:thay|cung|no|lai|co|se) ){0,2}(?:do|bot|het|khoi|diu|em|de chiu|khoe)\b(?! (?:chiu noi|thay|biet))", said):
+            _extend(entry, "trigger", message.strip(" .!"))
+            conv["complaint_question"] = waiting
+            return {"changed": True, "target": waiting["index"], "added": {"trigger": message.strip(" .!")}}
         side = _SIDE_ONLY.fullmatch(unicodedata.normalize("NFC", message).strip().lower())
         if side and not told and not denied_signs:
             entry = complaints[waiting["index"]]
@@ -1203,7 +1258,7 @@ def update_complaints(message, conv, result, *, coded, feeling=False, present=()
                 and not coded and not result["details"] and not took and merged is None
                 and len(message) <= 120 and not message.rstrip().endswith("?")):
             # A reply that does not fit the question is kept as extra detail, not filed under it.
-            field = waiting["field"] if _fits(waiting["field"], message) else "more"
+            field = waiting["field"] if _fits(waiting["field"], message) else "trigger" if outcome(message) else "more"
             if field == "location" and re.match(r"(?:khong|hong|chua)\b", said):
                 field = "more"  # "không tê chân" rules something out, it does not say where
             if field != "severity" and _DEGREE.search(fold_text(message)):
@@ -1646,6 +1701,17 @@ ABOUT_SOMEONE = ("Mình nghe đây. Chuyện người thân làm bạn bận lò
                  "bạn kể để mình chỉ hướng; còn nếu là chuyện trong lòng bạn thì cứ kể tiếp.")
 
 
+# PENDING_CLINICAL_REVIEW: the signs listed are the general emergency signs used elsewhere in this file.
+ABOUT_SOMEONE_UNREAD = ("Mình giữ nguyên lời bạn kể về người thân: “{said}”. Mình chưa đọc ra chắc người đó đang bị gì. Bạn cho mình biết "
+                        "thêm: khó chịu ở đâu, từ khi nào, còn ăn uống và tỉnh táo như thường không? Nếu là chuyện trong lòng bạn thì cứ kể tiếp."
+                        "\n\n**Gọi 115 hoặc đến cấp cứu ngay** nếu người đó gọi khó dậy, lú lẫn, khó thở, yếu một bên, nói khó hoặc co giật; "
+                        "bỏ ăn uống hay lừ đừ khác thường thì nên đưa đi khám trong ngày.")
+
+
+def about_someone(message):
+    return ABOUT_SOMEONE if len(message.split()) < 5 else ABOUT_SOMEONE_UNREAD.format(said=message.strip(" .")[:200])
+
+
 def relative_condition(message, conv=None):
     """"Mẹ em vừa được bác sĩ nói là cao huyết áp": offer the sourced page for that condition."""
     named = [card for card in answers._named(message) if card["id"] in {"hypertension", "gout", "shingles", "eczema", "uti", "dengue"}]
@@ -1997,7 +2063,9 @@ def stuck_answer(message, conv, result, reply):
     if confused and _CLOSING.fullmatch(phrase):
         return "Không sao, khi nào cần bạn cứ kể tiếp nhé."
     act = (result or EMPTY)["act"]
-    medicine = bool(_MEDICINE.search(phrase))
+    if "**Tóm tắt dữ kiện trong phiên**" in reply:
+        return None  # "tóm tắt lại giúp con" asks for the notes, and they are already the answer
+    medicine = bool(_MEDICINE.search(phrase) or _DOSE.search(message))  # "paracetamol mấy viên" asks about medicine
     if medicine and "thuốc" in reply.lower():
         return None
     # "What should I do / where do I go" gets sourced direction even before age or other details.
@@ -2248,6 +2316,8 @@ def rove_beetle(message, conv):
 _BURNT = re.compile(r"\bbị (?:bỏng|phỏng)\b|\b(?:bỏng|phỏng) (?:nước|lửa|dầu|mỡ|bô|bếp|hơi)\b|"
                     r"\b(?:nước sôi|nước nóng|dầu sôi|dầu nóng|mỡ sôi)(?: \w+){0,2} (?:đổ|văng|dội|bắn|tạt) (?:vô|vào|lên|trúng|ra)\b|"
                     r"\b(?:đổ|dội|văng|tạt) (?:nước sôi|nước nóng|dầu sôi|dầu nóng)(?: \w+)? (?:vô|vào|lên|trúng) (?:tay|chân|người|bụng|đùi|mặt|ngực|lưng)\b|"
+                    r"\b(?:dầu|mỡ|canh|cháo|nước (?:lèo|lẩu|canh)|hơi nước|tàn thuốc|nhựa nóng)(?: \w+){0,2} (?:bắn|văng|đổ|tạt|dội|dính|rớt)\b(?=.*\b(?:tay|chân|người|bụng|đùi|mặt|ngực|lưng|phồng|rộp|rát|đỏ)\b)|"
+                    r"\b(?:chạm|đụng|quẹt|dí)(?: \w+){0,2} (?:bô(?: xe)?|bàn ủi|bàn là|nồi nóng|chảo nóng|bếp)\b|"
                     r"\bbị (?:đổ|dội|văng|tạt) (?:nước sôi|nước nóng|dầu sôi|dầu nóng)\b|\bbi (?:bong|phong) nuoc soi\b")
 def _lately(message, conv, pattern, back=5):
     """Whether this sentence or one of the last few from the patient matches."""
@@ -2457,8 +2527,43 @@ def lump_advice(message, conv):
             "\n\n[NHS](https://www.nhs.uk/symptoms/breast-lump/)")
 
 
+_SHARP = r"(?:đinh|kẽm|dằm|gai|mảnh (?:chai|kính|sành|ly)|miểng (?:chai|sành|ly)|kim|lưỡi câu|sắt|tôn)"
+
+
+def puncture_advice(message, conv):
+    """NHS tetanus: something dirty or sharp that went into the skin is seen soon, above all without full vaccination."""
+    text = unicodedata.normalize("NFC", message).lower()
+    if not re.search(rf"\b(?:đạp|giẫm|dẫm|đâm|xóc|chích|cắm|găm|quẹt|cứa|cắt)\b(?: \w+){{0,4}} {_SHARP}\b|\b{_SHARP}\b(?: \w+){{0,2}} (?:đâm|xóc|cắm|găm|cứa|cắt)\b", text) \
+            or re.search(r"\bkhông (?:bị )?(?:đạp|đâm|trúng)\b", text):
+        return None
+    return ("Bị vật nhọn hay dơ đâm vào da thì bạn **nên đi khám trong hôm nay** để được rửa vết thương và xem có cần chích ngừa **uốn "
+            "ván** không, nhất là khi vết còn dơ, sưng nóng đỏ, đau tăng, có sốt, hoặc bạn không nhớ mình đã chích đủ chưa. Còn vật mắc sâu "
+            "thì đừng tự rút.\n\n**Gọi 115 hoặc đến cấp cứu ngay** nếu cứng hàm, co cứng cơ, khó nuốt, khó thở, co giật, hoặc máu không cầm."
+            "\n\n[NHS](https://www.nhs.uk/conditions/tetanus/)\n\nBạn bị từ khi nào, và lần chích uốn ván gần nhất là bao lâu rồi?")
+
+
+def after_sex_bleeding(message):
+    text = unicodedata.normalize("NFC", message).lower()
+    if not re.search(r"\b(?:quan hệ|gần chồng|làm chuyện đó|chuyện ấy)\b", text) or not re.search(r"\b(?:máu|huyết)\b", text) \
+            or re.search(r"\bkhông (?:có |bị |thấy )?(?:ra |chảy )?(?:chút )?(?:máu|huyết)\b", text):
+        return None
+    return ("Ra máu sau khi quan hệ thường không nặng, nhưng **lần nào cũng nên đi khám Sản phụ khoa** để biết vì sao.\n\n**Đi khám ngay trong hôm "
+            "nay** nếu bạn đang trễ kinh hoặc có thể có thai, kèm đau bụng dưới. **Gọi 115** nếu ra máu nhiều, choáng hoặc ngất."
+            "\n\n[NHS](https://www.nhs.uk/conditions/vaginal-bleeding-between-periods-or-after-sex/)\n\nChuyện này mới bị lần đầu hay đã vài lần?")
+
+
+def stop_medicine(message):
+    """Whether to stop a prescribed medicine is for the prescriber, however well the patient feels."""
+    said = fold_text(message)
+    if not re.search(r"\b(?:thuoc|toa|don|khang sinh|lieu)\b", said) or not re.search(
+            r"\b(?:ngung|ngung uong|dung uong|bo thuoc|nghi uong|thoi uong|khoi uong)\b(?: \w+){0,4}? ?(?:duoc|dc|luon|chua|khong|hong|ko)\b", said):
+        return None
+    return ("Mừng vì bạn thấy đỡ, nhưng thuốc bác sĩ kê thì bạn **đừng tự ngưng**: hãy hỏi lại bác sĩ đã kê hoặc dược sĩ, nói rõ bạn đã uống mấy "
+            "ngày và giờ thấy sao, để họ quyết định.\n\nNếu uống vào mà nổi mẩn, khó thở, sưng môi hay mặt thì gọi 115 ngay.")
+
+
 def first_aid(message, conv):
-    return (lump_advice(message, conv) or burn_advice(message, conv) or bite_advice(message, conv) or heat_advice(message, conv)
+    return (after_sex_bleeding(message) or stop_medicine(message) or puncture_advice(message, conv) or lump_advice(message, conv) or burn_advice(message, conv) or bite_advice(message, conv) or heat_advice(message, conv)
             or diabetic_foot(message, conv) or late_period_pain(message, conv) or fluid_advice(message, conv)
             or weight_advice(message, conv))
 
@@ -2823,6 +2928,11 @@ def side_question(message, conv):
             return answer
         return ("Có bệnh lây, có bệnh không, và qua lời kể mình không biết của bạn thuộc loại nào. Trong lúc chưa được khám: "
                 "rửa tay thường xuyên, không dùng chung khăn, gối, ly, và hỏi bác sĩ khi đi khám.")
+    if re.search(r"\b(?:thuoc(?: \w+){0,3} het|het(?: \w+)? thuoc)\b(?! (?:thi|la) (?:het|do|khoi))", said) \
+            and re.search(r"\b(?:mua|chua|con|lay|ke|toa|don|hom nay|bua nay|roi)\b", said):
+        return ("Thuốc đang uống đều mà hết thì bạn nên liên hệ sớm nơi đã kê đơn hoặc hỏi dược sĩ để lấy tiếp. Đừng tự đổi sang "
+                "thuốc khác hay uống bù gấp đôi khi có lại thuốc; hỏi họ nên uống tiếp thế nào.\n\nMấy hôm không có thuốc, bạn thấy "
+                "trong người có gì khác không?")
     if _CURED.search(said) or _OK_YET.search(said.strip()):
         still = [SYMPTOM_DISPLAY[code].lower() for code, fact in conv["facts"].items()
                  if fact["state"] == "present" and code in SYMPTOM_DISPLAY]
@@ -2858,6 +2968,9 @@ def _also_watch(message, conv, reply):
     if pregnant and {"burning_urination", "frequent_urination"} & present and "trong hôm nay" not in reply:
         reply += ("\n\nĐang mang thai mà tiểu buốt, tiểu rắt thì bạn nên đi khám **ngay trong hôm nay**, đừng tự mua "
                   "thuốc uống. [NHS](https://www.nhs.uk/conditions/urinary-tract-infections-utis/)")
+    if (pregnant or re.search(r"\b(?:co|dang) bau\b", said)) and {"vomiting", "nausea"} & (present | {c for c, f in conv["facts"].items() if f["state"] == "present"}) and "giữ được nước" not in reply:
+        reply += ("\n\nĐang mang thai mà buồn nôn, ói thì nên khám **Sản khoa**; đi **ngay trong hôm nay** nếu không giữ được nước, tiểu ít "
+                  "và sậm màu, choáng khi đứng, đau bụng hoặc sốt. [NHS](https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/)")
     if "back_pain" in present and re.search(r"(?<!khong )(?<!khong bi )(?<!khong co )(?<!het )(?<!hong )\b(?:te|mat cam giac)\b", said) and re.search(r"\b(?:chan|mong|vung kin)\b", said):
         reply += ("\n\nĐau lưng kèm tê chân thì nên đi khám sớm. **Gọi 115** nếu tê hoặc yếu cả hai chân, tê vùng mông, "
                   "vùng kín, hoặc bí tiểu, tiêu tiểu không tự chủ. [NHS](https://www.nhs.uk/conditions/sciatica/)")
@@ -3020,6 +3133,10 @@ def _notes(message, conv, reply, has_symptoms, result):
         else:
             entry["details"]["more"] = "; ".join(filter(None, [entry["details"].get("more"), text]))[:300]
         question = next_complaint_question(conv, index)
+        if _CANNOT_USE.search(fold_text(text)):
+            row = _entry_guide(entry.get("kind"))
+            note += (f" Không dùng được chỗ đó như bình thường thì bạn nên đi khám **ngay trong hôm nay** ở {row['specialty']} "
+                     f"hoặc cơ sở y tế gần nhất. Gọi 115 nếu có: {row['urgent']}.")
         return f"{note}\n\n" + (question or "Bạn còn khó chịu nào khác không?")
     kept = conv.setdefault("notes", [])
     if text not in kept and len(kept) < 8:
@@ -3028,6 +3145,12 @@ def _notes(message, conv, reply, has_symptoms, result):
         return f"Đã ghi: “{text}”. Bạn còn khó chịu nào khác không?"
     return (f"Mình đã ghi nguyên lời bạn vào phần tóm tắt: “{text}”.\n\n"
             "Bạn cho mình biết thêm khó chịu ở chỗ nào, từ khi nào và nặng cỡ nào nhé.")
+
+
+# A limb that no longer does its work: bearing weight, gripping, lifting, bending.
+_CANNOT_USE = re.compile(r"\b(?:chong|dung|di|buoc|nhac|dat|cam|nam|gio|co|duoi|gap|cu dong|xoay)\b(?: \w+){0,4} "
+                         r"(?:khong|hong|chang|ko) (?:noi|duoc|xuong|len)\b|"
+                         r"\b(?:khong|hong|chang|ko) (?:chong|dung|di|buoc|nhac|cam|gio|co|duoi|gap|cu dong|xoay)(?: \w+){0,3} (?:noi|duoc)\b")
 
 
 def words_of(text):
@@ -3046,6 +3169,12 @@ def tidy(conv, reply):
              if fact["state"] == "present" and fact["turn"] == conv["turn_count"] and code in local_nlu.CODE_KIND]
     kinds = _period_first(conv, [kind for kind in kinds + _kinds(conv) if kind != "general"])
     cold = next((i for i, p in enumerate(paragraphs) if p.startswith("Chưa xác định được một nhóm nguyên nhân")), None)
+    # Waiting for an age is no reason to hold back where to go and what to watch for.
+    held = next((i for i, p in enumerate(paragraphs) if p.startswith("Các dấu hiệu này khớp với một hướng")), None)
+    if held is not None and kinds and not any("**Gọi 115" in p for p in paragraphs):
+        where = orientation(kinds[0])
+        if not any(where[:60] in old for old in said):
+            paragraphs[held:held] = [where, _source(_entry_guide(kinds[0]))]
     if cold is not None and kinds and not any("**Gọi 115" in p for p in paragraphs):
         where = orientation(kinds[0], care=False)
         paragraphs[cold:cold + 1] = [] if any(where[:60] in old for old in said) else [where, _source(_entry_guide(kinds[0]))]

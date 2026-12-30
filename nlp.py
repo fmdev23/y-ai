@@ -562,6 +562,8 @@ def subject_text(text):
     # Keep the distinction between "ba" and "bà" when grouping reports.
     clean = re.sub(r"\b(?:mà|bộ|còn|chứ)\b", ", ", " ".join(unicodedata.normalize("NFC", text).lower().split()))
     clean = ASSISTANT_ADDRESS.sub("", clean)
+    # "Nội tui", "ngoại em" is a grandparent; without its accents "nội" would read as "nói", so only the typed form counts.
+    clean = re.sub(r"(?<!khoa )(?<!ông )(?<!bà )(?<!bên )(?<!cháu )(?<!họ )(?<!nhà )\b(nội|ngoại)(?= (?:tôi|tui|mình|em|con|cháu)\b)", r"ông \1", clean)
     clean = re.sub(r"\b(bạn|ban)\s+ch(?:ỉ|i)\s+(?=(?:tôi|toi|tui|mình|minh|em)\b)", r"\1 chi_verb ", clean)
     # "tối", "tới", "tội" must not fold into "tôi": "mắt em tối sầm" is not "em tôi", nor is "em tối qua".
     kept = r"\b(?:bà|bả|cô|ổng|ảnh|tối|tới|tội|tỏi|tơi|tồi)\b"
@@ -643,6 +645,7 @@ TEMPERATURE_READING = re.compile(
 def measured_temperature(text):
     """Read a reported body temperature in Celsius without inferring a symptom."""
     reported = re.sub(r",\s*còn\s+(?=(?:tôi|tui|mình|em)\b)", "; ", text, flags=re.I)
+    reported = re.sub(r"\b(3[4-9]|4[0-2]) ?(?:độ )?rưỡi\b", r"\1.5 độ", unicodedata.normalize("NFC", reported))
     folded = TextView.from_text(fold_assertions(reported))
     temperature = None
     for sentence in _factual_views(folded):
@@ -1245,6 +1248,38 @@ def _spelled_as(text: str, word: str) -> bool:
     return not same or any(found == word or found.isascii() for found in same)
 
 
+def _spelling(word: str) -> str:
+    """The word with its tone moved to the end, so "hoà" is "hòa"; hỏi and ngã, which many people mix up, are one tone."""
+    marks = unicodedata.normalize("NFD", word.lower())
+    tone = "".join(char for char in marks if char in "\u0300\u0301\u0303\u0309\u0323").replace("\u0303", "\u0309")
+    return unicodedata.normalize("NFC", "".join(char for char in marks if char not in "\u0300\u0301\u0303\u0309\u0323")) + tone
+
+
+@lru_cache(maxsize=1)
+def _dictionary_spellings():
+    """For each folded phrase, how the dictionary itself writes every word of it with accents."""
+    table = {}
+    for keywords in SYMPTOM_KEYWORDS_RAW.values():
+        for phrase in keywords:
+            if not phrase.isascii():
+                words = table.setdefault(fold_text(phrase), [set() for _ in phrase.split()])
+                for held, word in zip(words, phrase.split()):
+                    held.add(_spelling(word))
+    return table
+
+
+def _another_word(key: str, literal: str) -> bool:
+    """True when the accents typed show other words than the phrase: "mở mắt" is not "mờ mắt".
+
+    A word typed without accents can still be the phrase, and so can a phrase the
+    dictionary only knows without accents.
+    """
+    known, typed = _dictionary_spellings().get(key), literal.split()
+    return bool(known) and len(known) == len(typed) and any(
+        not word.isascii() and fold_text(word) == plain and _spelling(word) not in held
+        for word, plain, held in zip(typed, key.split(), known))
+
+
 def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = False, excluded_terms=(),
                                   contextual_cues=()) -> Dict:
     """Extract explicit mentions and use the latest clause for each symptom.
@@ -1297,6 +1332,8 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             for match in pattern.finditer(clause):
                 span = view.span(*match.span())
                 literal = original_text(text, span)
+                if _another_word(key, literal):
+                    continue
                 if key in _PARAPHRASE_KEYS and re.search(r"(?<!\w)đâu(?!\w)", literal.lower()):
                     continue  # "đâu" is a negation, not "đau"
                 if code == "neck_pain" and re.search(r"(?<!\w)(?:dấu|cô)(?!\w)", literal.lower()):
@@ -1343,7 +1380,8 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
                     continue
                 if code in {"fever", "high_fever"} and re.match(r"\s+ruot\b", after):
                     continue
-                if code == "headache" and re.match(r"đau (?:(?:hơi|cũng) )*(?:nhức|nhói)\b", literal):
+                if code == "headache" and (re.match(r"đau (?:(?:hơi|cũng) )*(?:nhức|nhói)\b", literal)
+                                           or key == "dau nhuc" and re.match(r"\s+(?:gi|cho nao|o dau)\b", after)):
                     continue
                 if code == "sore_throat" and key.startswith("hong ") and literal.startswith("hong "):
                     empty["unparsed_complaint"] = True
@@ -1434,6 +1472,12 @@ def extract_symptoms_with_context(text: str, *, allow_other_subject: bool = Fals
             prefix = clause[:begin]
             suffix = clause[finish:accepted[index + 1][0]] if index + 1 < len(accepted) else clause[finish:]
             if _FUTURE_REPORT.search(prefix):
+                continue
+            # "Vì sợ mập" tells of a fear, and "ra mồ hôi là ngứa dữ hơn" of what makes the itch worse.
+            if code in {"obesity", "weight_loss"} and re.search(r"\bso(?: bi)?\s*$", prefix):
+                continue
+            if (index + 1 < len(accepted) and re.fullmatch(r"\s*(?:(?:nhieu|xong|vo|vao) )?(?:la|thi)(?: cang| lai| no)*\s*", suffix)
+                    and re.match(r"(?: \w+){0,2} hon\b", clause[accepted[index + 1][1]:])):
                 continue
             if re.search(r"\b(?:khong|chang|chua) (?:phai )?(?:la )?(?:do|vi)(?: (?:bi|co|thay))?\s*$", prefix):
                 continue

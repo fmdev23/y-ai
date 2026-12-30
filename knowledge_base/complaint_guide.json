@@ -543,6 +543,19 @@
    "source": "https://www.nhs.uk/conditions/itchy-skin/",
    "screen": "Có nổi ban lan nhanh, sưng môi lưỡi hoặc khó thở không?"
   },
+  "wound": {
+   "label": "vết thương, vết mổ",
+   "specialty": "nơi đã mổ hoặc khoa Ngoại",
+   "urgent": "chảy máu không cầm, máu phun, vết rất rộng hoặc sâu, tê hoặc khó cử động gần vết thương",
+   "soon": "vết sưng, đỏ, đau tăng, chảy mủ hoặc dịch có mùi, hoặc sốt; sau sinh mổ mà vết mổ như vậy thì đi ngay, đừng đợi",
+   "note": "vết có từ khi nào, do mổ hay bị thương, dịch màu gì, có sốt không",
+   "fields": [
+    "onset",
+    "severity"
+   ],
+   "source": "https://www.nhs.uk/conditions/cuts-and-grazes/",
+   "screen": "Chỗ đó có sưng đỏ, đau tăng, chảy mủ, có mùi hoặc bạn có sốt không?"
+  },
   "injury": {
    "label": "chấn thương",
    "specialty": "khoa Chấn thương chỉnh hình hoặc cấp cứu",

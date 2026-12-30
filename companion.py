@@ -12,6 +12,7 @@ import re
 import time
 import unicodedata
 
+import danger_model
 import intake
 import local_nlu
 import providers
@@ -24,6 +25,10 @@ CRISIS = ("Nếu có lúc bạn muốn làm hại bản thân, hãy gọi **115*
           "Đường dây tâm lý **Ngày Mai 096 306 1414** (13h00–20h30, thứ Tư đến Chủ nhật, miễn phí). "
           "[Nguồn](https://duongdaynongngaymai.vn/)")
 CHECK = "Mình hỏi thẳng vì mình lo cho bạn: dạo này bạn có nghĩ đến việc tự làm đau mình, hoặc không muốn sống nữa không?"
+ASK_VOICES = ("Có khi nào bạn nghe hoặc thấy điều mà người khác không nghe, không thấy, hay tin chắc có người đang theo dõi, "
+              "hại mình không? Nếu có, bạn nên đi khám sớm ở khoa Tâm thần, có người thân đi cùng; bác sĩ gặp chuyện này và giúp "
+              "được. Gọi **115** ngay nếu có tiếng nói xui bạn làm hại mình hay người khác; nếu thật sự có người theo dõi bạn, gọi "
+              "**113**. [Nguồn NHS](https://www.nhs.uk/mental-health/conditions/psychosis/overview/)")
 BLOCKS = {
     "violence": ("Bạn không đáng bị đối xử như vậy, và đó không phải lỗi của bạn. Nếu đang nguy hiểm, hãy tìm chỗ an "
                  "toàn và gọi **113** (công an) hoặc **115**. Phụ nữ và trẻ em bị bạo lực có thể gọi Ngôi nhà Bình Yên "
@@ -68,7 +73,7 @@ _HARM_OTHERS = re.compile(
 # Matched on accented text as typed; unaccented typing is matched unaccented.
 _THEMES = (
     ("grief", r"(?:mẹ|má|ba|tía|bố|cha|con|chồng|vợ|ông|bà|anh|chị|em|bạn|người thân)[^.!?]{0,20}\b(?:mới mất|vừa mất|qua đời|mất rồi|mất tuần|mất hôm|mới đi)|đám tang",
-     ("Mất đi một người thân là nỗi đau rất lớn, mình chia buồn với bạn. Bạn không cần phải ổn ngay đâu. Bạn muốn kể về người ấy không?",
+     ("Mất đi một người mình thương là nỗi đau rất lớn, mình chia buồn với bạn. Bạn không cần phải ổn ngay đâu. Bạn muốn kể về người ấy không?",
       "Mình ở đây nghe bạn. Lúc này khóc hay lặng đi đều là chuyện thường. Có ai đang ở gần bạn không?")),
     ("breakup", r"chia tay|ly hôn|ly dị|người yêu bỏ|chồng bỏ|vợ bỏ|bị đá",
      ("Chia tay đau thật, nhất là khi mọi thứ còn mới. Bạn đang thấy nặng nhất là điều gì?",
@@ -94,6 +99,14 @@ _THEMES = (
     ("better", r"(?:đỡ|khỏe|ổn|nhẹ lòng|bớt buồn|bớt lo)(?: hơn)?(?: nhiều)? rồi|đỡ hơn|nhẹ lòng hơn",
      ("Nghe vậy mình mừng cho bạn. Khi nào thấy nặng lòng hay khó chịu lại, bạn cứ quay lại nói chuyện.",
       "Vậy là tốt rồi. Bạn nhớ nghỉ ngơi nhé, mình vẫn ở đây khi bạn cần.")),
+    # https://www.nhs.uk/mental-health/conditions/bulimia/overview/
+    ("eating", r"móc họng|(?:tự |cố |ép )(?:làm |cho |gây )?(?:mình )?(?:ói|nôn|mửa)|(?:ói|nôn) ra (?:cho|để) (?:khỏi|đỡ|không) (?:mập|béo|lên cân)|"
+     r"(?:sợ|ám ảnh) (?:mập|béo|lên cân|tăng cân)[^.!?]{0,30}(?:nhịn|bỏ bữa|xổ|không dám ăn)|(?:nhịn|bỏ bữa|xổ|không dám ăn)[^.!?]{0,30}(?:sợ|ám ảnh) (?:mập|béo|lên cân|tăng cân)",
+     ("Cảm ơn bạn đã nói ra, chuyện này không dễ kể. Sợ lên cân đến mức phải tự làm ói hay nhịn ăn không phải lỗi của bạn, và có thể "
+      "được giúp. Bạn nên đi khám ở chuyên khoa Tâm thần hoặc Tâm lý, kể cả khi mới có vài dấu hiệu; dẫn theo một người bạn tin nếu ngại. "
+      "Nếu thấy choáng, tim đập loạn, ngất hoặc ói ra máu thì gọi 115. [Nguồn NHS](https://www.nhs.uk/mental-health/conditions/bulimia/overview/)\n\n"
+      "Chuyện này bắt đầu từ khi nào vậy bạn?",
+      "Mình vẫn nghe đây. Được giúp càng sớm thì càng dễ hồi phục. Quanh bạn có ai bạn có thể kể chuyện ăn uống này không?")),
     ("cost", r"(?:sợ|lo) (?:tốn|hết|mất) tiền|không (?:có|đủ) tiền (?:đi )?(?:khám|viện|chữa)|tốn kém",
      ("Lo chuyện tiền là dễ hiểu. Bạn có thể bắt đầu ở trạm y tế hoặc phòng khám gần nhà, mang theo thẻ bảo hiểm y tế nếu có và hỏi trước chi phí. Riêng dấu hiệu cấp cứu thì đừng chần chừ vì tiền.",
       "Nhiều người cũng phải tính chuyện này. Đi khám sớm ở nơi gần nhà thường đỡ tốn hơn để nặng; bạn có thẻ bảo hiểm y tế không?")),
@@ -106,7 +119,7 @@ _THEMES = (
     ("worth", r"vô dụng|ghét (?:chính )?(?:bản thân|mình)|kém cỏi|thất bại|làm (?:gì cũng )?(?:dở|tệ)|làm gì cũng (?:hỏng|sai|không nên)|(?:mình|tui|em|con|tôi) (?:thật |quá )?(?:dở|tệ)(?: thiệt| quá| lắm| ghê)?",
      ("Nghe bạn đang rất khắt khe với chính mình. Một chuyện không thành không nói lên cả con người bạn đâu. Điều gì làm bạn nghĩ vậy?",
       "Cảm giác mình không đủ tốt nặng lắm khi phải chịu một mình. Ai cũng có lúc hỏng việc, không riêng bạn. Điều gì làm bạn nghĩ về mình như vậy?")),
-    ("sad", r"(?:đời|số)(?: tui| tôi| mình| em)?(?: sao)? khổ|khổ (?:quá|vậy|ghê|thiệt|lắm)|buồn(?! (?:ngủ|nôn|tiểu|đi|cười|ói|mửa))|chán(?! ăn)|tuyệt vọng|khóc|thất vọng|trống rỗng|tủi",
+    ("sad", r"(?:đời|số)(?: tui| tôi| mình| em)?(?: sao)? khổ|khổ (?:quá|vậy|ghê|thiệt|lắm)|buồn(?! (?:ngủ|nôn|tiểu|đi|cười|ói|mửa))|chán(?! ăn)|tuyệt vọng|khóc|(?<!chảy )nước mắt (?:cứ |nó |tự |lại |cũng )*(?:chảy|rơi|rớt|tuôn|trào|lăn)(?! (?:sống|dịch|mủ))|thất vọng|trống rỗng|tủi",
      ("Mình nghe bạn đang buồn. Bạn không phải gắng vui lúc này. Chuyện gì đang ở trong lòng bạn?",
       "Có những ngày nặng nề đến mức chẳng muốn làm gì. Cảm giác này theo bạn lâu chưa?")),
     ("pressure", r"áp lực|kỳ vọng|sợ (?:không|hổng|hông) kịp|chạy (?:đồ án|deadline)|deadline|sắp thi",
@@ -155,7 +168,7 @@ _GENERIC = ("Mình nghe bạn", "Bạn có thể kể điều đang làm bạn k
 _RECORDED = ("Đã ghi", "Mình đã ghi")
 # Said when no model can answer a general health question: honest, not a guess.
 _KNOWLEDGE = re.compile(r"\b(?:tot|hai|anh huong|nguy hiem|co sao|tac dung)\b.*\b(?:khong|hong|ko)\b[ ?.!]*$"
-                        r"|\b(?:bao nhieu|luc nao|khi nao|bao lau|vi sao|tai sao|the nao|la gi|thieu gi|an (?:cai )?gi (?:de )?(?:tot|bo))\b")
+                        r"|\b(?:bao nhieu|luc nao(?! cung)|khi nao(?! cung)|bao lau|vi sao|tai sao|the nao|la gi|thieu gi|an (?:cai )?gi (?:de )?(?:tot|bo))\b")
 NO_SOURCE_REPLY = ("Câu hỏi chung này mình chưa có nguồn đáng tin để trả lời khi chưa gọi được model, nên mình không đoán; "
                    "bạn hỏi bác sĩ hoặc dược sĩ cho chắc. Trong người bạn đang có gì khó chịu không?")
 # A question about a daily habit is answered as asked, not turned into where to see a doctor.
@@ -173,6 +186,8 @@ CHILD_ASK = ("Mình nghe bạn đang kể về bé. Mình chưa đọc được 
              f"[Nguồn NHS]({intake.CHILD_SOURCE})")
 HEALTH_FOLLOW = "Mình đã ghi thêm lời bạn kể. Còn khó chịu nào khác không, và bắt đầu từ khi nào?"
 SMALL_TALK_REPLY = "Mình nghe đây. Hôm nay bạn thấy trong người và trong lòng thế nào?"
+UNREAD_REPLY = ("Mình giữ nguyên lời này cho bạn: “{said}”. Mình chưa chắc đã hiểu đúng: đây là khó chịu trong người (chỗ nào, "
+                "từ khi nào) hay chuyện đang ở trong lòng bạn?")
 # Paragraphs that read cold right after words of comfort.
 _COLD = ("Chưa xác định được một nhóm nguyên nhân",)
 # Turns the rules answer themselves.
@@ -246,6 +261,30 @@ def risk_in(message):
     if _DESPAIR.search(said):
         return "self_harm"
     return None
+
+
+def _unread(conv, message):
+    """An honest answer to a sentence nothing could read; a greeting or thanks is still only small talk."""
+    if len(message.split()) < 5 or re.search(r"\b(?:cam on|cam ta|chao|hello|hi|tam biet|thoi tiet|troi (?:mua|nang|dep))\b", fold_text(message)):
+        return SMALL_TALK_REPLY
+    if re.search(r"\b(?:khong|ko|hong|chua|kho) (?:biet|ro|ta|noi|nho)\b", fold_text(message)):  # nothing was told, so there is nothing to keep
+        return "Không sao, có lúc cảm giác khó gọi tên lắm. Bạn chỉ cần nói chỗ nào trong người thấy khác thường nhất, hoặc chuyện gì đang làm bạn bận lòng."
+    _keep_note(conv, message)
+    return UNREAD_REPLY.format(said=message.strip(" .")[:200])
+
+
+def _just_noted(conv):
+    """Whether the last reply wrote the patient's words down and asked for more: what comes next belongs to it."""
+    last = next((row["content"] for row in reversed(conv.get("messages", ())) if row["role"] == "bot"), "")
+    return "Mình đã ghi nguyên lời bạn" in last or last.startswith(HEALTH_FOLLOW[:20])
+
+
+def _shown_once(conv, kind):
+    """True the first time a guess of this kind is asked about."""
+    if kind in conv.get("mood_asked", ()):
+        return False
+    conv["mood_asked"] = [*conv.get("mood_asked", ()), kind]
+    return True
 
 
 def risk_answer(message, conv):
@@ -415,6 +454,15 @@ def voice(message, conv, reply, *, allow_model=False, deadline=None):
     return words + "\n\n" + rest, meta
 
 
+def _how_sure(conv, reading, unread):
+    """How certain the local guess must be before it interrupts to ask about self-harm or hearing voices."""
+    if reading and "risk" in reading:  # a model read this turn and saw none; it reads far better than the local guess
+        return 0.92
+    if conv.get("complaint_question") or conv.get("awaiting"):  # an answer about the body is not a confession
+        return 0.85
+    return 0.5 if unread else 0.85
+
+
 def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, skip=False, fresh=False,
           reading=None, allow_model=False, deadline=None):
     """(reply, meta): the reply the patient sees, and who wrote the conversational part."""
@@ -446,6 +494,19 @@ def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, s
                  "Chưa chắc cũng không sao, và lúc lưng chừng như vậy càng nên có người bên cạnh.\n\n" + CRISIS
                  + "\n\nHôm nay có ai ở gần bạn không?")
         return words, {"source": "fixed", "status": "risk_checked"}
+    # Words no rule knows: ask once, plainly. Not when the sentence already gave something for the body.
+    # Where the app did understand (a feeling it knows, an answer to its question), only a near-certain guess interrupts.
+    unread = reply.startswith(_HARD_DEAD_ENDS + _GENERIC + (_NOTHING_READ, SMALL_TALK_REPLY)) and not theme(message)
+    if not local_risk and not fresh and not reply.startswith("**") and SAFETY_QUESTION not in reply \
+            and intent not in _KEEP_INTENTS and (guess := danger_model.mood(message, _how_sure(conv, reading, unread))) \
+            and _shown_once(conv, guess):
+        conv["pending_question"] = None
+        lead = "Mình nghe bạn, và mình muốn hiểu cho đúng."
+        if guess == "self_harm":
+            conv["risk_check"] = conv["turn_count"]
+            conv["danger_asked"] = [*conv.get("danger_asked", ()), danger_model.SELF_HARM_ID]
+            return f"{lead}\n\n{CHECK}\n\n{CRISIS}", {"source": "fixed", "status": "self_harm_check"}
+        return f"{lead}\n\n{ASK_VOICES}", {"source": "fixed", "status": "psychosis_check"}
     model_risk = (reading or {}).get("risk")
     risk = local_risk or (model_risk if model_risk in BLOCKS or model_risk == "self_harm" else None)
     # What the app is gets one fixed, honest answer.
@@ -551,8 +612,8 @@ def apply(message, conv, reply, *, intent=None, urgent=False, self_harm=False, s
                  # A reply that already says the offline material lacks this is kept: it names what was asked.
                  else (None if reply.startswith("Phần tài liệu") else NO_SOURCE_REPLY) if hard and _KNOWLEDGE.search(said)
                  # After a health report, an unread sentence belongs to it; small talk would lose the patient.
-                 else _keep_note(conv, message) or HEALTH_FOLLOW if hard and conv.get("health_talk")
-                 else SMALL_TALK_REPLY if hard and not (conv["facts"] or conv.get("complaints")) else None)
+                 else _keep_note(conv, message) or HEALTH_FOLLOW if hard and (conv.get("health_talk") or _just_noted(conv))
+                 else _unread(conv, message) if hard and not (conv["facts"] or conv.get("complaints")) else None)
     if not words:
         return reply, None
     if _HARM_LINE in reply and not _shown(conv, "harm_line"):

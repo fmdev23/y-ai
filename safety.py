@@ -71,7 +71,7 @@ SIGNS = {
 # Patterns are written with accents, because accents carry meaning ("và sợ" is not
 # "va sọ", "bụng cũng" is not "bụng cứng"). Text typed without accents is matched by the
 # same pattern stripped of accents, unless a stricter one is given as the second item.
-_HEAD_BLOW = (r"\b(?:(?:té|ngã|va|đập|bị đánh|trúng)(?: \w+){0,2} (?:đầu|sọ)|chấn thương (?:đầu|sọ não))\b",
+_HEAD_BLOW = (r"\b(?:(?:té|ngã|va|đập|đụng|bị đánh|trúng)(?: \w+){0,3} (?:đầu(?! (?:gối|ngón))|sọ|ót|gáy|trán|thái dương|màng tang)|chấn thương (?:đầu|sọ não))\b",
               r"\b(?:(?:dap|va) dau|chan thuong (?:dau|so nao))\b")
 _FAST = r"(?:đột ngột|bất chợt|tự nhiên|bỗng dưng|đột nhiên|tự dưng)"
 _SUDDEN_FLAG = r"\b(?:đột ngột|bất chợt|tự nhiên|bỗng dưng|bỗng|đột nhiên|tự dưng)\b"
@@ -90,6 +90,9 @@ RED_FLAGS = (
     ("sudden_airway_related_swelling", (
         r"\b(?:sưng (?:cả )?(?:môi|lưỡi|cổ họng|họng|mặt)|(?:môi|lưỡi|cổ họng|mặt)(?: (?!không|chẳng|chưa|hông|hổng|hết)\w+){0,2} sưng)\b",
         r"\b(?:khó thở|thở không|không thở|nghẹn|nuốt (?:không|khó)|khàn tiếng|sau khi (?:ăn|uống|tiêm|chích)|(?:ăn|uống|tiêm|chích)(?: \w+){0,3} xong|ong (?:đốt|chích))\b")),
+    # NHS anaphylaxis: a throat that closes up together with itching or hives after food, medicine or a sting.
+    ("sudden_airway_related_swelling", (r"\b(?:ăn|uống|tiêm|chích|đốt|cắn)\b", r"\b(?:ngứa|mề đay|mày đay|nổi mẩn|phát ban|nổi ban|dị ứng)\b",
+                                        r"\b(?:(?:nghẹn|thít|thắt|nghẹt|vướng|sưng)(?: \w+){0,3} (?:cổ|họng)|(?:cổ|họng)(?: \w+){0,2} (?:nghẹn|thít|thắt|nghẹt|sưng)|khó (?:thở|nuốt)|khò khè)\b")),
     # A sore, swollen throat is common with tonsillitis, so only lips and tongue pair with trouble swallowing.
     ("sudden_airway_related_swelling", (r"\b(?:sưng (?:cả )?(?:môi|lưỡi)|(?:môi|lưỡi)(?: (?!không|chẳng|chưa|hông|hổng|hết)\w+){0,2} sưng)\b",
                                         r"\b(?:khó (?:nuốt|nói)|nuốt vướng)\b")),
@@ -107,6 +110,7 @@ RED_FLAGS = (
                       r"\b(?:li bì|khó đánh thức|(?:gọi|kêu|lay)(?: mãi| hoài)? (?:không|chẳng)(?: chịu)? (?:dậy|tỉnh)|"
                       r"tím tái|rút lõm(?: lồng)? ngực|bỏ bú(?! bình))\b")),
     ("unresponsive", (r"\b(?:gọi|lay|kêu)(?: mãi| hoài)? (?:không|chẳng) (?:biết|phản ứng|trả lời|tỉnh|dậy|nhúc nhích)\b",)),
+    ("unresponsive", (r"\b(?:gọi|lay|kêu)\b[^.!?]{0,30}?\b(?:vẫn|mà vẫn|cũng) (?:không|chẳng) (?:tỉnh|phản ứng|nhúc nhích|cử động)\b",)),
     ("sting_reaction", (r"\b(?:ong|kiến|côn trùng|rết|bọ cạp|nhện|sứa)(?: \w+){0,2} (?:đốt|chích|cắn|chạm)\b",
                         r"\b(?:khó thở|thở (?:không|hổng|rít)|sưng (?:môi|lưỡi|mặt|họng|cổ)|choáng|ngất|xỉu|(?:mẩn|mề đay|phát ban) khắp)\b")),
     ("possible_toxic_ingestion", (
@@ -117,13 +121,22 @@ RED_FLAGS = (
     ("non_blanching_rash", (r"\b(?:ban|chấm|nốt|đốm|mẩn)\b",
                             r"\b(?:(?:ấn|đè|ép|miết)(?: \w+){0,3} (?:không|chẳng) (?:lặn|mất|biến mất|phai)|"
                             r"(?:không|chẳng) (?:lặn|mất|phai)(?: \w+){0,2} (?:khi )?(?:ấn|đè|ép))\b")),
+    # Fainting or going limp after taking a medicine (NHS anaphylaxis and poisoning pages).
+    ("possible_toxic_ingestion", (r"\b(?:uống|tiêm|chích)(?: (?!(?:không|chưa)\b)\w+){0,2} thuốc(?: (?!(?:không|chưa|chẳng|hổng|hết)\b)\w+){0,6} "
+                                  r"(?:(?:lả|lịm)(?: người)? đi|ngất|xỉu)\b",)),
+    # A medicine meant for someone else, or taken by mistake, followed by feeling unwell.
+    ("possible_toxic_ingestion", (
+        r"\b(?:uống|nuốt)(?: \w+){0,2} (?:nhầm|lộn|lố|quá liều)\b|"
+        r"\b(?:uống|nuốt)(?: \w+){0,3} (?:thuốc|viên|vỉ|toa)(?: \w+){0,4} (?:của|cho) (?:mẹ|má|ba|bố|cha|ông|bà|vợ|chồng|anh|chị|em|bạn|con|cô|chú|bác|dì|người)\b",
+        r"\b(?:thuốc|viên|vỉ|toa)\b",
+        r"\b(?:choáng|chóng mặt|xỉu|ngất|lơ mơ|khó thở|tim đập|run|vã mồ hôi|lú lẫn|co giật|mệt lả|buồn ngủ quá|ói|nôn|tím)\b")),
     ("severed_or_stabbed", (
         r"\b(?:(?:chém|cắt|cưa|kẹp|máy)(?: \w+){0,3} đứt (?:lìa |rời )?(?:ngón|bàn tay|cánh tay|bàn chân|chân)|"
         r"đứt (?:lìa|rời)|(?:dao|sắt|cây sắt|thanh sắt|kéo|gỗ|mảnh kính)(?: \w+){0,2} đâm (?:vô|vào|thủng|xuyên)(?: \w+){0,1} (?:bụng|ngực|cổ|đầu|lưng|mắt)|"
         r"bị (?:đâm|bắn) (?:vô|vào) (?:bụng|ngực|cổ|đầu))\b",)),
     ("serious_fall_or_crash", (
         r"\b(?:(?:té|ngã|rơi) (?:từ )?(?:trên )?(?:cao|lầu|mái nhà|giàn giáo|cây)|tai nạn (?:giao thông|xe)|đụng xe|tông xe)\b",
-        r"\b(?:(?:không|hổng) (?:cử động|nhúc nhích|nhấc|đứng|đi)(?: (?:được|nổi))?|bất tỉnh|ngất|tê (?:hai|cả) chân|đau (?:cổ|lưng|ngực|bụng)(?: \w+){0,2} (?:dữ dội|quá)|chảy máu tai)\b")),
+        r"\b(?:(?:không|hổng) (?:cử động|nhúc nhích|nhấc|đứng|đi|di chuyển)(?: (?:được|nổi))?|bất tỉnh|ngất|tê (?:hai|cả) chân|đau (?:cổ|lưng|ngực|bụng)(?: \w+){0,2} (?:dữ dội|quá)|chảy máu tai)\b")),
     ("chemical_in_eye", ((
         r"\b(?:mắt(?: \w+){0,3} (?:văng|bắn|dính|vô|vào)(?: phải)? (?:vôi|hóa chất|hoá chất|a ?xít|axit|xút|thuốc tẩy|nước tẩy|xi măng)|"
         r"(?:vôi|hóa chất|hoá chất|a ?xít|axit|xút|thuốc tẩy|nước tẩy|xi măng)(?: \w+){0,2} (?:văng|bắn|vô|vào|dính) (?:trong |vô |vào )?mắt)\b",
@@ -579,8 +592,8 @@ REVIEW_SIGNS = (
      rf"(?:không|chưa) (?:thể |thấy )?(?:đi )?(?:tiểu|đái|tè) (?:được|ra)(?! (?:nhiều|hết)))\b|\bbí tiểu\b|"
      rf"\bmắc (?:tiểu|đái)\b[^.!?]{{0,30}}?\bkhông (?:ra|được)\b"),
     ("one_leg_swelling", "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
-     r"(?=.*\b(?:sưng|phù)\b)(?!.*\b(?:trật|bong gân|bị té|bị ngã|va đập|đụng|cả hai|hai bên|hai bắp|hai chân)\b)"
-     r"(?:(?=.*\b(?:bắp chân|bắp chuối)\b)|(?=.*\bchân\b)(?=.*\b(?:một|1) bên\b)(?=.*\b(?:nóng|đau|nhức)\b)|(?=.*\b(?:sưng|phù) (?:một|1) (?:bên )?chân\b)|(?=.*\bchân\b)(?=.*\b(?:tự nhiên|đột nhiên)\b)(?=.*\bnóng\b))"),
+     r"(?=.*\b(?:sưng|phù)\b)(?!.*\b(?:trật|bong gân|bị té|bị ngã|va đập|đụng trúng|đụng phải|bị đụng|đụng xe|cả hai|hai bên|hai bắp|hai chân)\b)"
+     r"(?:(?=.*\b(?:bắp chân|bắp chuối)\b)|(?=.*\bchân\b)(?=.*\b(?:một|1) bên\b)(?=.*\b(?:nóng|đau|nhức|ấm ấm|đỏ)\b)|(?=.*\b(?:sưng|phù) (?:một|1) (?:bên )?chân\b)|(?=.*\bchân\b)(?=.*\b(?:tự nhiên|đột nhiên)\b)(?=.*\bnóng\b))"),
 )
 
 

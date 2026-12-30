@@ -14,11 +14,15 @@ app assertion_model chatbot cloud_api conversation diagnosis diagnosis_data engi
 environment intent_router knowledge_base medical_entities nlp nlp_text providers
 response_plan rules_vie safety semantic_cloud semantic_reconciliation shadow_mode
 storage symptom_ranking symptom_slots turn_semantics intake local_nlu pharmacy companion
+answers danger_model dialogue followup
 """.split()
 FILES = [f"{name}.py" for name in MODULES] + [
     "requirements.txt", "templates/index.html", "static/app.js", "static/style.css",
     "static/yai-refresh.css", "static/img/yy.svg", "knowledge_base/patient_guidance.json",
-    "knowledge_base/rule_sources.json", "knowledge_base/complaint_guide.json",
+    "knowledge_base/rule_sources.json", "knowledge_base/complaint_guide.json", "knowledge_base/self_care.json",
+    # Câu giả lập mà bộ kiểm cấp cứu nhỏ học lại mỗi lần khởi động.
+    "data/emergency_sentences.jsonl", "data/mood_risk_sentences.jsonl", "data/everyday_sentences.jsonl",
+    "data/emergency_checklist.json",
     # Chỉ metadata công khai để xác minh hợp đồng nạp model khi chạy bộ QA.
     "data/ddxplus_model_manifest.json",
     REFERENCES,
@@ -58,8 +62,8 @@ Ví dụ thử lần lượt “Tui 25 tuổi, ho với sổ mũi.”, “Còn 2
 đủ 18 tuổi.” và “Vậy tui bị gì?”. Kết quả người lớn phải được rút lại.
 
 Ứng dụng nghiên cứu, chưa được thẩm định lâm sàng. Chỉ dùng ca giả lập.
-Demo dùng luật và tri thức cục bộ. Không kèm checkpoint, khóa, dữ liệu
-huấn luyện hoặc lịch sử phiên. SQLite mới lưu trong .runtime theo mặc định.
+Demo dùng luật và tri thức cục bộ. Không kèm checkpoint, khóa, bộ dữ liệu
+nghiên cứu hoặc lịch sử phiên; chỉ kèm câu giả lập cho bộ kiểm cấp cứu. SQLite mới lưu trong .runtime theo mặc định.
 Không chia sẻ thư mục đã chạy. Hãy đóng gói lại từ mã nguồn sạch.
 """
 GENERATED = {"start.cmd": LAUNCH.replace("\n", "\r\n").encode(), "README.md": INFO.encode()}

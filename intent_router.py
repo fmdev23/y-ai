@@ -85,6 +85,10 @@ def route_turn(text, conv, understood, detail, move, changes, *, general_questio
             r"(?:(?:toi|tui|minh|em) )?(?:(?:da|vua|moi|lo|co) )?(?:uong|nuot) "
             r"(?:khoang )?(?:\d+|mot|hai|ba|bon|nam) vien(?: thuoc)?(?: roi| hoi sang| toi qua| sang nay)?", phrase):
         return "unknown", "medication_quantity"
+    # "Lỡ uống hai lần thuốc cảm": an extra dose already taken, however it is counted.
+    if not (codes or changes) and re.search(r"\b(?:lo|lon|nham|quen)\b(?: \w+){0,3} (?:uong|nuot)\b|\b(?:uong|nuot)(?: \w+){0,2} (?:lo|nham|lon|gap doi)\b", phrase) \
+            and re.search(r"\b(?:thuoc|vien|lieu|vi)\b", phrase) and re.search(r"\b(?:hai|ba|2|3|gap doi|lien|them|nhieu|lo|nham|lon)\b", phrase):
+        return "unknown", "medication_quantity"
     medicine = (r"(?:thuoc|khang sinh|paracetamol|panadol|efferalgan|hapacol|ibuprofen|aspirin|decolgen|"
                 r"tiffy|berberin|oresol)")
     if not (codes or changes) and (

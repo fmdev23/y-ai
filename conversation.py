@@ -541,8 +541,10 @@ def understand_turn(text, conv, method="dictionary", *, excluded_terms=(), allow
                      and "cơ thể" in unicodedata.normalize("NFC", text.lower())))):
         return {"confirmed": ["fatigue"], "intensities": {}}
     if allow_implicit and re.fullmatch(
-            r"(?:(?:toi|tui|minh|em) )?(?:(?:toi gio|den gio|(?:hom |bua )?nay|gio|bay gio) )?"
-            r"(?:(?:da )?het(?: han| tron)?|da khoi|dut)(?: roi)?", phrase):
+            r"(?:(?:toi|tui|minh|em) )?(?:(?:toi gio|den gio|(?:hom |bua )?nay|gio|bay gio)(?: thi)? )?"
+            r"(?:(?:da )?het(?: han| tron)?|da khoi|dut)(?: roi)?"
+            # "Giờ thì bình thường rồi" also says it is over; without "giờ" it may answer how eating or sleep goes.
+            r"|(?:bay )?gio(?: thi)? (?:(?:toi|tui|minh|em) )?(?:(?:da|lai) )?(?:binh thuong|on|khoe)(?: lai)? roi", phrase):
         active = [code for code, fact in conv["facts"].items()
                   if fact["turn"] == recent_turn and fact["state"] == "present"]
         if (not other_subject_since and len(active) == len(conv["confirmed_symptoms"]) == 1

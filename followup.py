@@ -12,7 +12,7 @@ import intake
 import local_nlu
 from chatbot import detail_duration
 from conversation import merge_facts, short_answer_state
-from nlp import SYMPTOM_DISPLAY, fold_text
+from nlp import SELF_AT_START, SYMPTOM_DISPLAY, fold_text
 from symptom_slots import store_slots
 
 # ---------------------------------------------------------------- what was just asked
@@ -78,7 +78,7 @@ _PLACE = re.compile(
 _WHEN = re.compile(
     r"\b(?:(?:tu|hoi|bat dau(?: tu| hoi| tu hoi)?) (?:hom|toi|sang|trua|chieu|bua|dem|luc|tuan|thang|nam|qua|nay|may|"
     r"khoang|\d+|mot|hai|ba)\b[a-z0-9 ]{0,14}|hom qua|hom kia|hom no|sang nay|toi qua|dem qua|chieu nay|trua nay|"
-    r"hom ray|bua gio|may (?:hom|bua|ngay|tuan|thang) (?:nay|roi)|tu (?:luc|khi|dot|sau) [a-z0-9 ]{2,24}|(?:ca|hon) (?:tuan|thang|ngay|nam)(?: (?:nay|roi))*|(?:\d+|mot|hai|ba|bon|nam|sau|bay|vai|may|hai ba|"
+    r"hom ray|bua gio|may (?:hom|bua|ngay|tuan|thang) (?:nay|roi)|tu (?:luc|khi|dot|sau) [a-z0-9 ]{2,24}|(?:ca|hon) (?:tuan|thang|ngay|nam)(?: (?:nay|roi))*|(?:\d+|(?:hai|ba|bon|nam|sau|bay|tam) (?:ba|bon|nam|sau|bay|tam|chin)(?= (?:bua|ngay|hom|tuan|thang|nam))|mot|hai|ba|bon|nam|sau|bay|vai|may|hai ba|"
     r"ba bon) (?:(?:bua|ngay|hom|tuan|thang|nam)(?: (?:nay|roi|truoc))*|(?:tieng|gio)(?: (?:nay|roi|truoc))+)|moi (?:day|bi|co|dau|hom)|lau roi|vua moi)\b")
 _LASTING = re.compile(
     r"\b(?:moi (?:lan|con|dot)|(?:\d+|may|vai|mot|hai|nua) (?:phut|giay)|luc co luc khong|tung (?:con|dot|hoi|luc)|"
@@ -133,6 +133,8 @@ def read(message):
         found["location"] = True
     if _CHANGE.search(said):
         found["trigger"] = True
+    if intake.outcome(message):
+        found["trigger"] = True  # "xoa một hồi thì nhả ra" tells what eases it
     if _WHEN.search(said) and not found.get("trigger"):
         found["onset"] = True
     if _LASTING.search(said) and not found.get("trigger"):
@@ -339,6 +341,9 @@ def next_question(conv, subject):
                     conv["complaint_question"] = {"index": subject[1], "field": slot}
                 else:
                     conv.pop("complaint_question", None)
+            else:
+                # The last question owns the next short answer: an older one about a complaint no longer does.
+                conv.pop("complaint_question", None)
             return _ask(conv, subject, slot)
     return None
 
@@ -376,6 +381,18 @@ def record(conv, subject, slot, value, level=None):
     if slot == "onset":
         fact["time_kind"] = "onset"
     return True
+
+
+_PREDICATE = re.compile(r"\s+(?:nó|cứ|thì|là|bị|cũng|lại|hay|đang|no|cu|thi|la|bi|cung|lai|dang)\s+")
+
+
+def _place_and_rest(words):
+    """The place and what is said of it, when the answer to "where" is a whole sentence."""
+    parts = _PREDICATE.split(words, maxsplit=1)
+    if len(parts) == 2 and (local_nlu.body_word(parts[0]) or _PLACE.search(fold_text(parts[0]))) and len(parts[1].split()) >= 2 \
+            and not _PLACE.search(fold_text(parts[1])):  # "nặng nhất là hai bên thái dương" goes on naming the place
+        return parts[0].strip(" ,"), parts[1].strip(" ,")
+    return None
 
 
 # ---------------------------------------------------------------- wording
@@ -721,7 +738,7 @@ def take(message, conv, codes, *, model=False, stuck=False):
                     "người hay ngất thì gọi 115 ngay."), None, []
         if codes or "?" in message or conv.get("risk_check") \
                 or read(message).keys() & {"feeling", "question", "thanks", "fed_up"} \
-                or re.match(r"(?:toi|tui|minh|em) ", fold_text(message)):
+                or SELF_AT_START.match(fold_text(message)):
             return None  # never filed under the speaker's own symptoms
         held = conv.setdefault("followup", {})
         held["other"] = conv["turn_count"]
@@ -757,7 +774,9 @@ def take(message, conv, codes, *, model=False, stuck=False):
     if re.search(r"\b(?:nham|khong phai|sua lai|noi lai|mot lan|1 lan)\b", said):
         return None  # a correction or a single past episode is for the pipeline to place
     slots = [slot for slot in ("location", "onset", "episode", "quality", "trigger") if slot in found]
-    if stuck and re.search(r"\b(?:do do|do (?:chut|xiu)|bot (?:chut|xiu|roi))\b", said) and "trigger" not in found:
+    low = unicodedata.normalize("NFC", message).lower()
+    eased = r"\b(?:do do|do (?:chut|xiu)|bot (?:chut|xiu|roi))\b" if low == said else r"\b(?:đỡ|bớt) (?:được|chút|xíu|rồi)\b"
+    if stuck and re.search(eased, said if low == said else low) and "trigger" not in found:
         return "Đỡ được chút là tín hiệu tốt, mình ghi lại. Nếu nặng trở lại thì bạn nhắn mình ngay nhé.", subject, []
     if asked in {"trigger", "severity"} and re.fullmatch(r"(?:cung )?binh thuong(?: thoi| a)?", said):
         found, slots = ({"nothing": True} if asked == "trigger" else {"severity": "low"}), []
@@ -834,6 +853,9 @@ def take(message, conv, codes, *, model=False, stuck=False):
             if slot == "location" and not any(other in read(part) for part in parts for other in ("onset", "trigger")):
                 clause = message.strip(" .!?")  # "hai bên, nặng nhất bên phải" is one place
             value = tidy(clause, keep_start=slot in {"trigger", "onset", "episode"})
+            if slot == "location" and (parted := _place_and_rest(value)):
+                value, rest = parted  # "bắp chân nó gồng cứng ngắc" is a place and what it feels like
+                record(conv, subject, "quality", rest)
             if slot == "location" and subject == ("symptom", "headache") and "đầu" in value.lower():
                 value = tidy(clause, keep_start=True)
             if value and not any(value.lower() in other.lower() or other.lower() in value.lower() for _, other in filled) \
@@ -851,7 +873,7 @@ def take(message, conv, codes, *, model=False, stuck=False):
                 record(conv, subject, "trigger", tidy(message, keep_start=True))
                 lead = "Cảm ơn bạn đã nói ra. Mang chuyện đó trong đầu thì khó mà yên được."
             elif asked in _ASK and shown and 1 <= words <= 14 and not _HABIT_TOLD.search(said) \
-                    and not (asked in {"onset", "episode"} and not _TIMEISH.search(said)):
+                    and not (asked in {"onset", "episode"} and not (_TIMEISH.search(said) and intake._fits("onset", message))):
                 value = tidy(message, keep_start=True)
                 if not record(conv, subject, asked, value, found.get("severity")):
                     return None
@@ -971,7 +993,8 @@ def rescue(message, reply, before, conv, codes, *, model=False):
     if reply.startswith(("Mình chưa gắn câu này", "Đã ghi: “")) and (told := detail_duration(message)):
         subject = topic(before)
         held = before.get("facts", {}).get(subject[1], {}).get("duration") if subject and subject[0] == "symptom" else None
-        if held and held.lower() != told.lower():
+        # "Có bầu 7 tuần" tells how far the pregnancy is, not when the complaint began.
+        if held and held.lower() != told.lower() and not re.search(r"\b(?:bau|thai|tuoi)\b", fold_text(message)):
             label = _label(before, subject)
             return (f"Lúc nãy bạn kể {label} {held}, giờ là “{tidy(message, keep_start=True)}”. Mốc nào đúng vậy bạn? "
                     "Bạn nói lại giúp mình để ghi cho chính xác."), None, []

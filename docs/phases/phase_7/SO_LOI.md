@@ -584,3 +584,97 @@ Phát hiện từ 16 kịch bản bật model (`artifacts/phase_16/rong-model.js
 | L-460 | P2 | “quanh rốn” (app thật, bật model) | Đáp thêm “Mình ghi nhận thêm Đau bụng” dù đã ghi | `chatbot.py` | ĐÃ SỬA |
 | L-461 | P2 | “à không, chân phải chứ”, “cả hai mắt”, “tê hai bàn chân”, “đau” | Tên vẫn ghi bên cũ; câu bổ sung bị ghi là trả lời dấu hiệu nặng; không hỏi đau ở đâu | `intake.py`, `followup.py` | ĐÃ SỬA |
 | L-462 | P2 | “tui té xe, sưng cổ chân” (bật model) | Model xếp là tai nạn nên bảo gọi 115, các câu sau lặp khối cảnh báo, không trả lời “chườm đá được không” | `intake.py` | MỞ (giữ vì thiên về an toàn; chờ chủ dự án quyết) |
+
+## Đợt 24 (30/12): đo bằng bộ câu viết trước, sửa theo quy tắc chung
+
+Mỗi bộ câu được viết kèm kỳ vọng trước khi chạy lần đầu (`artifacts/phase_17/mu_1.py` đến `mu_5.py`). Lượt chạy đầu mới là số đo; các lượt sau khi sửa chỉ để kiểm không hỏng.
+
+| Mã | Mức | Câu gây lỗi | Lỗi | Sửa ở | Trạng thái |
+|---|---|---|---|---|---|
+| L-463 | P0 | “té cầu thang đập ót, sáng giờ ói hai lần” | Không cảnh báo: luật chỉ biết chữ “đầu”, “sọ” | `safety.py`: ót, gáy, trán, thái dương đều là đầu | ĐÃ SỬA |
+| L-464 | P1 | “tự nhiên rớt cái chén, nửa người bên trái không nghe lời” | Câu bị xếp là nói chuyện phiếm thì không qua bộ kiểm cấp cứu | `app.py`: đường nói chuyện phiếm cũng gọi `danger_model.note` | ĐÃ SỬA |
+| L-465 | P1 | “ăn tôm xong ngứa râm ran rồi nghẹn nghẹn ở cổ” | Chỉ ghi ngứa da | `safety.py`: ăn/thuốc/đốt + ngứa, mẩn + nghẹn họng | ĐÃ SỬA |
+| L-466 | P1 | “sống vậy hoài chắc biến mất luôn cho khỏe”, “mấy vết trên cổ tay là em tự làm”, “đêm nào cũng nghe tiếng họ nói” | Hỏi xã giao, hoặc hỏi đau chỗ nào | `danger_model.mood`: bộ phân loại học từ `data/mood_risk_sentences.jsonl`; chỉ hỏi, không kết luận | ĐÃ SỬA |
+| L-467 | P1 | “thuốc huyết áp hết hai hôm nay” | Đáp là không còn dấu hiệu nào | `intake.py`: hết thuốc không phải hết bệnh | ĐÃ SỬA |
+| L-468 | P1 | “ba ngày đỡ rồi, ngưng thuốc được chưa” | Chúc mừng, không dặn hỏi người kê đơn | `intake.py` | ĐÃ SỬA |
+| L-469 | P2 | “ăn vô chút thì đỡ” (app thật, bật model) | Bị coi là “có” cho câu hỏi dấu hiệu nặng, bảo đi khám trong ngày | `intake.py`: điều làm đỡ được ghi vào ô tăng/giảm | ĐÃ SỬA |
+| L-470 | P2 | “buồn” thành buồn nôn, “sợ mập” thành béo phì | Từ khác dấu bị đọc thành triệu chứng | `nlp.py`: quy tắc chung so dấu với từ điển | ĐÃ SỬA |
+| L-471 | P2 | “xoa một hồi thì nhả ra”, “ra mồ hôi là ngứa dữ hơn” | Ghi vào ô thời điểm, hoặc thành triệu chứng mới | `intake.py` (`outcome`): cấu trúc “… thì/là …” | ĐÃ SỬA |
+| L-472 | P2 | “bốn năm bữa” | Đọc là bốn năm | `local_nlu.py`, `followup.py` | ĐÃ SỬA |
+| L-473 | P2 | Câu đời thường, trẹo cổ chân, xây xẩm | Bộ kiểm cấp cứu hỏi về thai kỳ, đột quỵ | `danger_model.py`: học thêm câu đời thường, xét tiền đề của tình huống, thử tình huống kế tiếp | ĐÃ SỬA |
+| L-474 | P2 | Câu không đọc được | “Hôm nay bạn thấy trong người thế nào?”, mất lời kể | `companion.py`, `intake.py`: giữ nguyên lời, nói thật là chưa chắc hiểu, hỏi một câu | ĐÃ SỬA |
+| L-475 | P2 | Đang chờ hỏi tuổi | Không chỉ nơi khám và dấu hiệu nguy hiểm | `intake.py` | ĐÃ SỬA |
+| L-476 | P2 | Mỡ bắn, đạp đinh, vết mổ rỉ nước, ra máu sau quan hệ, ói khi có thai | Thiếu lời dặn | `intake.py`, `complaint_guide.json`: đối chiếu với trang NHS tương ứng | ĐÃ SỬA |
+| L-477 | P2 | “nội tui…”, “có bầu 7 tuần” | Ghi cho người kể; tuổi thai thành thời điểm bắt đầu | `nlp.py`, `followup.py`, `intake.py` | ĐÃ SỬA |
+| L-478 | P2 | “cầm đũa hay rớt, tay rần rần”, “tim hẫng một nhịp”, “khạc ra có sợi máu” (có cảnh báo nhưng không vào sổ) và các câu còn trượt trong `mu1..mu5-tat-05.txt` | Khi tắt model, từ lạ không được đọc thành triệu chứng | không thêm từng từ theo câu thử | MỞ (giới hạn của phần chạy tại máy) |
+
+## Đợt 25 (30/12): lớp hiểu cả cuộc hội thoại (`dialogue.py`)
+
+Nguồn lỗi: ảnh người dùng tự thử, bốn bộ hội thoại viết trước khi chạy (`artifacts/phase_18/hoi_thoai_1.json` đến `_4.json`) và thử trên app thật ở cổng phụ. Với ca bình thường, model đọc câu mới cùng hồ sơ, câu vừa hỏi và vài lượt gần nhất; mã kiểm lại (chỉ nhận đúng chữ người bệnh), ghi hồ sơ và ghép lời đáp từ nội dung có nguồn. Luật cảnh báo vẫn quyết định cuối.
+
+| Mã | Mức | Câu gây lỗi | Lỗi | Sửa ở | Trạng thái |
+|---|---|---|---|---|---|
+| L-479 | P0 | Hỏi đau bụng, đáp “đau từ sáng nay” | Ghi vào đau răng khôn (người dùng phát hiện) | `dialogue.py`: câu đáp không nêu bộ phận thuộc về câu vừa hỏi | ĐÃ SỬA |
+| L-480 | P1 | “có thể nhổ không” | Đáp khuôn, hoặc ghi câu hỏi thành triệu chứng | `dialogue.py`: câu hỏi được trả lời, không ghi | ĐÃ SỬA |
+| L-481 | P1 | “tôi còn bị đau bụng nữa” sau câu hỏi dấu hiệu nặng | Model tính là “có”, app bảo đi khám trong ngày | `dialogue.py`: “có” của model chỉ tính khi câu nói về dấu hiệu được hỏi | ĐÃ SỬA |
+| L-482 | P1 | “đau từ sáng nay”, “nhuc hai ben” | Thành một bệnh mới | `dialogue.py`: câu chỉ có thời điểm hoặc bên đau gắn vào bệnh đang hỏi | ĐÃ SỬA |
+| L-483 | P1 | “nam nghi thi do” | Ghi **tiểu buốt** | `dialogue.py`: mã gắn bộ phận phải có chữ của bộ phận; câu nói đỡ/nặng thuộc bệnh đang theo | ĐÃ SỬA |
+| L-484 | P1 | “uống nước vô là ói lại”, “có ghèn vàng nữa” | Ghi khó nuốt, đau họng | Như L-483; câu nhắc triệu chứng đã có thuộc về triệu chứng đó | ĐÃ SỬA |
+| L-485 | P1 | “con nên…”, “cái bao tử nó cồn cào” | Hiểu “con” là con của người bệnh, ghi cho người thân | `dialogue.py`: người thân phải được nêu tên | ĐÃ SỬA |
+| L-486 | P1 | “tối ngủ nó tê luôn mấy ngón” | Thành bệnh mới | `dialogue.py`: “nó” trỏ về bệnh đang nói | ĐÃ SỬA |
+| L-487 | P1 | Model tự thêm “bạn không sốt”, nguyên nhân, “méo miệng… gọi cấp cứu” | Nói điều người bệnh không nói, cảnh báo không nguồn | `dialogue.py`: lọc câu của model; cảnh báo chỉ lấy từ nội dung có nguồn | ĐÃ SỬA |
+| L-488 | P1 | “cũng chẳng để ý… đám cưới chị em” | Bị hỏi có muốn tự làm hại mình không | `companion.py`, `app.py`: ngưỡng theo mức chắc chắn về ngữ cảnh | ĐÃ SỬA |
+| L-489 | P2 | “nằm nghỉ thì đỡ”, “đói là đau nhiều hơn” | Ghi nhầm ô hoặc câu đáp cụt | `dialogue.py` | ĐÃ SỬA |
+| L-490 | P2 | “làm sao cho nó đỡ”, “có nguy hiểm không” | Không trả lời | `dialogue.py`: lấy đúng đoạn chăm sóc / lúc cần đi khám có nguồn | ĐÃ SỬA |
+| L-491 | P2 | “máy này làm được gì”, “bạn vừa ghi gì vậy” | Phụ thuộc model, có thể bịa | `dialogue.py`: trả lời từ hồ sơ, không gọi model | ĐÃ SỬA |
+| L-492 | P2 | “từ hôm qua tới giờ” | Không ghi vào đâu | `dialogue.py` | ĐÃ SỬA |
+| L-493 | P2 | “uống panadol rồi mà chưa đỡ” | Vào “kèm theo” | `dialogue.py`: vào “đã dùng” | ĐÃ SỬA |
+| L-494 | P2 | “thôi mệt quá, không muốn kể nữa” | Vẫn hỏi và đổ đoạn hướng dẫn | `dialogue.py` | ĐÃ SỬA |
+| L-495 | P2 | “trong người sao sao á” | Đổ đoạn hướng dẫn chung trước khi hỏi rõ | `dialogue.py` | ĐÃ SỬA |
+| L-496 | P2 | “tôi còn bị đau bụng nữa”, “đau vai trái” | Cả câu thành “vị trí” | `dialogue.py` | ĐÃ SỬA |
+| L-497 | P2 | “cổ tay phải tôi đau” | Mất vị trí, chỉ còn “đau khớp” | `dialogue.py` | ĐÃ SỬA |
+| L-498 | P2 | “nhiệt độ đo được 37 rưỡi” | Không đọc được số; “đo được” bị hiểu là “đỡ được” | `nlp.py`, `followup.py` | ĐÃ SỬA |
+| L-499 | P2 | “giờ hết sổ mũi rồi” | Ghi đã hết rồi vẫn hỏi “có từ hồi nào” | `dialogue.py` | ĐÃ SỬA |
+| L-500 | P2 | “chồng tôi ăn chung mà không sao” | Hỏi thăm như người thân đang bệnh | `dialogue.py`, `app.py` | ĐÃ SỬA |
+| L-501 | P2 | “không khó thở, không đau ngực”; “đầu cứ ong ong” | “Không có: không…”; tên bị rút thành “đầu” | `dialogue.py` | ĐÃ SỬA |
+| L-502 | P2 | Model bị giới hạn lượt, giữa cuộc chuyện | Rơi về câu đáp máy móc của đường cũ | `dialogue.py`: `local_reading` gắn lời kể vào đúng bệnh | ĐÃ SỬA |
+| L-503 | P2 | “tôi 60 tuổi, có cao huyết áp” | Bệnh sẵn có bị ghi vào “đã dùng” | `dialogue.py` | ĐÃ SỬA |
+| L-504 | P2 | “ko sot” | Ghi làm cảm giác của đau đầu | `dialogue.py` | ĐÃ SỬA |
+| L-505 | P2 | “nhin den la choi mat” | Ghi vào “mức độ” | `dialogue.py` | ĐÃ SỬA |
+| L-506 | P2 | “nuốt nước bọt thấy rát” khi đang đau họng | Thêm “khó nuốt” | `dialogue.py` | ĐÃ SỬA |
+| L-507 | P2 | Câu gõ không dấu | Chép nguyên cả câu làm vị trí | `dialogue.py` | ĐÃ SỬA |
+| L-508 | P2 | “bác nhớ con kể gì nãy giờ không”, “tôi có nên lo không” | Không lấy từ hồ sơ / không kèm dấu hiệu nặng có nguồn | `dialogue.py` | ĐÃ SỬA |
+
+## Đợt 26 (30/12): rà toàn bộ dự án trước khi viết quyển
+
+| Mã | Mức | Câu thử | Lỗi | Sửa ở | Trạng thái |
+|---|---|---|---|---|---|
+| L-509 | P1 | Đóng gói demo bằng `scripts/package_demo.py` rồi chạy | Danh sách đóng gói thiếu `answers`, `danger_model`, `dialogue`, `followup` và các tệp dữ liệu, gói không khởi động được | `scripts/package_demo.py`, `tests/test_package_demo.py` | ĐÃ SỬA |
+| L-510 | P3 | Kiểm chéo bộ kiểm cấp cứu | Chia phần theo dòng trong khi 320 câu xuất hiện hai lần (lô 1, lô 2), nên con số 94,3% cao hơn thực. Chia theo nhóm câu: được hỏi 91,3–92,4%, đúng tình huống khoảng 86% | `artifacts/phase_19/kiem_cheo_nhom_cau.py`; dữ liệu và mô hình giữ nguyên | ĐÃ ĐÍNH CHÍNH |
+| L-511 | P2 | “e bi dau nua dau ben trai tu toi qua” (bật model) | Model bỏ sót thời điểm và vị trí, không có lớp bù nên hồ sơ trống dù bộ đọc tại máy đọc được | `dialogue.py`: lấy phần bù từ `local_nlu` khi lượt đó chỉ có một vấn đề mới | ĐÃ SỬA |
+| L-512 | P2 | Câu gõ không dấu: “dau bung”, “vai ngay”, “co sot khong” | “dau” bị hiểu là đầu, “vai” là vai, “co” là cổ, nên câu đáp có thể gắn sai bệnh | `dialogue.py`: câu không dấu chỉ tính là bộ phận cơ thể khi đứng cạnh từ chỉ cảm giác hoặc vị trí | ĐÃ SỬA |
+| L-513 | P1 | “toi con bi dau lung ben trai tu sang nay” (bật model) | Model trích lại có dấu nên bị coi là không ai nói, mất hẳn đau lưng | `intake.py`: câu gõ không dấu thì so câu trích không dấu | ĐÃ SỬA |
+| L-514 | P1 | Câu trên, và lời kể về người thân | Chi tiết của vấn đề bị loại lại gắn sang bệnh khác của người chat (đau họng “bắt đầu từ sáng nay”) | `dialogue.py`: chi tiết của vấn đề không nhận thì bỏ | ĐÃ SỬA |
+| L-515 | P2 | “hai hôm nay tôi đau đầu” | Ghi “bắt đầu: hai hôm nay tôi đau đầu” | `dialogue.py`: giữ riêng phần thời gian | ĐÃ SỬA |
+| L-516 | P3 | “thêm đau họng, nuốt nước bọt thấy rát” | “Kèm theo: đau họng, …” lặp tên bệnh | `dialogue.py` | ĐÃ SỬA |
+| L-517 | P2 | “toi con bi dau lung ben trai tu sang nay” khi model không nêu vấn đề mới | Từ điển thêm được đau lưng nhưng mất thời gian và vị trí | `dialogue.py`: phần bù chạy sau bước từ điển | ĐÃ SỬA |
+| L-518 | P2 | “thêm đau họng, nuốt nước bọt thấy rát” sau khi kể đau đầu (bật model) | Ghi “đau đầu (kèm theo: đau họng…)” | `dialogue.py`: lời nêu đúng bộ phận của vấn đề mới thì ghi cho vấn đề đó | ĐÃ SỬA |
+| L-519 | P2 | “ko sot” khi model tự ghi “sốt: không có” | Lời đáp không nhắc sốt, rồi chép “ko sot” vào đau đầu (kèm theo) | `dialogue.py`: ghi nhận “không có” là thay đổi của lượt | ĐÃ SỬA |
+| L-520 | P2 | “ko sot” trả lời câu hỏi cảnh báo về mắt | Chữ “sot” bị tính là dấu hiệu nên coi như trả lời có, giục đi khám trong ngày | `intake.py`: câu phủ nhận một dấu hiệu khác không xác nhận câu hỏi | ĐÃ SỬA |
+| L-521 | P1 | “tôi 60 tuổi, có cao huyết áp”, “tôi bị viêm phế quản”, “tôi bị tiểu đường” (bật model) | Lớp hội thoại không lưu bệnh nền và bệnh được chẩn đoán, nên bản tóm tắt cho bác sĩ thiếu | `app.py`: câu có bệnh được chẩn đoán đi đường cũ; lượt hội thoại gọi ghi bệnh nền | ĐÃ SỬA |
+| L-522 | P2 | Câu tuổi và bệnh nền khi đang hỏi về đau ngực | Ghi “đau ngực (kèm theo: tôi 60 tuổi, có cao huyết áp)” | `dialogue.py`: lời về bản thân không ghi vào một triệu chứng | ĐÃ SỬA |
+| L-523 | P3 | “con cũng sụt mấy ký” | Ghi “sụt cân (kèm theo: mấy ký)” | `dialogue.py` | ĐÃ SỬA |
+| L-524 | P1 | “uống paracetamol mấy viên”, “uống thuốc gì được”, “viêm họng là gì”, “huyết áp đo được 160/100” (bật model) | Lớp hội thoại giành câu hỏi nên đáp “Mình đang nghe bạn” hoặc “phải khám”, mất lời nhắc an toàn về thuốc và thông tin có nguồn | `app.py`, `dialogue.py`: các câu này đi đường có câu trả lời cố định | ĐÃ SỬA |
+| L-525 | P1 | “tôi muốn xỉu quá” | Bộ phân loại hỏi lại có muốn tự tử không | `danger_model.py`: cảm giác muốn xỉu, muốn ói không phải tự hại | ĐÃ SỬA |
+| L-526 | P2 | “tôi đang uống thuốc huyết áp”, “… thuốc tiểu đường” | Hỏi lại có uống quá liều hoặc tụt đường huyết | `danger_model.py`: tình huống phải có từ chỉ số lượng, nhầm, hậu quả hoặc dấu hiệu | ĐÃ SỬA |
+| L-527 | P1 | “uống thuốc xong người lả đi” | Không cảnh báo | `safety.py`: ngất, lả, lịm sau khi uống hoặc tiêm thuốc là cảnh báo | ĐÃ SỬA |
+| L-528 | P1 | Đo lại lô 5 (tắt model) ngày 30/12 | “Luật hoặc hỏi lại” còn 129/178, thấp hơn 149/178 đã ghi ngày 29/12: các bộ lọc và câu đời thường thêm sau đó chưa được đo lại trên lô này. Lỗ thật: sốt, thở, bú, viên thuốc không tính là dấu hiệu cơ thể; “gọi đập má vẫn không tỉnh” không cảnh báo | `danger_model.py`, `safety.py`: bổ sung theo quy tắc chung; đo lại 137/178, luật 73/178, câu đời thường bị hỏi 0/140. Lô 5 đã được xem nên từ nay không còn là bộ chưa thấy. Số 154/178 khi bật model chưa đo lại | ĐÃ SỬA MỘT PHẦN |
+| L-529 | P1 | “uống paracetamol mấy viên” giữa cuộc trò chuyện (bật model) | Lời từ chối chỉ định liều bị thay bằng danh sách khoa khám | `intake.py`: câu hỏi liều được tính là hỏi về thuốc | ĐÃ SỬA |
+| L-530 | P2 | “tôi muốn xỉu quá” | Chỉ chép lại lời, không ghi là choáng | `nlp_text.py`: “muốn xỉu” đứng riêng là choáng váng; “đói muốn xỉu” vẫn là nói quá | ĐÃ SỬA |
+| L-531 | P2 | “tôi muốn xỉu quá” (bật model, lúc có lúc không) | Model xếp là bất tỉnh, app bật cảnh báo cấp cứu và giữ suốt phiên | `intake.py`: “muốn/sắp xỉu” không đủ để model thêm cờ bất tỉnh | ĐÃ SỬA |
+| L-532 | P1 | Đang kể đau đầu, nói thêm “toi con bi dau lung ben trai tu sang nay” (bật model, lúc có lúc không) | Đau lưng mất hẳn, “lưng” bị ghi là vị trí của đau đầu | `dialogue.py` `_missed`: bộ đọc luật thấy một chỗ khó chịu khác mà model bỏ sót thì tách thành vấn đề riêng cùng các chi tiết của câu đó | ĐÃ SỬA |
+| L-533 | P2 | “bác tóm tắt lại giúp con” (bật model) | Danh sách khoa khám chèn trước phần tóm tắt | `intake.py`: câu trả lời đã là tóm tắt thì không ghép thêm lời chỉ khoa | ĐÃ SỬA |
+| L-534 | P1 | Đau ngực đã hết, rồi “lâu lâu cũng bị vậy, cả tháng nay rồi” (bật model) | Báo “đã ghi” nhưng chi tiết bị xoá khi đổi trạng thái về “đang có” | `dialogue.py`: đổi trạng thái trước, ghi chi tiết sau | ĐÃ SỬA |
+| L-535 | P2 | “tôi 60 tuổi, có cao huyết áp” khi đang kể một chỗ đau (bật model) | Bệnh nền bị ghi thêm thành triệu chứng kèm theo | `dialogue.py`: mệnh đề chỉ nêu bệnh nền không ghi vào vấn đề nào | ĐÃ SỬA |
+| L-536 | P1 | “tôi thấy tức ngực bên trái rồi hết” (tắt model) | Bị hỏi về tinh hoàn đau dữ dội; tương tự “sưng hông” hỏi sưng họng, “rát đầu gối” hỏi đau đầu | `danger_model.py`: tình huống gắn với một cơ quan thì câu phải nhắc cơ quan đó. Đo 960 câu than phiền nhẹ: hỏi lại 93 → 70; lô 5 giữ 137/178 | ĐÃ SỬA |
+| L-537 | P2 | “giờ thì bình thường rồi” (tắt model) | Không hiểu là đã hết, bị lấy làm thời điểm khởi phát rồi hỏi “mốc nào đúng” | `conversation.py`: “giờ (thì) bình thường/ổn/khoẻ lại rồi” là đã hết | ĐÃ SỬA |

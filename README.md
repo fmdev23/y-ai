@@ -66,6 +66,8 @@ py -m venv .venv
 ## Model đọc hiểu câu (khi được bật)
 Khi `.env` có `CHAT_PROVIDER=semantic`, `ALLOW_CLOUD_CHAT=true` và `YAI_INTAKE=true`, mỗi câu được gửi tới model ngoài để đọc hiểu ([intake.py](intake.py)). Thứ tự thử: Gemini → Groq → Mistral → NVIDIA → TokenRouter → OpenRouter (đổi bằng `YAI_INTAKE_ORDER`); model nào thiếu key thì bỏ qua. Để giữ hạn mức miễn phí, câu chào, cảm ơn, “có/không” cụt và câu hỏi đã trả lời được từ tài liệu thì không gọi model. Model chỉ được trích đúng lời người dùng; luật cảnh báo chạy độc lập với model. Kiểm tra key bằng `python -B -m scripts.check_providers`.
 
+Khi đã bật như trên, câu bình thường được đọc **cùng cả cuộc hội thoại** ([dialogue.py](dialogue.py)): model nhận câu mới, hồ sơ đang ghi, câu vừa hỏi và vài lượt gần nhất; mã chỉ nhận đúng chữ người bệnh, rồi ghép lời đáp từ nội dung có nguồn. Câu có dấu hiệu nguy hiểm, mua thuốc, tóm tắt vẫn đi đường luật. Một lượt kiểu này được chờ tối đa 7 giây. Tắt bằng `YAI_DIALOGUE=false`.
+
 **Dữ liệu rời khỏi máy:** câu người dùng gõ tới nhà cung cấp đã cấu hình; gói miễn phí có thể dùng nội dung đó để cải thiện sản phẩm. Chỉ dùng dữ liệu giả lập. Muốn chạy hoàn toàn tại máy thì đặt `ALLOW_CLOUD_CHAT=false`.
 
 Chạy `python -m unittest` không đọc `.env`, không gọi dịch vụ ngoài và không ghi vào `.runtime`.

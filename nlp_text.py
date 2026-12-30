@@ -63,6 +63,9 @@ def search_key(text):
 def dialect_view(view):
     view = view.sub(r"\b(?:hổng|hok|hem|hông(?!\s+(?:lưng|trái|phải)\b))\b", "không")
     view = view.sub(r"\bchưn\b", "chân")
+    # "Tôi muốn xỉu quá" on its own is feeling faint; "đói muốn xỉu" only says how hungry.
+    view = view.sub(r"(?:^|(?<=[,.;!] ))((?:(?:tôi|tui|mình|em|con|tự nhiên|nãy giờ|cứ|thấy|bị|đang|hơi) )*)(?:muốn|sắp) xỉu\b",
+                    r"\1choáng váng muốn xỉu")
     view = view.sub(r"\bđêm (?:nào cũng )?(?:dậy )?(?:đi )?(?:tiểu|đái) (?=\d)", "tiểu đêm ")
     # "Tim em hay đập nhanh", "sụt 2kg": filler or a number splits the words the sign list knows.
     view = view.sub(r"\btim (?:(?:em|mình|tôi|tui|con|cứ|hay|bị|lại|nó|thỉnh thoảng) )+(?=đập|lỡ|loạn)", "tim ")

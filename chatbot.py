@@ -1659,7 +1659,7 @@ def symptom_details(conv):
         values["severity"] = {"low": "nhẹ", "moderate": "vừa", "high": "rõ hoặc nặng"}.get(fact.get("severity"))
         keys = (
             ("location", "Vị trí"), ("duration", "Khởi phát" if fact.get("time_kind") == "onset" else "Thời gian"),
-            ("episode_duration", "Thời lượng mỗi cơn"), ("elapsed_duration", "Thời gian kéo dài"), ("circumstance", "Bối cảnh"),
+            ("episode_duration", "Thời lượng mỗi cơn"), ("elapsed_duration", "Thời gian kéo dài"), ("circumstance", "Bối cảnh"), ("associated", "Kèm theo"), ("denied_signs", "Không có"), ("relief", "Đỡ khi"), ("medicine", "Đã dùng"),
             ("frequency", "Tần suất"), ("quality", "Đặc điểm"), ("severity", "Mức độ"), ("trend", "Diễn biến"),
             ("trend_time", "Mốc diễn biến"), ("ended_at", "Thời điểm hết"),
         )
